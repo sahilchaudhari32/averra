@@ -80,7 +80,7 @@ export default function HostDashboardScreen() {
       <View style={styles.actionRow}>
         <Button
           title="Create experience"
-          onPress={() => router.push("/host/experiences/new")}
+          onPress={() => (router as any).push("/host/experiences/new")}
         />
       </View>
 
@@ -122,7 +122,7 @@ export default function HostDashboardScreen() {
                 title="Edit"
                 variant="outline"
                 onPress={() =>
-                  router.push(`/host/experiences/${exp._id}/edit`)
+                  (router as any).push(`/host/experiences/${exp._id}/edit`)
                 }
               />
             </View>

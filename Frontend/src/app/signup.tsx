@@ -15,14 +15,16 @@ import { Input } from "@/components/Input";
 import { useAuth } from "@/context/AuthContext";
 import { BorderRadius, Colors, Spacing } from "@/constants/theme";
 
+type RoleValue = "tourist" | "insider";
+
 const ROLES = [
   {
-    value: "tourist",
+    value: "tourist" as RoleValue,
     label: "Traveler",
     description: "Discover and book local experiences",
   },
   {
-    value: "insider",
+    value: "insider" as RoleValue,
     label: "Local Insider",
     description: "Host experiences and manage bookings",
   },
@@ -32,19 +34,18 @@ export default function SignupScreen() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState("tourist");
+  const [role, setRole] = useState<RoleValue>("tourist");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const { register } = useAuth();
   const router = useRouter();
 
-  const handleSignup = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSignup = async () => {
     setError("");
     setLoading(true);
     try {
       await register(name, email, password, role);
-      router.replace("/");
+      (router as any).replace("/");
     } catch (err: any) {
       setError(
         err?.response?.data?.message || "Signup failed. Please try again."
@@ -131,7 +132,7 @@ export default function SignupScreen() {
         <View style={styles.footer}>
           <Text style={styles.footerText}>
             Already have an account?{" "}
-            <TouchableOpacity onPress={() => router.replace("/login")}>
+            <TouchableOpacity onPress={() => (router as any).replace("/login")}>
               <Text style={styles.footerLink}>Sign in</Text>
             </TouchableOpacity>
           </Text>

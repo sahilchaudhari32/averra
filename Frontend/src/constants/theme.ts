@@ -5,7 +5,7 @@
 
 import { Platform } from "react-native";
 
-export const Colors = {
+const baseColors = {
   // Brand colors
   primary: "#2D5A3E", // deep forest green
   primaryDark: "#1E402A",
@@ -25,6 +25,8 @@ export const Colors = {
 
   border: "#E7E2D8",
   borderLight: "#F0EBDF",
+  backgroundElement: "#F0EBDF",
+  backgroundSelected: "#E8DCC8",
 
   // Status colors
   success: "#4A7C59",
@@ -40,7 +42,13 @@ export const Colors = {
   overlay: "rgba(42, 42, 42, 0.6)",
 } as const;
 
-export type ThemeColor = keyof typeof Colors;
+export const Colors = {
+  ...baseColors,
+  light: baseColors,
+  dark: baseColors,
+} as const;
+
+export type ThemeColor = keyof typeof baseColors;
 
 export const Fonts = Platform.select({
   ios: {

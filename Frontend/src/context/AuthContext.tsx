@@ -6,7 +6,7 @@ import {
   type ReactNode,
 } from "react";
 
-import authService, { type User, type UserRole } from "@/services/authService";
+import { authService, type User, type UserRole } from "@/services/authService";
 
 interface AuthContextType {
   user: User | null;
@@ -111,3 +111,5 @@ export const useAuth = () => {
   }
   return context;
 };
+
+export { type User, type UserRole };

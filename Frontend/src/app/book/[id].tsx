@@ -7,17 +7,18 @@ import {
   Text,
   View,
 } from "react-native";
-import { useRouter } from "expo-router";
+import { useRouter, useLocalSearchParams } from "expo-router";
 
 import { Button } from "@/components/Button";
 import { Input } from "@/components/Input";
-import { bookingService, type Experience } from "@/services/bookingService";
-import { experienceService } from "@/services/experienceService";
-import { Colors, Spacing } from "@/constants/theme";
+import { bookingService } from "@/services/bookingService";
+import { experienceService, type Experience } from "@/services/experienceService";
+import { Colors, Shadow, Spacing } from "@/constants/theme";
 
 export default function BookScreen() {
   const router = useRouter();
-  const { experienceId } = router.getParams() ?? {};
+  const params = useLocalSearchParams();
+  const experienceId = (params.id as string) ?? "";
 
   const [experience, setExperience] = useState<Experience | null>(null);
   const [requestedDate, setRequestedDate] = useState("");
@@ -36,7 +37,7 @@ export default function BookScreen() {
 
   const loadExperience = async () => {
     try {
-      const exp = await experienceService.getById(experienceId as string);
+      const exp = await experienceService.getById(experienceId);
       setExperience(exp);
       setMinSize(exp.minGroupSize);
       setMaxSize(exp.maxGroupSize);
@@ -45,19 +46,18 @@ export default function BookScreen() {
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async () => {
     setError("");
     setLoading(true);
 
     try {
       await bookingService.create({
-        experienceId: experienceId as string,
+        experienceId,
         requestedDate,
         partySize: Number(partySize),
         message,
       });
-      router.replace("/bookings");
+      (router as any).replace("/bookings");
     } catch (err: any) {
       setError(err?.response?.data?.message || "Booking request failed");
     } finally {
@@ -243,5 +243,3 @@ const styles = StyleSheet.create({
     color: Colors.text,
   },
 });
-
-import { Shadow } from "@/constants/theme";

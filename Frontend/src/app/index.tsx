@@ -11,13 +11,13 @@ export default function IndexScreen() {
     if (isLoading) return;
 
     if (!isAuthenticated) {
-      router.replace("/login");
+      (router as any).replace("/login");
     } else if (user?.role === "tourist") {
-      router.replace("/discover");
+      (router as any).replace("/discover");
     } else if (user?.role === "insider") {
-      router.replace("/host/dashboard");
+      (router as any).replace("/host/dashboard");
     } else if (user?.role === "admin") {
-      router.replace("/admin/moderation");
+      (router as any).replace("/admin/moderation");
     }
   }, [isAuthenticated, isLoading, user, router]);
 

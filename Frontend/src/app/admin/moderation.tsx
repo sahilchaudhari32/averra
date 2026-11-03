@@ -12,7 +12,7 @@ import { Button } from "@/components/Button";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorMessage } from "@/components/ErrorMessage";
 import { Loading } from "@/components/Loading";
-import { adminService } from "@/services/adminService";
+import { adminService } from "@/services/reportService";
 import { Colors, Shadow, Spacing } from "@/constants/theme";
 
 export default function AdminModerationScreen() {

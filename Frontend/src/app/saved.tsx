@@ -83,7 +83,7 @@ export default function SavedScreen() {
                 city={exp.city}
                 image={exp.images?.[0] || ""}
                 hostName={exp.host?.name}
-                onPress={(id) => router.push(`/experience/${id}`)}
+                onPress={(id) => (router as any).push(`/experience/${id}`)}
               />
               <TouchableOpacity
                 style={styles.removeButton}

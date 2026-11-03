@@ -1,56 +1,129 @@
-# Welcome to your Expo app 👋
+# LocalLens Mobile App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Expo SDK 58 + React Native mobile application for discovering authentic local experiences.
 
-## Get started
+## Architecture
 
-1. Install dependencies
+Expo Router with file-based routing:
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+mobile/
+├── src/
+│   ├── app/             # Expo Router screens (file-based routes)
+│   │   ├── auth/        # Auth screens (login, signup)
+│   │   ├── experience/[id].tsx   # Experience detail
+│   │   ├── book/[id].tsx         # Booking request
+│   │   ├── host/           # Insider screens
+│   │   ├── admin/          # Admin screens
+│   │   ├── discover.tsx    # Tourist home
+│   │   ├── saved.tsx       # Favourites
+│   │   ├── itinerary.tsx   # Trip plans
+│   │   ├── bookings.tsx    # Booking history
+│   │   ├── profile.tsx     # User profile
+│   │   ├── index.tsx       # Role-based redirect
+│   │   └── _layout.tsx     # Root layout (AuthProvider)
+│   ├── components/      # Reusable UI components
+│   │   ├── Button.tsx
+│   │   ├── Chip.tsx
+│   │   ├── ExperienceCard.tsx
+│   │   ├── ErrorMessage.tsx
+│   │   ├── EmptyState.tsx
+│   │   ├── Input.tsx
+│   │   ├── Loading.tsx
+│   │   └── Card.tsx
+│   ├── context/         # React context providers
+│   │   └── AuthContext.tsx
+│   ├── config/          # App configuration
+│   │   └── api.ts
+│   ├── constants/       # Design tokens
+│   │   └── theme.ts
+│   ├── services/        # API service layer
+│   │   ├── api.ts            # Axios client
+│   │   ├── authService.ts
+│   │   ├── experienceService.ts
+│   │   ├── bookingService.ts
+│   │   ├── favouriteService.ts
+│   │   ├── itineraryService.ts
+│   │   └── reportService.ts
+│   ├── utils/           # Utilities
+│   │   └── tokenStorage.ts
+│   └── App.tsx
+├── package.json
+├── app.json
+└── tsconfig.json
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Routes
 
-### Other setup steps
+| Route | Description | Access |
+|-------|-------------|--------|
+| `/` | Redirect based on role | All |
+| `/login` | Sign in | Public |
+| `/signup` | Register account | Public |
+| `/discover` | Browse experiences | Tourist |
+| `/experience/:id` | Experience detail | Public |
+| `/book/:id` | Booking request | Tourist |
+| `/saved` | Saved experiences | Tourist |
+| `/itinerary` | Trip plans | Tourist |
+| `/bookings` | Booking history | Tourist |
+| `/profile` | User profile | Authenticated |
+| `/host/dashboard` | Host dashboard | Insider |
+| `/host/experiences` | Manage listings | Insider |
+| `/host/experiences/new` | Create listing | Insider |
+| `/host/bookings` | Booking requests | Insider |
+| `/admin/moderation` | Content moderation | Admin |
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Design System
 
-## Learn more
+Warm editorial travel aesthetic with:
+- **Primary**: Deep forest green (#2D5A3E)
+- **Secondary**: Teal accent (#0F7B6C)
+- **Background**: Warm off-white (#FAF7F2)
+- **Surface**: White (#FFFFFF)
 
-To learn more about developing your project with Expo, look at the following resources:
+8-point spacing scale, reusable components (Button, Input, Card, Chip, ExperienceCard), loading/error/empty states on all data screens.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Environment Variables
 
-## Join the community
+| Variable | Description | Example |
+|----------|-------------|---------|
+| `EXPO_PUBLIC_API_BASE_URL` | Backend API URL | `http://localhost:5000/api/v1` |
 
-Join our community of developers creating universal apps.
+## Installation & Running
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```bash
+# Install dependencies
+npm install
+
+# Start development server
+npx expo start
+
+# Run on Android
+npx expo start --android
+
+# Run on web
+npx expo start --web
+
+# Typecheck
+npx tsc --noEmit
+
+# Lint
+npx expo lint
+```
+
+## Demo Accounts
+
+Use the credentials seeded by the backend:
+
+| Role | Email | Password |
+|------|-------|----------|
+| Admin | admin@locallens.demo | Admin123! |
+| Insider | maria@locallens.demo | Host123! |
+| Tourist | alex@locallens.demo | Tourist123! |
+
+## Notes
+
+- `expo-secure-store` is used for token storage (requires development build for native)
+- Falls back to `localStorage` on web
+- API base URL defaults to `http://localhost:5000/api/v1`
+- For physical device testing, use your computer's LAN IP instead of localhost

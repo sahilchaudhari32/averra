@@ -38,7 +38,7 @@ export default function ItineraryScreen() {
   }, []);
 
   const handleCreate = () => {
-    router.push("/itinerary/new");
+    (router as any).push("/itinerary/new");
   };
 
   if (loading) return <Loading />;
@@ -53,7 +53,10 @@ export default function ItineraryScreen() {
           subtitle="Create your first trip plan"
         />
         <View style={styles.createContainer}>
-          <Button title="Create itinerary" onPress={handleCreate} />
+          <Button
+            title="Create itinerary"
+            onPress={() => (router as any).push("/itinerary/new")}
+          />
         </View>
       </ScrollView>
     );
@@ -67,7 +70,7 @@ export default function ItineraryScreen() {
         <TouchableOpacity
           key={itin._id}
           style={styles.itineraryCard}
-          onPress={() => router.push(`/itinerary/${itin._id}`)}
+          onPress={() => (router as any).push(`/itinerary/${itin._id}`)}
         >
           <Text style={styles.itineraryName}>{itin.name}</Text>
           <Text style={styles.itineraryMeta}>

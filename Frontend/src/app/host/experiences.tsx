@@ -9,6 +9,7 @@ import {
 import { useRouter } from "expo-router";
 
 import { Button } from "@/components/Button";
+import { Loading } from "@/components/Loading";
 import { Input } from "@/components/Input";
 import { experienceService } from "@/services/experienceService";
 import { Colors, Shadow, Spacing } from "@/constants/theme";
@@ -52,7 +53,7 @@ export default function HostExperiencesScreen() {
         <Text style={styles.title}>My Experiences</Text>
         <Button
           title="+ New experience"
-          onPress={() => router.push("/host/experiences/new")}
+          onPress={() => (router as any).push("/host/experiences/new")}
         />
       </View>
 
@@ -71,7 +72,7 @@ export default function HostExperiencesScreen() {
           <TouchableOpacity
             key={exp._id}
             style={styles.experienceCard}
-            onPress={() => router.push(`/host/experiences/${exp._id}/edit`)}
+            onPress={() => (router as any).push(`/host/experiences/${exp._id}/edit`)}
           >
             <Text style={styles.experienceTitle}>{exp.title}</Text>
             <Text style={styles.experienceMeta}>

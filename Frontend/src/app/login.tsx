@@ -23,13 +23,12 @@ export default function LoginScreen() {
   const { login } = useAuth();
   const router = useRouter();
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleLogin = async () => {
     setError("");
     setLoading(true);
     try {
       await login(email, password);
-      router.replace("/");
+      (router as any).replace("/");
     } catch (err: any) {
       setError(
         err?.response?.data?.message || "Login failed. Please try again."
@@ -92,14 +91,14 @@ export default function LoginScreen() {
           <Button
             title="Create account"
             variant="outline"
-            onPress={() => router.push("/signup")}
+            onPress={() => (router as any).push("/signup")}
           />
         </View>
 
         <View style={styles.footer}>
           <Text style={styles.footerText}>
             Don't have an account?{" "}
-            <TouchableOpacity onPress={() => router.push("/signup")}>
+            <TouchableOpacity onPress={() => (router as any).push("/signup")}>
               <Text style={styles.footerLink}>Sign up</Text>
             </TouchableOpacity>
           </Text>

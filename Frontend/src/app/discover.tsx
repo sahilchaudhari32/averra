@@ -7,8 +7,6 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { useRouter } from "expo-router";
-
 import { Chip } from "@/components/Chip";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorMessage } from "@/components/ErrorMessage";
@@ -16,6 +14,7 @@ import { ExperienceCard } from "@/components/ExperienceCard";
 import { Loading } from "@/components/Loading";
 import { experienceService, type Experience } from "@/services/experienceService";
 import { BorderRadius, Colors, Spacing } from "@/constants/theme";
+import { useRouter } from "expo-router";
 
 const CATEGORIES = [
   "culture",
@@ -28,6 +27,7 @@ const CATEGORIES = [
 ];
 
 export default function DiscoverScreen() {
+  const router = useRouter();
   const [experiences, setExperiences] = useState<Experience[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -120,7 +120,7 @@ export default function DiscoverScreen() {
             city={item.city}
             image={item.images?.[0] || ""}
             hostName={item.host?.name}
-            onPress={(id) => router.push(`/experience/${id}`)}
+            onPress={(id) => (router as any).push(`/experience/${id}`)}
           />
         )}
         contentContainerStyle={styles.flatListContent}

@@ -7,9 +7,10 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { useRouter } from "expo-router";
+import { useRouter, useLocalSearchParams } from "expo-router";
 
 import { Loading } from "@/components/Loading";
+import { ErrorMessage } from "@/components/ErrorMessage";
 import { Button } from "@/components/Button";
 import { Chip } from "@/components/Chip";
 import { experienceService, type Experience } from "@/services/experienceService";
@@ -17,7 +18,8 @@ import { BorderRadius, Colors, Spacing } from "@/constants/theme";
 
 export default function ExperienceDetailScreen() {
   const router = useRouter();
-  const { experienceId } = router.getParams() ?? {};
+  const params = useLocalSearchParams();
+  const experienceId = (params.id as string) ?? "";
 
   const [experience, setExperience] = useState<Experience | null>(null);
   const [loading, setLoading] = useState(true);
@@ -32,7 +34,7 @@ export default function ExperienceDetailScreen() {
   const loadExperience = async () => {
     try {
       setLoading(true);
-      const exp = await experienceService.getById(experienceId as string);
+      const exp = await experienceService.getById(experienceId);
       setExperience(exp);
     } catch (err: any) {
       setError(err?.response?.data?.message || "Failed to load experience");
@@ -43,7 +45,7 @@ export default function ExperienceDetailScreen() {
 
   const handleBook = () => {
     if (!experience) return;
-    router.push(`/book/${experience._id}`);
+    (router as any).push(`/book/${experience._id}`);
   };
 
   if (loading) return <Loading />;

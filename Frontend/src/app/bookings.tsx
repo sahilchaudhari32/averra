@@ -86,7 +86,7 @@ export default function BookingsScreen() {
           <View style={styles.bookingMeta}>
             <Text style={styles.metaLabel}>Price</Text>
             <Text style={styles.metaValue}>
-              {booking.experience?.currency} {booking.experience?.price}
+              {booking.experience?.price}
             </Text>
           </View>
           {booking.hostResponse && (

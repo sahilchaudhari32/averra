@@ -1,14 +1,11 @@
 import { useEffect } from "react";
 import { useColorScheme } from "react-native";
-import {
-  DarkTheme,
-  DefaultTheme,
-  ThemeProvider,
-} from "@react-navigation/native";
-import { SplashScreen } from "expo-splash-screen";
+import * as SplashScreen from "expo-splash-screen";
+import { ThemeProvider } from "@react-navigation/native";
 import { Slot } from "expo-router";
 
 import { AuthProvider } from "@/context/AuthContext";
+import { DarkTheme, DefaultTheme } from "@react-navigation/native";
 
 SplashScreen.preventAutoHideAsync();
 

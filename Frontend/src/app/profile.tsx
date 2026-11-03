@@ -12,6 +12,7 @@ import { useRouter } from "expo-router";
 import { Button } from "@/components/Button";
 import { Input } from "@/components/Input";
 import { useAuth, type User } from "@/context/AuthContext";
+import { Shadow } from "@/constants/theme";
 import { Colors, Spacing } from "@/constants/theme";
 
 export default function ProfileScreen() {
@@ -42,7 +43,7 @@ export default function ProfileScreen() {
 
   const handleLogout = async () => {
     await logout();
-    router.replace("/login");
+    (router as any).replace("/login");
   };
 
   if (!user) return null;

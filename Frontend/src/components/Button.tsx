@@ -12,7 +12,7 @@ type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "danger";
 
 interface ButtonProps {
   title: string;
-  onPress?: () => void;
+  onPress?: (e?: any) => void;
   variant?: ButtonVariant;
   disabled?: boolean;
   loading?: boolean;

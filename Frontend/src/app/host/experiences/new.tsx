@@ -5,6 +5,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TouchableOpacity,
   View,
 } from "react-native";
 import { useRouter } from "expo-router";
@@ -60,7 +61,7 @@ export default function CreateExperienceScreen() {
         minGroupSize: Number(form.minGroupSize),
         maxGroupSize: Number(form.maxGroupSize),
       });
-      router.replace("/host/dashboard");
+      (router as any).replace("/host/dashboard");
     } catch (err: any) {
       setError(err?.response?.data?.message || "Failed to create experience");
     } finally {
