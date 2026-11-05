@@ -24,7 +24,7 @@ export function Chip({ label, selected = false, onPress, style }: ChipProps) {
     </View>
   );
 }
-
+cd
 const styles = StyleSheet.create({
   container: {
     backgroundColor: Colors.background,
