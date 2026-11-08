@@ -7,10 +7,12 @@ import { Colors, Spacing } from "@/constants/theme";
 export type InsiderTab = "dashboard" | "listings" | "bookings" | "profile";
 
 interface InsiderBottomNavProps {
-  activeTab: InsiderTab;
+  activeTab?: InsiderTab;
+  currentTab?: InsiderTab;
 }
 
-export const InsiderBottomNav: React.FC<InsiderBottomNavProps> = ({ activeTab }) => {
+export const InsiderBottomNav: React.FC<InsiderBottomNavProps> = ({ activeTab, currentTab }) => {
+  const current = activeTab || currentTab || "dashboard";
   const router = useRouter();
 
   const tabs: { key: InsiderTab; label: string; icon: keyof typeof Ionicons.glyphMap; iconOutline: keyof typeof Ionicons.glyphMap; route: string }[] = [
@@ -24,7 +26,7 @@ export const InsiderBottomNav: React.FC<InsiderBottomNavProps> = ({ activeTab })
     <View style={styles.container}>
       <View style={styles.inner}>
         {tabs.map((tab) => {
-          const isActive = activeTab === tab.key;
+          const isActive = current === tab.key;
           return (
             <TouchableOpacity
               key={tab.key}

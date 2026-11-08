@@ -2,9 +2,12 @@ import api from "@/services/api";
 
 export interface ExperienceMedia {
   id?: string;
-  imageUrl: string;
+  imageUrl?: string;
+  url?: string;
   imageTitle?: string;
+  caption?: string;
   photographerName?: string;
+  photographer?: string;
   copyrightOwner?: string;
   attribution?: string;
   license?: string;

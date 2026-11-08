@@ -304,7 +304,7 @@ export default function ExperienceDetailScreen() {
                 <Text style={styles.hostName}>{hostName}</Text>
                 {hostObj?.verificationStatus === "verified" ? (
                   <View style={styles.verifiedRow}>
-                    <Ionicons name="checkmark-seal" size={14} color={Colors.success} />
+                    <Ionicons name="checkmark-circle" size={14} color={Colors.success} />
                     <Text style={styles.verifiedText}>Verified AVERRA Insider</Text>
                   </View>
                 ) : null}

@@ -133,7 +133,7 @@ export const LocationSelectorModal: React.FC<LocationSelectorModalProps> = ({
                   <View style={styles.emptyBox}>
                     <Text style={styles.emptyText}>No places matching "{searchQuery}".</Text>
                   </View>
-                ) : null
+                ) : undefined
               }
               renderItem={({ item }) => {
                 const isSelected = selectedLocation.toLowerCase() === item.name.toLowerCase();

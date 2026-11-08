@@ -7,10 +7,12 @@ import { Colors, Spacing, BorderRadius } from "@/constants/theme";
 export type TouristTab = "home" | "explore" | "saved" | "trips" | "profile";
 
 interface TouristBottomNavProps {
-  activeTab: TouristTab;
+  activeTab?: TouristTab;
+  currentTab?: TouristTab;
 }
 
-export const TouristBottomNav: React.FC<TouristBottomNavProps> = ({ activeTab }) => {
+export const TouristBottomNav: React.FC<TouristBottomNavProps> = ({ activeTab, currentTab }) => {
+  const current = activeTab || currentTab || "home";
   const router = useRouter();
 
   const tabs: { key: TouristTab; label: string; icon: keyof typeof Ionicons.glyphMap; iconOutline: keyof typeof Ionicons.glyphMap; route: string }[] = [
@@ -25,7 +27,7 @@ export const TouristBottomNav: React.FC<TouristBottomNavProps> = ({ activeTab })
     <View style={styles.container}>
       <View style={styles.inner}>
         {tabs.map((tab) => {
-          const isActive = activeTab === tab.key;
+          const isActive = current === tab.key;
           return (
             <TouchableOpacity
               key={tab.key}

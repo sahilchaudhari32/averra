@@ -215,11 +215,11 @@ export default function AdminModerationScreen() {
                 ) : null}
 
                 {/* Photo Attribution Info */}
-                {exp.media?.[0]?.photographer && (
+                {(exp.media?.[0]?.photographer || exp.media?.[0]?.photographerName) && (
                   <View style={styles.photoInfo}>
                     <Ionicons name="camera-outline" size={13} color={Colors.textSecondary} />
                     <Text style={styles.photoText}>
-                      Photo Attribution: {exp.media[0].photographer}{" "}
+                      Photo Attribution: {exp.media[0].photographer || exp.media[0].photographerName}{" "}
                       {exp.media[0].license ? `(${exp.media[0].license})` : ""}
                     </Text>
                   </View>

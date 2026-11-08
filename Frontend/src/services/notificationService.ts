@@ -5,16 +5,21 @@ export interface NotificationItem {
   userId: string;
   title: string;
   message: string;
-  type: "booking" | "moderation" | "account" | "system";
+  type?: string;
   data?: any;
   read: boolean;
   createdAt: string;
 }
 
+export type AppNotification = NotificationItem;
+
 export const notificationService = {
-  async getMine(): Promise<{ notifications: NotificationItem[]; unreadCount: number }> {
+  async getMine(): Promise<NotificationItem[]> {
     const response = await api.get("/notifications");
-    return response.data.data;
+    const data = response.data.data;
+    if (Array.isArray(data)) return data;
+    if (data?.notifications && Array.isArray(data.notifications)) return data.notifications;
+    return [];
   },
 
   async markAsRead(id: string): Promise<void> {
@@ -25,4 +30,3 @@ export const notificationService = {
     await api.patch("/notifications/read-all");
   },
 };
-

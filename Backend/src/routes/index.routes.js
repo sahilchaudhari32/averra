@@ -33,6 +33,7 @@ router.use("/notifications", notificationRoutes);
 router.use("/providers", providerRoutes);
 router.use("/reviews", reviewRoutes);
 router.use("/info", infoRoutes);
+router.use("/", infoRoutes);
 router.use("/bookings", bookingRoutes);
 router.use("/itineraries", itineraryRoutes);
 router.use("/favourites", favouriteRoutes);

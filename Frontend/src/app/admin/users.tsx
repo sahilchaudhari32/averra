@@ -158,7 +158,7 @@ export default function AdminUsersScreen() {
                       <Text style={styles.userName}>{user.name}</Text>
                       {user.verificationStatus === "verified" ? (
                         <View style={styles.verifiedBadge}>
-                          <Ionicons name="checkmark-seal" size={12} color={Colors.success} />
+                          <Ionicons name="checkmark-circle" size={12} color={Colors.success} />
                           <Text style={styles.verifiedText}>Verified</Text>
                         </View>
                       ) : null}
@@ -415,6 +415,10 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: BorderRadius.small,
     borderWidth: 1,
+  },
+  statusBtnText: {
+    fontSize: 12,
+    fontWeight: "600",
   },
   suspendBtn: {
     backgroundColor: Colors.errorLight,

@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+Backend/node_modules/
+Frontend/node_modules/
+
+# Environment
+.env
+Backend/.env
+
+# Data Pack (demo source zip/folder)
+data_pack/
+
+# Expo & Build
+Frontend/.expo/
+Frontend/dist/
+Frontend/web-build/
+
+# Logs & temp
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db

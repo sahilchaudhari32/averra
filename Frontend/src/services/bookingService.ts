@@ -18,9 +18,12 @@ export interface Booking {
     _id: string;
     title: string;
     images?: string[];
-    media?: Array<{ imageUrl: string }>;
+    media?: Array<{ imageUrl?: string; url?: string }>;
     price: number;
+    currency?: string;
+    priceUnit?: string;
     city: string;
+    neighbourhood?: string;
     durationMinutes?: number;
     isDemo?: boolean;
   };

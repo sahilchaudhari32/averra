@@ -15,6 +15,8 @@ export const providerController = {
       // Respect provider consent to publish contact information
       const publicData = {
         id: user._id,
+        _id: user._id,
+        name: user.name,
         displayName: user.name,
         providerType: user.providerType || "guide",
         bio: user.bio || "",

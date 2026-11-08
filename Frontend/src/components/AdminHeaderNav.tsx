@@ -4,13 +4,15 @@ import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Colors, Spacing, BorderRadius } from "@/constants/theme";
 
-export type AdminTab = "dashboard" | "moderation" | "users" | "reports";
+export type AdminTab = "dashboard" | "moderation" | "users" | "reports" | "overview";
 
 interface AdminHeaderNavProps {
-  activeTab: AdminTab;
+  activeTab?: AdminTab;
+  activeSection?: string;
 }
 
-export const AdminHeaderNav: React.FC<AdminHeaderNavProps> = ({ activeTab }) => {
+export const AdminHeaderNav: React.FC<AdminHeaderNavProps> = ({ activeTab, activeSection }) => {
+  const currentKey = (activeTab || activeSection || "dashboard") === "overview" ? "dashboard" : (activeTab || activeSection || "dashboard");
   const router = useRouter();
 
   const tabs: { key: AdminTab; label: string; icon: keyof typeof Ionicons.glyphMap; route: string }[] = [
@@ -40,7 +42,7 @@ export const AdminHeaderNav: React.FC<AdminHeaderNavProps> = ({ activeTab }) => 
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabsRow}>
         {tabs.map((tab) => {
-          const isActive = activeTab === tab.key;
+          const isActive = currentKey === tab.key;
           return (
             <TouchableOpacity
               key={tab.key}

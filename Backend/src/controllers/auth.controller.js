@@ -80,6 +80,7 @@ export const authController = {
       return res.status(200).json({
         success: true,
         message: result.message,
+        otpDemoPreview: result.otpDemoPreview,
         data: result,
       });
     } catch (error) {

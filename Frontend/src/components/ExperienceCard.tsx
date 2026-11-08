@@ -220,22 +220,3 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
 });
-    fontSize: 13,
-    color: Colors.textSecondary,
-  },
-  priceRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  price: {
-    fontSize: 18,
-    fontWeight: 700,
-    color: Colors.primary,
-  },
-  host: {
-    fontSize: 13,
-    color: Colors.textSecondary,
-    fontStyle: "italic",
-  },
-});

@@ -22,7 +22,7 @@ export const experienceController = {
       return res.status(200).json({
         success: true,
         message: "Experience retrieved",
-        data: { experience },
+        data: Object.assign(experience.toObject ? experience.toObject() : { ...experience }, { experience }),
       });
     } catch (error) {
       next(error);
