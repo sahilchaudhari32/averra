@@ -7,6 +7,13 @@ const router = Router();
 
 // Admin routes
 router.get(
+  "/stats",
+  authenticate,
+  authorize("admin"),
+  adminController.getDashboardStats
+);
+
+router.get(
   "/experiences",
   authenticate,
   authorize("admin"),
@@ -27,11 +34,25 @@ router.get(
   adminController.listUsers
 );
 
+router.patch(
+  "/users/:id/status",
+  authenticate,
+  authorize("admin"),
+  adminController.updateUserStatus
+);
+
 router.get(
   "/reports",
   authenticate,
   authorize("admin"),
   adminController.listReports
+);
+
+router.patch(
+  "/reports/:id/status",
+  authenticate,
+  authorize("admin"),
+  adminController.updateReportStatus
 );
 
 export default router;

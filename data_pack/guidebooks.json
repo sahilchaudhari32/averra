@@ -1,0 +1,34 @@
+{
+  "metadata": {
+    "status": "DEMO_ONLY",
+    "warning": "Sample guidebook records only; no copyrighted guidebook content is included."
+  },
+  "guidebooks": [
+    {
+      "id": "DEMO-BOOK-001",
+      "destinationId": "DEMO-DEST-001",
+      "title": "Demo City Pocket Guide",
+      "author": "AVERRA Demo Content Team",
+      "version": "0.1-demo",
+      "publicationDate": null,
+      "lastReviewedAt": null,
+      "documentUrl": null,
+      "sections": [
+        {
+          "title": "Getting around",
+          "content": "Demo placeholder. Replace with locally verified transport guidance."
+        },
+        {
+          "title": "Local etiquette",
+          "content": "Demo placeholder. Replace with locally verified cultural information."
+        },
+        {
+          "title": "Food and markets",
+          "content": "Demo placeholder. Replace with verified recommendations."
+        }
+      ],
+      "source": "Synthetic demo fixture",
+      "isDemo": true
+    }
+  ]
+}

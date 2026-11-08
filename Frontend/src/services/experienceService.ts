@@ -1,33 +1,67 @@
 import api from "@/services/api";
 
+export interface ExperienceMedia {
+  id?: string;
+  imageUrl: string;
+  imageTitle?: string;
+  photographerName?: string;
+  copyrightOwner?: string;
+  attribution?: string;
+  license?: string;
+  source?: string;
+  isDemo?: boolean;
+}
+
 export interface Experience {
   _id: string;
-  hostId: string;
+  externalId?: string;
+  hostId: string | any;
   title: string;
   summary: string;
   description: string;
   category: string;
+  experienceType?: string;
   tags: string[];
   city: string;
+  destinationId?: string;
+  destinationName?: string;
+  locationId?: string;
   neighbourhood: string;
   approximateAddress: string;
+  meetingPoint?: string;
   price: number;
   currency: string;
+  priceUnit?: string;
   durationMinutes: number;
   minGroupSize: number;
   maxGroupSize: number;
   images: string[];
+  media?: ExperienceMedia[];
+  mediaIds?: string[];
   inclusions: string[];
+  exclusions?: string[];
   requirements: string[];
+  accessibility?: string;
+  safetyInformation?: string;
   status: string;
   rejectionReason: string;
   ratingAverage: number;
   ratingCount: number;
+  source?: string;
+  isDemo?: boolean;
   host?: {
     _id: string;
     name: string;
-    bio: string;
-    avatarUrl: string;
+    bio?: string;
+    avatarUrl?: string;
+    providerType?: string;
+    languages?: string[];
+    phonePublic?: string;
+    whatsappPublic?: string;
+    emailPublic?: string;
+    consentToPublishContact?: boolean;
+    verificationStatus?: string;
+    homeCity?: string;
   };
   createdAt: string;
   updatedAt: string;
@@ -46,6 +80,8 @@ export interface ExperienceListResponse {
 export interface ExperienceFilters {
   q?: string;
   city?: string;
+  destinationId?: string;
+  locationId?: string;
   category?: string;
   priceMin?: number;
   priceMax?: number;
@@ -54,6 +90,7 @@ export interface ExperienceFilters {
   page?: number;
   limit?: number;
   sort?: string;
+  isDemo?: boolean | string;
 }
 
 export interface CreateExperienceData {
@@ -63,16 +100,25 @@ export interface CreateExperienceData {
   category: string;
   tags?: string[];
   city: string;
+  destinationId?: string;
+  destinationName?: string;
+  locationId?: string;
   neighbourhood?: string;
   approximateAddress?: string;
+  meetingPoint?: string;
   price: number;
   currency?: string;
+  priceUnit?: string;
   durationMinutes: number;
   minGroupSize?: number;
   maxGroupSize?: number;
   images?: string[];
+  media?: ExperienceMedia[];
   inclusions?: string[];
+  exclusions?: string[];
   requirements?: string[];
+  accessibility?: string;
+  safetyInformation?: string;
 }
 
 export interface UpdateExperienceData {
@@ -81,25 +127,41 @@ export interface UpdateExperienceData {
   description?: string;
   category?: string;
   city?: string;
+  destinationId?: string;
+  neighbourhood?: string;
+  meetingPoint?: string;
   price?: number;
+  priceUnit?: string;
   durationMinutes?: number;
   minGroupSize?: number;
   maxGroupSize?: number;
   images?: string[];
+  media?: ExperienceMedia[];
   inclusions?: string[];
+  exclusions?: string[];
   requirements?: string[];
+  accessibility?: string;
+  safetyInformation?: string;
   status?: string;
 }
 
 export const experienceService = {
   async list(filters?: ExperienceFilters): Promise<ExperienceListResponse> {
     const response = await api.get("/experiences", { params: filters });
-    return response.data;
+    const list = response.data.data || response.data.experiences || [];
+    const meta = response.data.meta || {
+      page: 1,
+      limit: list.length,
+      total: list.length,
+      totalPages: 1,
+    };
+    return { experiences: list, meta };
   },
 
   async getById(id: string): Promise<Experience> {
     const response = await api.get(`/experiences/${id}`);
-    return response.data.data.experience;
+    const data = response.data.data;
+    return data.experience || data;
   },
 
   async create(data: CreateExperienceData): Promise<Experience> {

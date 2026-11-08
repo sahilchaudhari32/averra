@@ -1,0 +1,80 @@
+{
+  "security": {
+    "rule": "All paid or secret API keys must stay on the backend in environment variables or a secrets manager. Never ship private keys in the React Native bundle or public JSON.",
+    "backend_proxy_required": true,
+    "store_provenance": true,
+    "store_fetched_at": true,
+    "show_stale_data_warning": true
+  },
+  "integrations": [
+    {
+      "id": "geonames_search",
+      "provider": "GeoNames",
+      "purpose": "Search populated places and resolve place metadata",
+      "method": "GET",
+      "base_url": "https://api.geonames.org/searchJSON",
+      "required_parameters": [
+        "q",
+        "username"
+      ],
+      "suggested_parameters": {
+        "maxRows": 20,
+        "style": "FULL"
+      },
+      "credential_env": "GEONAMES_USERNAME",
+      "refresh": "Cache place directory; refresh bulk extract daily rather than requesting every city individually.",
+      "docs": "https://www.geonames.org/export/web-services.html"
+    },
+    {
+      "id": "google_places_details",
+      "provider": "Google Places API (New)",
+      "purpose": "On-demand current business/place details",
+      "method": "POST",
+      "base_url": "https://places.googleapis.com/v1/places:searchText",
+      "credential_env": "GOOGLE_MAPS_API_KEY",
+      "required_headers": [
+        "X-Goog-Api-Key",
+        "X-Goog-FieldMask"
+      ],
+      "suggested_field_mask": "places.id,places.displayName,places.formattedAddress,places.location,places.websiteUri,places.internationalPhoneNumber,places.regularOpeningHours,places.currentOpeningHours,places.businessStatus,places.rating,places.userRatingCount,places.photos,places.attributions",
+      "refresh": "Fetch on demand; obey Google Maps Platform caching, attribution, display and storage terms.",
+      "docs": "https://developers.google.com/maps/documentation/places/web-service/reference/rest/v1/places"
+    },
+    {
+      "id": "open_meteo_forecast",
+      "provider": "Open-Meteo",
+      "purpose": "Current weather and forecast",
+      "method": "GET",
+      "base_url": "https://api.open-meteo.com/v1/forecast",
+      "query_parameters": [
+        "latitude",
+        "longitude",
+        "current",
+        "hourly",
+        "daily",
+        "timezone"
+      ],
+      "example_query": {
+        "latitude": "{{lat}}",
+        "longitude": "{{lon}}",
+        "current": "temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m",
+        "daily": "weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset",
+        "timezone": "auto",
+        "forecast_days": 7
+      },
+      "credential_env": null,
+      "refresh": "Refresh according to model update cadence and cache headers; retain valid_time and fetched_at.",
+      "docs": "https://open-meteo.com/en/docs"
+    },
+    {
+      "id": "iana_timezone",
+      "provider": "IANA Time Zone Database",
+      "purpose": "Correct local time and daylight-saving conversions",
+      "method": "Backend library/data package",
+      "base_url": null,
+      "credential_env": null,
+      "refresh": "Update timezone database with dependency maintenance.",
+      "docs": "https://www.iana.org/time-zones"
+    }
+  ]
+}

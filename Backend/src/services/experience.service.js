@@ -1,5 +1,6 @@
 import Experience from "../models/experience.model.js";
 import User from "../models/user.model.js";
+import Notification from "../models/notification.model.js";
 
 const ALLOWED_UPDATE_FIELDS = [
   "title",
@@ -8,24 +9,45 @@ const ALLOWED_UPDATE_FIELDS = [
   "category",
   "tags",
   "city",
+  "destinationId",
+  "destinationName",
+  "locationId",
   "neighbourhood",
   "approximateAddress",
+  "meetingPoint",
   "price",
   "currency",
+  "priceUnit",
   "durationMinutes",
   "minGroupSize",
   "maxGroupSize",
   "images",
+  "media",
+  "mediaIds",
   "inclusions",
+  "exclusions",
   "requirements",
+  "accessibility",
+  "safetyInformation",
 ];
 
 export const experienceService = {
-  async listExperiences({ q, city, category, priceMin, priceMax, durationMin, durationMax, page, limit, sort }) {
+  async listExperiences({ q, city, destinationId, locationId, category, priceMin, priceMax, durationMin, durationMax, page = 1, limit = 20, sort, isDemo }) {
     const filter = { status: "approved" };
 
-    if (city) filter.city = new RegExp(city, "i");
-    if (category) filter.category = category;
+    if (destinationId) {
+      filter.$or = [
+        { destinationId: destinationId },
+        { city: new RegExp(`^${destinationId}$`, "i") }
+      ];
+    } else if (city) {
+      filter.city = new RegExp(`^${city}$`, "i");
+    }
+
+    if (locationId) filter.locationId = locationId;
+    if (category && category !== "all") filter.category = category;
+    if (isDemo !== undefined) filter.isDemo = isDemo === "true" || isDemo === true;
+
     if (priceMin !== undefined || priceMax !== undefined) {
       filter.price = {};
       if (priceMin !== undefined) filter.price.$gte = Number(priceMin);
@@ -37,10 +59,16 @@ export const experienceService = {
       if (durationMax !== undefined) filter.durationMinutes.$lte = Number(durationMax);
     }
     if (q) {
-      filter.$text = { $search: q };
+      filter.$or = [
+        { title: new RegExp(q, "i") },
+        { description: new RegExp(q, "i") },
+        { summary: new RegExp(q, "i") },
+        { neighbourhood: new RegExp(q, "i") },
+        { city: new RegExp(q, "i") },
+      ];
     }
 
-    const skip = (page - 1) * limit;
+    const skip = (Math.max(1, Number(page)) - 1) * Number(limit);
 
     let sortOption = { createdAt: -1 };
     switch (sort) {
@@ -56,16 +84,19 @@ export const experienceService = {
       case "duration_desc":
         sortOption = { durationMinutes: -1 };
         break;
+      case "rating_desc":
+        sortOption = { ratingAverage: -1, ratingCount: -1 };
+        break;
       default:
         sortOption = { createdAt: -1 };
     }
 
     const [experiences, total] = await Promise.all([
       Experience.find(filter)
-        .populate("hostId", "name bio avatarUrl")
+        .populate("hostId", "name bio avatarUrl providerType languages phonePublic whatsappPublic emailPublic consentToPublishContact verificationStatus")
         .sort(sortOption)
         .skip(skip)
-        .limit(limit),
+        .limit(Number(limit)),
       Experience.countDocuments(filter),
     ]);
 
@@ -75,7 +106,7 @@ export const experienceService = {
         page: Number(page),
         limit: Number(limit),
         total,
-        totalPages: Math.ceil(total / limit),
+        totalPages: Math.ceil(total / Number(limit)),
       },
     };
   },
@@ -83,7 +114,7 @@ export const experienceService = {
   async getExperienceById(experienceId) {
     const experience = await Experience.findById(experienceId).populate(
       "hostId",
-      "name bio avatarUrl interests homeCity"
+      "name bio avatarUrl providerType languages phonePublic whatsappPublic emailPublic consentToPublishContact verificationStatus homeCity"
     );
     if (!experience) {
       const error = new Error("Experience not found");
@@ -187,6 +218,28 @@ export const experienceService = {
       { $set: updates },
       { new: true }
     ).populate("hostId", "name email");
+
+    try {
+      if (action === "approve") {
+        await Notification.create({
+          userId: experience.hostId,
+          title: "Listing Approved!",
+          message: `Your experience "${experience.title}" has been approved and is now live on AVERRA.`,
+          type: "moderation",
+          data: { experienceId: experience._id },
+        });
+      } else if (action === "reject") {
+        await Notification.create({
+          userId: experience.hostId,
+          title: "Listing Needs Attention",
+          message: `Your experience "${experience.title}" was rejected: ${reason || "Does not meet listing guidelines"}.`,
+          type: "moderation",
+          data: { experienceId: experience._id },
+        });
+      }
+    } catch (notifErr) {
+      console.error("Failed to send moderation notification:", notifErr.message);
+    }
 
     return updated;
   },

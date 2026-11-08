@@ -46,6 +46,84 @@ const userSchema = new mongoose.Schema(
       trim: true,
       default: "",
     },
+    phone: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    preferredLanguage: {
+      type: String,
+      trim: true,
+      default: "English",
+    },
+    languages: [
+      {
+        type: String,
+        trim: true,
+      },
+    ],
+    providerType: {
+      type: String,
+      enum: ["guide", "seller", "host", ""],
+      default: "",
+    },
+    serviceAreas: [
+      {
+        type: String,
+        trim: true,
+      },
+    ],
+    meetingPoint: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    workingHours: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    website: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    verificationStatus: {
+      type: String,
+      enum: ["unverified", "verified", "pending"],
+      default: "unverified",
+    },
+    verifiedAt: {
+      type: Date,
+      default: null,
+    },
+    consentToPublishContact: {
+      type: Boolean,
+      default: false,
+    },
+    phonePublic: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    whatsappPublic: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    emailPublic: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    resetPasswordOtp: {
+      type: String,
+      default: null,
+    },
+    resetPasswordExpires: {
+      type: Date,
+      default: null,
+    },
     status: {
       type: String,
       enum: ["active", "suspended"],

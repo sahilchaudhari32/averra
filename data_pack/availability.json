@@ -1,0 +1,23 @@
+{
+  "metadata": {
+    "status": "DEMO_ONLY_NOT_LIVE",
+    "warning": "These records demonstrate UI states only. No real-time availability is represented."
+  },
+  "availability": [
+    {
+      "id": "DEMO-AVAIL-001",
+      "experienceId": "DEMO-EXP-001",
+      "date": "2099-01-15",
+      "slots": [
+        {
+          "startTime": "10:00",
+          "capacity": 6,
+          "remaining": 4
+        }
+      ],
+      "source": "Synthetic demo fixture",
+      "fetchedAt": "2026-11-08T05:41:18.129715+00:00",
+      "isDemo": true
+    }
+  ]
+}

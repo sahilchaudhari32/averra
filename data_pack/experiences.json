@@ -1,0 +1,369 @@
+{
+  "metadata": {
+    "status": "DEMO_ONLY",
+    "recordCount": 10,
+    "warning": "Fictional listings and prices. Do not accept real bookings or represent as actual services."
+  },
+  "experiences": [
+    {
+      "id": "DEMO-EXP-001",
+      "title": "Hidden Heritage Walk (Demo)",
+      "shortDescription": "A sample guided walk through a fictional heritage district.",
+      "description": "A sample guided walk through a fictional heritage district. This sample listing demonstrates the AVERRA experience detail layout. All operational details are placeholders.",
+      "category": "Culture & Heritage",
+      "experienceType": "guided-experience",
+      "destinationId": "DEMO-DEST-001",
+      "locationId": "DEMO-LOC-0001",
+      "providerId": "DEMO-PROV-001",
+      "mediaIds": [
+        "DEMO-MEDIA-001"
+      ],
+      "price": {
+        "amount": 20.0,
+        "currency": "USD",
+        "unit": "per person",
+        "verifiedAt": null
+      },
+      "durationMinutes": 120,
+      "availabilitySource": null,
+      "availabilityStatus": "demo-only-not-bookable",
+      "meetingPoint": "Demo meeting point — replace with verified address",
+      "inclusions": [
+        "Sample inclusion"
+      ],
+      "exclusions": [
+        "Sample exclusion"
+      ],
+      "accessibility": "Not verified",
+      "safetyInformation": "Demo content; replace with locally verified safety guidance.",
+      "source": "Synthetic AVERRA demo fixture",
+      "verifiedAt": null,
+      "status": "approved-demo-only",
+      "isDemo": true
+    },
+    {
+      "id": "DEMO-EXP-002",
+      "title": "Market Tastes Trail (Demo)",
+      "shortDescription": "A sample tasting route for demonstrating food discovery.",
+      "description": "A sample tasting route for demonstrating food discovery. This sample listing demonstrates the AVERRA experience detail layout. All operational details are placeholders.",
+      "category": "Food & Drink",
+      "experienceType": "guided-experience",
+      "destinationId": "DEMO-DEST-002",
+      "locationId": "DEMO-LOC-0002",
+      "providerId": "DEMO-PROV-002",
+      "mediaIds": [
+        "DEMO-MEDIA-002"
+      ],
+      "price": {
+        "amount": 25.0,
+        "currency": "USD",
+        "unit": "per person",
+        "verifiedAt": null
+      },
+      "durationMinutes": 150,
+      "availabilitySource": null,
+      "availabilityStatus": "demo-only-not-bookable",
+      "meetingPoint": "Demo meeting point — replace with verified address",
+      "inclusions": [
+        "Sample inclusion"
+      ],
+      "exclusions": [
+        "Sample exclusion"
+      ],
+      "accessibility": "Not verified",
+      "safetyInformation": "Demo content; replace with locally verified safety guidance.",
+      "source": "Synthetic AVERRA demo fixture",
+      "verifiedAt": null,
+      "status": "approved-demo-only",
+      "isDemo": true
+    },
+    {
+      "id": "DEMO-EXP-003",
+      "title": "Craft Studio Visit (Demo)",
+      "shortDescription": "A sample workshop listing for artisan experiences.",
+      "description": "A sample workshop listing for artisan experiences. This sample listing demonstrates the AVERRA experience detail layout. All operational details are placeholders.",
+      "category": "Arts & Crafts",
+      "experienceType": "guided-experience",
+      "destinationId": "DEMO-DEST-003",
+      "locationId": "DEMO-LOC-0003",
+      "providerId": "DEMO-PROV-003",
+      "mediaIds": [
+        "DEMO-MEDIA-003"
+      ],
+      "price": {
+        "amount": 30.0,
+        "currency": "USD",
+        "unit": "per person",
+        "verifiedAt": null
+      },
+      "durationMinutes": 180,
+      "availabilitySource": null,
+      "availabilityStatus": "demo-only-not-bookable",
+      "meetingPoint": "Demo meeting point — replace with verified address",
+      "inclusions": [
+        "Sample inclusion"
+      ],
+      "exclusions": [
+        "Sample exclusion"
+      ],
+      "accessibility": "Not verified",
+      "safetyInformation": "Demo content; replace with locally verified safety guidance.",
+      "source": "Synthetic AVERRA demo fixture",
+      "verifiedAt": null,
+      "status": "approved-demo-only",
+      "isDemo": true
+    },
+    {
+      "id": "DEMO-EXP-004",
+      "title": "Riverside Nature Escape (Demo)",
+      "shortDescription": "A sample outdoor experience for the discovery interface.",
+      "description": "A sample outdoor experience for the discovery interface. This sample listing demonstrates the AVERRA experience detail layout. All operational details are placeholders.",
+      "category": "Nature & Outdoors",
+      "experienceType": "guided-experience",
+      "destinationId": "DEMO-DEST-004",
+      "locationId": "DEMO-LOC-0004",
+      "providerId": "DEMO-PROV-001",
+      "mediaIds": [
+        "DEMO-MEDIA-001"
+      ],
+      "price": {
+        "amount": 35.0,
+        "currency": "USD",
+        "unit": "per person",
+        "verifiedAt": null
+      },
+      "durationMinutes": 210,
+      "availabilitySource": null,
+      "availabilityStatus": "demo-only-not-bookable",
+      "meetingPoint": "Demo meeting point — replace with verified address",
+      "inclusions": [
+        "Sample inclusion"
+      ],
+      "exclusions": [
+        "Sample exclusion"
+      ],
+      "accessibility": "Not verified",
+      "safetyInformation": "Demo content; replace with locally verified safety guidance.",
+      "source": "Synthetic AVERRA demo fixture",
+      "verifiedAt": null,
+      "status": "approved-demo-only",
+      "isDemo": true
+    },
+    {
+      "id": "DEMO-EXP-005",
+      "title": "Old Town Photo Walk (Demo)",
+      "shortDescription": "A sample photography walk with placeholder operational details.",
+      "description": "A sample photography walk with placeholder operational details. This sample listing demonstrates the AVERRA experience detail layout. All operational details are placeholders.",
+      "category": "Local Tours",
+      "experienceType": "guided-experience",
+      "destinationId": "DEMO-DEST-005",
+      "locationId": "DEMO-LOC-0005",
+      "providerId": "DEMO-PROV-002",
+      "mediaIds": [
+        "DEMO-MEDIA-002"
+      ],
+      "price": {
+        "amount": 40.0,
+        "currency": "USD",
+        "unit": "per person",
+        "verifiedAt": null
+      },
+      "durationMinutes": 240,
+      "availabilitySource": null,
+      "availabilityStatus": "demo-only-not-bookable",
+      "meetingPoint": "Demo meeting point — replace with verified address",
+      "inclusions": [
+        "Sample inclusion"
+      ],
+      "exclusions": [
+        "Sample exclusion"
+      ],
+      "accessibility": "Not verified",
+      "safetyInformation": "Demo content; replace with locally verified safety guidance.",
+      "source": "Synthetic AVERRA demo fixture",
+      "verifiedAt": null,
+      "status": "approved-demo-only",
+      "isDemo": true
+    },
+    {
+      "id": "DEMO-EXP-006",
+      "title": "Sunset Viewpoint Visit (Demo)",
+      "shortDescription": "A sample itinerary stop for destination planning.",
+      "description": "A sample itinerary stop for destination planning. This sample listing demonstrates the AVERRA experience detail layout. All operational details are placeholders.",
+      "category": "Nature & Outdoors",
+      "experienceType": "guided-experience",
+      "destinationId": "DEMO-DEST-001",
+      "locationId": "DEMO-LOC-0001",
+      "providerId": "DEMO-PROV-003",
+      "mediaIds": [
+        "DEMO-MEDIA-003"
+      ],
+      "price": {
+        "amount": 45.0,
+        "currency": "USD",
+        "unit": "per person",
+        "verifiedAt": null
+      },
+      "durationMinutes": 270,
+      "availabilitySource": null,
+      "availabilityStatus": "demo-only-not-bookable",
+      "meetingPoint": "Demo meeting point — replace with verified address",
+      "inclusions": [
+        "Sample inclusion"
+      ],
+      "exclusions": [
+        "Sample exclusion"
+      ],
+      "accessibility": "Not verified",
+      "safetyInformation": "Demo content; replace with locally verified safety guidance.",
+      "source": "Synthetic AVERRA demo fixture",
+      "verifiedAt": null,
+      "status": "approved-demo-only",
+      "isDemo": true
+    },
+    {
+      "id": "DEMO-EXP-007",
+      "title": "Local Flavours Class (Demo)",
+      "shortDescription": "A sample cooking class listing for interface testing.",
+      "description": "A sample cooking class listing for interface testing. This sample listing demonstrates the AVERRA experience detail layout. All operational details are placeholders.",
+      "category": "Food & Drink",
+      "experienceType": "guided-experience",
+      "destinationId": "DEMO-DEST-002",
+      "locationId": "DEMO-LOC-0002",
+      "providerId": "DEMO-PROV-001",
+      "mediaIds": [
+        "DEMO-MEDIA-001"
+      ],
+      "price": {
+        "amount": 50.0,
+        "currency": "USD",
+        "unit": "per person",
+        "verifiedAt": null
+      },
+      "durationMinutes": 300,
+      "availabilitySource": null,
+      "availabilityStatus": "demo-only-not-bookable",
+      "meetingPoint": "Demo meeting point — replace with verified address",
+      "inclusions": [
+        "Sample inclusion"
+      ],
+      "exclusions": [
+        "Sample exclusion"
+      ],
+      "accessibility": "Not verified",
+      "safetyInformation": "Demo content; replace with locally verified safety guidance.",
+      "source": "Synthetic AVERRA demo fixture",
+      "verifiedAt": null,
+      "status": "approved-demo-only",
+      "isDemo": true
+    },
+    {
+      "id": "DEMO-EXP-008",
+      "title": "Weekend Bazaar Discovery (Demo)",
+      "shortDescription": "A sample market visit for category filtering.",
+      "description": "A sample market visit for category filtering. This sample listing demonstrates the AVERRA experience detail layout. All operational details are placeholders.",
+      "category": "Markets & Shopping",
+      "experienceType": "guided-experience",
+      "destinationId": "DEMO-DEST-003",
+      "locationId": "DEMO-LOC-0003",
+      "providerId": "DEMO-PROV-002",
+      "mediaIds": [
+        "DEMO-MEDIA-002"
+      ],
+      "price": {
+        "amount": 55.0,
+        "currency": "USD",
+        "unit": "per person",
+        "verifiedAt": null
+      },
+      "durationMinutes": 330,
+      "availabilitySource": null,
+      "availabilityStatus": "demo-only-not-bookable",
+      "meetingPoint": "Demo meeting point — replace with verified address",
+      "inclusions": [
+        "Sample inclusion"
+      ],
+      "exclusions": [
+        "Sample exclusion"
+      ],
+      "accessibility": "Not verified",
+      "safetyInformation": "Demo content; replace with locally verified safety guidance.",
+      "source": "Synthetic AVERRA demo fixture",
+      "verifiedAt": null,
+      "status": "approved-demo-only",
+      "isDemo": true
+    },
+    {
+      "id": "DEMO-EXP-009",
+      "title": "Architecture Details Tour (Demo)",
+      "shortDescription": "A sample architecture tour for search and booking tests.",
+      "description": "A sample architecture tour for search and booking tests. This sample listing demonstrates the AVERRA experience detail layout. All operational details are placeholders.",
+      "category": "Culture & Heritage",
+      "experienceType": "guided-experience",
+      "destinationId": "DEMO-DEST-004",
+      "locationId": "DEMO-LOC-0004",
+      "providerId": "DEMO-PROV-003",
+      "mediaIds": [
+        "DEMO-MEDIA-003"
+      ],
+      "price": {
+        "amount": 60.0,
+        "currency": "USD",
+        "unit": "per person",
+        "verifiedAt": null
+      },
+      "durationMinutes": 360,
+      "availabilitySource": null,
+      "availabilityStatus": "demo-only-not-bookable",
+      "meetingPoint": "Demo meeting point — replace with verified address",
+      "inclusions": [
+        "Sample inclusion"
+      ],
+      "exclusions": [
+        "Sample exclusion"
+      ],
+      "accessibility": "Not verified",
+      "safetyInformation": "Demo content; replace with locally verified safety guidance.",
+      "source": "Synthetic AVERRA demo fixture",
+      "verifiedAt": null,
+      "status": "approved-demo-only",
+      "isDemo": true
+    },
+    {
+      "id": "DEMO-EXP-010",
+      "title": "Handmade Souvenir Workshop (Demo)",
+      "shortDescription": "A sample craft workshop for provider listing tests.",
+      "description": "A sample craft workshop for provider listing tests. This sample listing demonstrates the AVERRA experience detail layout. All operational details are placeholders.",
+      "category": "Arts & Crafts",
+      "experienceType": "guided-experience",
+      "destinationId": "DEMO-DEST-005",
+      "locationId": "DEMO-LOC-0005",
+      "providerId": "DEMO-PROV-001",
+      "mediaIds": [
+        "DEMO-MEDIA-001"
+      ],
+      "price": {
+        "amount": 65.0,
+        "currency": "USD",
+        "unit": "per person",
+        "verifiedAt": null
+      },
+      "durationMinutes": 390,
+      "availabilitySource": null,
+      "availabilityStatus": "demo-only-not-bookable",
+      "meetingPoint": "Demo meeting point — replace with verified address",
+      "inclusions": [
+        "Sample inclusion"
+      ],
+      "exclusions": [
+        "Sample exclusion"
+      ],
+      "accessibility": "Not verified",
+      "safetyInformation": "Demo content; replace with locally verified safety guidance.",
+      "source": "Synthetic AVERRA demo fixture",
+      "verifiedAt": null,
+      "status": "approved-demo-only",
+      "isDemo": true
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "status": "DEMO_ONLY",
+    "warning": "All provider identities are fictional examples. Contact fields intentionally blank."
+  },
+  "providers": [
+    {
+      "id": "DEMO-PROV-001",
+      "displayName": "Aarav Mehta (Demo Guide)",
+      "providerType": "guide",
+      "bio": "Sample profile for testing the local guide experience.",
+      "languages": [
+        "English",
+        "Hindi"
+      ],
+      "phonePublic": null,
+      "whatsappPublic": null,
+      "emailPublic": null,
+      "consentToPublishContact": false,
+      "verificationStatus": "unverified",
+      "verifiedAt": null,
+      "isDemo": true
+    },
+    {
+      "id": "DEMO-PROV-002",
+      "displayName": "Mina's Craft Corner (Demo Seller)",
+      "providerType": "seller",
+      "bio": "Sample local seller profile for testing listing and contact flows.",
+      "languages": [
+        "English"
+      ],
+      "phonePublic": null,
+      "whatsappPublic": null,
+      "emailPublic": null,
+      "consentToPublishContact": false,
+      "verificationStatus": "unverified",
+      "verifiedAt": null,
+      "isDemo": true
+    },
+    {
+      "id": "DEMO-PROV-003",
+      "displayName": "Luca Rossi (Demo Host)",
+      "providerType": "host",
+      "bio": "Sample host profile for testing experience details.",
+      "languages": [
+        "English",
+        "Italian"
+      ],
+      "phonePublic": null,
+      "whatsappPublic": null,
+      "emailPublic": null,
+      "consentToPublishContact": false,
+      "verificationStatus": "unverified",
+      "verifiedAt": null,
+      "isDemo": true
+    }
+  ]
+}

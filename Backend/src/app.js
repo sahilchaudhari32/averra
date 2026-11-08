@@ -1,7 +1,5 @@
-import dotenv from "dotenv";
+import "dotenv/config";
 import express from "express";
-
-dotenv.config();
 import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";

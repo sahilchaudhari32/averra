@@ -1,0 +1,35 @@
+{
+  "default_rules": [
+    {
+      "data": "global populated-place index",
+      "strategy": "daily batch import from GeoNames extract",
+      "cache_ttl_hours": 24
+    },
+    {
+      "data": "weather forecast",
+      "strategy": "refresh based on provider model update cadence; show fetched time",
+      "cache_ttl_hours": 1
+    },
+    {
+      "data": "business opening hours/contact/status",
+      "strategy": "fetch on demand or refresh before display; follow provider terms",
+      "cache_ttl_hours": 6
+    },
+    {
+      "data": "provider availability",
+      "strategy": "database-backed provider updates; never infer from static JSON",
+      "cache_ttl_hours": 0
+    },
+    {
+      "data": "prices",
+      "strategy": "provider-confirmed database value with validUntil/verifiedAt",
+      "cache_ttl_hours": 0
+    },
+    {
+      "data": "reviews",
+      "strategy": "persist only genuine user-submitted records and moderation state",
+      "cache_ttl_hours": 0
+    }
+  ],
+  "stale_data_ui": "When data is older than its configured TTL, display last updated time or hide time-sensitive claims. Never display stale values as live."
+}

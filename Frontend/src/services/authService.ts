@@ -12,6 +12,14 @@ export interface User {
   avatarUrl?: string;
   interests?: string[];
   homeCity?: string;
+  phone?: string;
+  languages?: string[];
+  providerType?: string;
+  phonePublic?: string;
+  whatsappPublic?: string;
+  emailPublic?: string;
+  consentToPublishContact?: boolean;
+  verificationStatus?: string;
   status?: string;
 }
 
@@ -25,6 +33,11 @@ export interface RegisterData {
   email: string;
   password: string;
   role?: UserRole;
+  bio?: string;
+  homeCity?: string;
+  languages?: string[];
+  providerType?: string;
+  phone?: string;
 }
 
 export interface LoginData {
@@ -38,11 +51,25 @@ export interface UpdateProfileData {
   homeCity?: string;
   interests?: string[];
   avatarUrl?: string;
+  languages?: string[];
+  phone?: string;
+  providerType?: string;
+  workingHours?: string;
+  meetingPoint?: string;
+  website?: string;
+  consentToPublishContact?: boolean;
+  phonePublic?: string;
+  whatsappPublic?: string;
+  emailPublic?: string;
 }
 
 export const authService = {
   async register(data: RegisterData): Promise<AuthResponse> {
     const response = await api.post("/auth/register", data);
+    const { token } = response.data.data;
+    if (token) {
+      await tokenStorage.setToken(token);
+    }
     return response.data.data;
   },
 
@@ -51,6 +78,16 @@ export const authService = {
     const { token } = response.data.data;
     await tokenStorage.setToken(token);
     return response.data.data;
+  },
+
+  async forgotPassword(email: string): Promise<{ success: boolean; message: string; otpDemoPreview?: string }> {
+    const response = await api.post("/auth/forgot-password", { email });
+    return response.data;
+  },
+
+  async resetPassword(data: { email: string; otp: string; newPassword: string }): Promise<{ success: boolean; message: string }> {
+    const response = await api.post("/auth/reset-password", data);
+    return response.data;
   },
 
   async logout(): Promise<void> {
@@ -68,7 +105,7 @@ export const authService = {
   },
 
   async updateProfile(data: UpdateProfileData): Promise<User> {
-    const response = await api.patch("/users/me", data);
+    const response = await api.patch("/auth/me", data);
     return response.data.data.user;
   },
 

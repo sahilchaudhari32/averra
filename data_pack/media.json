@@ -1,0 +1,53 @@
+{
+  "metadata": {
+    "status": "DEMO_ONLY",
+    "warning": "Image URLs are visual placeholders; photographer identities and rights are not verified. Replace/clear rights before launch."
+  },
+  "media": [
+    {
+      "id": "DEMO-MEDIA-001",
+      "imageUrl": "https://images.unsplash.com/photo-1516483638261-f4dbaf036963?w=1200",
+      "imageTitle": "Coastal village sample image",
+      "photographerName": null,
+      "photographerContactPublic": null,
+      "capturedAt": null,
+      "submittedAt": null,
+      "copyrightOwner": "Unsplash contributor; verify current image licence and attribution requirements before production use",
+      "license": "Check source licence and terms before production use",
+      "permissionStatus": "demo-placeholder-not-cleared",
+      "attribution": null,
+      "source": "Unsplash image URL used only as a visual demo placeholder",
+      "isDemo": true
+    },
+    {
+      "id": "DEMO-MEDIA-002",
+      "imageUrl": "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1200",
+      "imageTitle": "Landscape sample image",
+      "photographerName": null,
+      "photographerContactPublic": null,
+      "capturedAt": null,
+      "submittedAt": null,
+      "copyrightOwner": "Unsplash contributor; verify current image licence and attribution requirements before production use",
+      "license": "Check source licence and terms before production use",
+      "permissionStatus": "demo-placeholder-not-cleared",
+      "attribution": null,
+      "source": "Unsplash image URL used only as a visual demo placeholder",
+      "isDemo": true
+    },
+    {
+      "id": "DEMO-MEDIA-003",
+      "imageUrl": "https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=1200",
+      "imageTitle": "City at dusk sample image",
+      "photographerName": null,
+      "photographerContactPublic": null,
+      "capturedAt": null,
+      "submittedAt": null,
+      "copyrightOwner": "Unsplash contributor; verify current image licence and attribution requirements before production use",
+      "license": "Check source licence and terms before production use",
+      "permissionStatus": "demo-placeholder-not-cleared",
+      "attribution": null,
+      "source": "Unsplash image URL used only as a visual demo placeholder",
+      "isDemo": true
+    }
+  ]
+}

@@ -67,6 +67,45 @@ export const authController = {
     }
   },
 
+  async forgotPassword(req, res, next) {
+    try {
+      const { email } = req.body;
+      if (!email) {
+        return res.status(400).json({
+          success: false,
+          message: "Email is required",
+        });
+      }
+      const result = await authService.forgotPassword({ email });
+      return res.status(200).json({
+        success: true,
+        message: result.message,
+        data: result,
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async resetPassword(req, res, next) {
+    try {
+      const { email, otp, newPassword } = req.body;
+      if (!email || !otp || !newPassword) {
+        return res.status(400).json({
+          success: false,
+          message: "Email, OTP and new password are required",
+        });
+      }
+      const result = await authService.resetPassword({ email, otp, newPassword });
+      return res.status(200).json({
+        success: true,
+        message: result.message,
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+
   async logout(req, res, next) {
     try {
       // Client clears the token. Server-side revocation is optional for MVP.

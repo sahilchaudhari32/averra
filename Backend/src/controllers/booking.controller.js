@@ -82,4 +82,30 @@ export const bookingController = {
       next(error);
     }
   },
+  async cancel(req, res, next) {
+    try {
+      const booking = await bookingService.cancelBooking(req.params.id, req.user.userId);
+      return res.status(200).json({
+        success: true,
+        message: "Booking cancelled successfully",
+        data: { booking },
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async getAll(req, res, next) {
+    try {
+      const result = await bookingService.getAllBookings(req.query);
+      return res.status(200).json({
+        success: true,
+        message: "All platform bookings",
+        data: result.bookings,
+        meta: result.meta,
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
 };

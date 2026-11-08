@@ -1,0 +1,15 @@
+{
+  "metadata": {
+    "status": "DEMO_ONLY_NOT_LEGAL_POLICY",
+    "policies": [
+      {
+        "id": "DEMO-POLICY-001",
+        "type": "booking",
+        "title": "Demo booking policy",
+        "content": "Placeholder only. Replace with a lawyer-reviewed policy before launch.",
+        "approvedByOwner": false,
+        "isDemo": true
+      }
+    ]
+  }
+}

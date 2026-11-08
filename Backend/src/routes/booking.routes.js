@@ -46,4 +46,21 @@ router.patch(
   bookingController.updateStatus
 );
 
+router.patch(
+  "/:id/cancel",
+  authenticate,
+  authorize("tourist"),
+  bookingIdValidator,
+  validate,
+  bookingController.cancel
+);
+
+// Admin all bookings
+router.get(
+  "/all",
+  authenticate,
+  authorize("admin"),
+  bookingController.getAll
+);
+
 export default router;

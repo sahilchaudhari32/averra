@@ -7,16 +7,32 @@ import itineraryRoutes from "./itinerary.routes.js";
 import favouriteRoutes from "./favourite.routes.js";
 import reportRoutes from "./report.routes.js";
 import adminRoutes from "./admin.routes.js";
+import destinationRoutes from "./destination.routes.js";
+import locationRoutes from "./location.routes.js";
+import guidebookRoutes from "./guidebook.routes.js";
+import categoryRoutes from "./category.routes.js";
+import notificationRoutes from "./notification.routes.js";
+import providerRoutes from "./provider.routes.js";
+import reviewRoutes from "./review.routes.js";
+import infoRoutes from "./info.routes.js";
 
 const router = Router();
 
 router.get("/health", (req, res) => {
-  res.status(200).json({ success: true, message: "LocalLens API is running" });
+  res.status(200).json({ success: true, message: "AVERRA API is running", version: "1.0.0" });
 });
 
 router.use("/auth", authRoutes);
 router.use("/users", userRoutes);
 router.use("/experiences", experienceRoutes);
+router.use("/destinations", destinationRoutes);
+router.use("/locations", locationRoutes);
+router.use("/guidebooks", guidebookRoutes);
+router.use("/categories", categoryRoutes);
+router.use("/notifications", notificationRoutes);
+router.use("/providers", providerRoutes);
+router.use("/reviews", reviewRoutes);
+router.use("/info", infoRoutes);
 router.use("/bookings", bookingRoutes);
 router.use("/itineraries", itineraryRoutes);
 router.use("/favourites", favouriteRoutes);

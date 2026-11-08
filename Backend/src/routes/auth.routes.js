@@ -9,6 +9,8 @@ const router = Router();
 
 router.post("/register", registerValidators, validate, authController.register);
 router.post("/login", loginValidators, validate, authController.login);
+router.post("/forgot-password", authController.forgotPassword);
+router.post("/reset-password", authController.resetPassword);
 router.get("/me", authenticate, authController.me);
 router.post("/logout", authenticate, authController.logout);
 router.patch("/me", authenticate, authController.updateProfile);

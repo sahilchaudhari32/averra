@@ -1,45 +1,49 @@
 /**
- * LocalLens design tokens — warm editorial travel aesthetic.
- * Earthy neutrals, deep forest/teal accents, generous whitespace.
+ * AVERRA design tokens — Discover Beyond the Ordinary.
+ * Brand palette: Deep Forest, Sage Green, Warm Sand, Cream, White.
+ * Supporting: Secondary text, Border, Success, Warning, Error, Disabled.
  */
 
 import { Platform } from "react-native";
 
 const baseColors = {
   // Brand colors
-  primary: "#2D5A3E", // deep forest green
-  primaryDark: "#1E402A",
-  primaryLight: "#E8F3EC",
-  secondary: "#0F7B6C", // teal accent
-  secondaryLight: "#E3F4F1",
+  primary: "#243B32", // Deep Forest
+  primaryDark: "#172720",
+  primaryLight: "#456B50", // Sage Green
+  sageGreen: "#456B50",
+  warmSand: "#D9A66B", // Warm Sand
+  secondary: "#D9A66B",
+  secondaryLight: "#F0DBC0",
 
   // Neutrals
-  background: "#FAF7F2", // warm off-white
+  background: "#F3EBDD", // Cream
   surface: "#FFFFFF",
-  surfaceElevated: "#F5F1E9",
+  surfaceElevated: "#FAF6EF",
 
-  text: "#2A2A2A",
-  textSecondary: "#6B6B6B",
-  textMuted: "#9A9A9A",
+  text: "#243B32", // Deep Forest for readable high-contrast headings
+  textSecondary: "#737B70", // Secondary text
+  textMuted: "#9CA39A",
   textOnPrimary: "#FFFFFF",
 
-  border: "#E7E2D8",
-  borderLight: "#F0EBDF",
-  backgroundElement: "#F0EBDF",
-  backgroundSelected: "#E8DCC8",
+  border: "#E4DED2", // Border
+  borderLight: "#EDE8DF",
+  backgroundElement: "#EDE8DF",
+  backgroundSelected: "#D9A66B25",
 
   // Status colors
-  success: "#4A7C59",
-  successLight: "#E9F2EC",
-  warning: "#C88B2E",
-  warningLight: "#FBF3E4",
-  error: "#B3402E",
-  errorLight: "#FBEDEA",
-  info: "#0F7B6C",
-  infoLight: "#E3F4F1",
+  success: "#43865B",
+  successLight: "#E6F2EB",
+  warning: "#D99A37",
+  warningLight: "#FBF3E6",
+  error: "#C94B4B",
+  errorLight: "#FBECEC",
+  disabled: "#C8C8C0",
+  info: "#456B50",
+  infoLight: "#E8F0EA",
 
   // Overlay
-  overlay: "rgba(42, 42, 42, 0.6)",
+  overlay: "rgba(36, 59, 50, 0.65)",
 } as const;
 
 export const Colors = {

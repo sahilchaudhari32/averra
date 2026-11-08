@@ -9,6 +9,12 @@ const ALLOWED_CATEGORIES = [
   "wellness",
   "nightlife",
   "other",
+  "culture-heritage",
+  "food-drink",
+  "nature-outdoors",
+  "arts-crafts",
+  "markets-shopping",
+  "local-tours",
 ];
 
 const experienceSchema = new mongoose.Schema(
@@ -88,6 +94,89 @@ const experienceSchema = new mongoose.Schema(
       default: 6,
       min: [1, "Maximum group size must be at least 1"],
     },
+    externalId: {
+      type: String,
+      trim: true,
+      index: true,
+    },
+    destinationId: {
+      type: String,
+      trim: true,
+      index: true,
+    },
+    destinationName: {
+      type: String,
+      trim: true,
+    },
+    locationId: {
+      type: String,
+      trim: true,
+      index: true,
+    },
+    experienceType: {
+      type: String,
+      trim: true,
+      default: "guided-experience",
+    },
+    priceUnit: {
+      type: String,
+      trim: true,
+      default: "per person",
+    },
+    meetingPoint: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    exclusions: [
+      {
+        type: String,
+        trim: true,
+      },
+    ],
+    accessibility: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    safetyInformation: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    source: {
+      type: String,
+      trim: true,
+      default: "AVERRA Verified",
+    },
+    verifiedAt: {
+      type: Date,
+      default: null,
+    },
+    isDemo: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+    media: [
+      {
+        id: String,
+        imageUrl: String,
+        imageTitle: String,
+        photographerName: String,
+        copyrightOwner: String,
+        license: String,
+        attribution: String,
+        source: String,
+        isDemo: Boolean,
+      },
+    ],
+    mediaIds: [
+      {
+        type: String,
+        trim: true,
+      },
+    ],
     images: [
       {
         type: String,

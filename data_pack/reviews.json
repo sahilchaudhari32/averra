@@ -1,0 +1,20 @@
+{
+  "metadata": {
+    "status": "DEMO_ONLY_NO_CUSTOMER_REVIEWS",
+    "warning": "These are explicitly fictional preview testimonials, not customer reviews. Hide them in production and never show as verified reviews."
+  },
+  "reviews": [
+    {
+      "id": "DEMO-REVIEW-001",
+      "experienceId": "DEMO-EXP-001",
+      "reviewerDisplayName": "Demo Visitor",
+      "rating": 5,
+      "reviewText": "Demo preview text only — this is not a real customer review.",
+      "submittedAt": "2026-11-08T05:41:18.129715+00:00",
+      "verificationEligibility": "not-verified",
+      "moderationStatus": "demo-only",
+      "consentStatus": "not-applicable",
+      "isDemo": true
+    }
+  ]
+}

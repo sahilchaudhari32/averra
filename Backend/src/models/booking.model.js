@@ -32,9 +32,19 @@ const bookingSchema = new mongoose.Schema(
       default: "",
       maxlength: 500,
     },
+    totalPrice: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    currency: {
+      type: String,
+      default: "USD",
+      trim: true,
+    },
     status: {
       type: String,
-      enum: ["pending", "accepted", "rejected", "cancelled"],
+      enum: ["pending", "accepted", "rejected", "cancelled", "completed"],
       default: "pending",
     },
     hostResponse: {

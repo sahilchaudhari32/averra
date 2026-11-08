@@ -1,0 +1,40 @@
+{
+  "metadata": {
+    "status": "DEMO_CATEGORY_TAXONOMY",
+    "isDemo": true
+  },
+  "categories": [
+    {
+      "id": "culture-heritage",
+      "label": "Culture & Heritage"
+    },
+    {
+      "id": "food-drink",
+      "label": "Food & Drink"
+    },
+    {
+      "id": "nature-outdoors",
+      "label": "Nature & Outdoors"
+    },
+    {
+      "id": "arts-crafts",
+      "label": "Arts & Crafts"
+    },
+    {
+      "id": "markets-shopping",
+      "label": "Markets & Shopping"
+    },
+    {
+      "id": "local-tours",
+      "label": "Local Tours"
+    },
+    {
+      "id": "adventure",
+      "label": "Adventure"
+    },
+    {
+      "id": "wellness",
+      "label": "Wellness"
+    }
+  ]
+}

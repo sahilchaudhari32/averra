@@ -1,0 +1,43 @@
+{
+  "sources": [
+    {
+      "id": "geonames",
+      "purpose": "Global populated-place directory: names, coordinates, country/admin codes, population, timezone",
+      "official_url": "https://www.geonames.org/export/",
+      "bulk_download": "https://download.geonames.org/export/dump/cities15000.zip",
+      "update_cadence": "Daily extract",
+      "license": "CC BY 4.0",
+      "attribution_required": "Data from GeoNames (https://www.geonames.org/), CC BY 4.0",
+      "limitations": "GeoNames says data is provided as-is without warranty of accuracy, timeliness or completeness. These are populated places, not verified tourist attractions or experiences."
+    },
+    {
+      "id": "openstreetmap",
+      "purpose": "Map and geographic features, subject to ODbL and attribution requirements",
+      "official_url": "https://www.openstreetmap.org/",
+      "license": "ODbL 1.0",
+      "limitations": "Do not bulk-query the public Nominatim endpoint. For production, use a commercial provider or self-hosted service; comply with OSM attribution and ODbL obligations."
+    },
+    {
+      "id": "google_places",
+      "purpose": "Place details such as business status, current/regular opening hours, phone, website, ratings, reviews and photos where returned",
+      "official_url": "https://developers.google.com/maps/documentation/places/web-service",
+      "license": "Google Maps Platform terms; field-specific storage, attribution and display rules apply",
+      "limitations": "Requires API key and billing. Request only needed fields. Do not assume every field is available or permitted for long-term storage."
+    },
+    {
+      "id": "open_meteo",
+      "purpose": "Current weather and forecast for destination coordinates",
+      "official_url": "https://open-meteo.com/en/docs",
+      "update_cadence": "Weather-model-dependent; inspect model update metadata",
+      "license": "Check Open-Meteo terms for the intended commercial use and selected endpoints",
+      "limitations": "Forecast/model data is not a guarantee of local conditions. Store valid time and fetch time."
+    },
+    {
+      "id": "timezone_iana",
+      "purpose": "Timezone conversion and daylight-saving rules",
+      "official_url": "https://www.iana.org/time-zones",
+      "license": "IANA timezone database terms",
+      "limitations": "Use IANA timezone identifiers; do not hardcode fixed UTC offsets for future dates."
+    }
+  ]
+}

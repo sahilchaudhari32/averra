@@ -1,0 +1,15 @@
+{
+  "generatedAt": "2026-11-08T05:41:18.129715+00:00",
+  "mode": "DEMO",
+  "locations": 1000,
+  "experiences": 10,
+  "destinations": 5,
+  "providers": 3,
+  "media": 3,
+  "guidebooks": 1,
+  "availability": 1,
+  "reviews": 1,
+  "faqs": 2,
+  "policies": 1,
+  "warning": "All records are synthetic demo fixtures except externally hosted image URLs, whose ownership/licensing must be independently checked."
+}

@@ -1,0 +1,67 @@
+{
+  "location": {
+    "id": "geonames:{geonameId}",
+    "geonameId": "integer",
+    "name": "string",
+    "asciiName": "string",
+    "countryCode": "ISO-3166-1 alpha-2",
+    "admin1Code": "string|null",
+    "admin2Code": "string|null",
+    "latitude": "number",
+    "longitude": "number",
+    "population": "integer",
+    "featureClass": "string",
+    "featureCode": "string",
+    "timezone": "IANA timezone string|null",
+    "source": "GeoNames",
+    "sourceUrl": "https://www.geonames.org/{geonameId}/",
+    "license": "CC BY 4.0",
+    "attribution": "Data from GeoNames (https://www.geonames.org/), CC BY 4.0",
+    "sourceModifiedAt": "YYYY-MM-DD",
+    "datasetFetchedAt": "ISO-8601 timestamp"
+  },
+  "experience": {
+    "id": "string",
+    "title": "string",
+    "description": "string",
+    "destinationId": "string",
+    "providerId": "string|null",
+    "mediaIds": [
+      "string"
+    ],
+    "price": {
+      "amount": "number|null",
+      "currency": "ISO-4217|null",
+      "unit": "string|null",
+      "verifiedAt": "ISO-8601|null"
+    },
+    "availabilitySource": "string|null",
+    "verifiedAt": "ISO-8601|null",
+    "source": "string",
+    "status": "draft|pending|approved|rejected|archived"
+  },
+  "media": {
+    "id": "string",
+    "imageUrl": "string",
+    "photographerName": "string|null",
+    "photographerContactPublic": "string|null",
+    "capturedAt": "ISO-8601|null",
+    "submittedAt": "ISO-8601|null",
+    "copyrightOwner": "string|null",
+    "license": "string|null",
+    "permissionStatus": "pending|approved|rejected",
+    "attribution": "string|null",
+    "source": "string"
+  },
+  "provider": {
+    "id": "string",
+    "displayName": "string",
+    "providerType": "guide|seller|host|insider|business",
+    "phonePublic": "string|null",
+    "whatsappPublic": "string|null",
+    "emailPublic": "string|null",
+    "consentToPublishContact": "boolean",
+    "verificationStatus": "unverified|pending|verified|suspended",
+    "verifiedAt": "ISO-8601|null"
+  }
+}

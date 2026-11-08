@@ -1,0 +1,75 @@
+{
+  "metadata": {
+    "status": "DEMO_ONLY",
+    "recordCount": 5,
+    "generatedAt": "2026-11-08T05:41:18.129715+00:00",
+    "warning": "Fictional destination editorial content. Replace with verified client content."
+  },
+  "destinations": [
+    {
+      "id": "DEMO-DEST-001",
+      "name": "Demo Heritage Quarter",
+      "locationId": "DEMO-LOC-0001",
+      "shortDescription": "Demo editorial introduction to demo heritage quarter, created for AVERRA interface testing.",
+      "countryCode": "DEMO",
+      "heroImageId": null,
+      "bestTimeToVisit": null,
+      "source": "Synthetic demo fixture",
+      "verifiedAt": null,
+      "isDemo": true,
+      "contentStatus": "DEMO — replace with client-approved destination content"
+    },
+    {
+      "id": "DEMO-DEST-002",
+      "name": "Demo Riverside Market",
+      "locationId": "DEMO-LOC-0002",
+      "shortDescription": "Demo editorial introduction to demo riverside market, created for AVERRA interface testing.",
+      "countryCode": "DEMO",
+      "heroImageId": null,
+      "bestTimeToVisit": null,
+      "source": "Synthetic demo fixture",
+      "verifiedAt": null,
+      "isDemo": true,
+      "contentStatus": "DEMO — replace with client-approved destination content"
+    },
+    {
+      "id": "DEMO-DEST-003",
+      "name": "Demo Hill Garden",
+      "locationId": "DEMO-LOC-0003",
+      "shortDescription": "Demo editorial introduction to demo hill garden, created for AVERRA interface testing.",
+      "countryCode": "DEMO",
+      "heroImageId": null,
+      "bestTimeToVisit": null,
+      "source": "Synthetic demo fixture",
+      "verifiedAt": null,
+      "isDemo": true,
+      "contentStatus": "DEMO — replace with client-approved destination content"
+    },
+    {
+      "id": "DEMO-DEST-004",
+      "name": "Demo Old Town Food Lane",
+      "locationId": "DEMO-LOC-0004",
+      "shortDescription": "Demo editorial introduction to demo old town food lane, created for AVERRA interface testing.",
+      "countryCode": "DEMO",
+      "heroImageId": null,
+      "bestTimeToVisit": null,
+      "source": "Synthetic demo fixture",
+      "verifiedAt": null,
+      "isDemo": true,
+      "contentStatus": "DEMO — replace with client-approved destination content"
+    },
+    {
+      "id": "DEMO-DEST-005",
+      "name": "Demo Artisan District",
+      "locationId": "DEMO-LOC-0005",
+      "shortDescription": "Demo editorial introduction to demo artisan district, created for AVERRA interface testing.",
+      "countryCode": "DEMO",
+      "heroImageId": null,
+      "bestTimeToVisit": null,
+      "source": "Synthetic demo fixture",
+      "verifiedAt": null,
+      "isDemo": true,
+      "contentStatus": "DEMO — replace with client-approved destination content"
+    }
+  ]
+}

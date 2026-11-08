@@ -4,27 +4,38 @@ export interface Booking {
   _id: string;
   touristId: string;
   hostId: string;
-  experienceId: string;
+  experienceId: string | any;
   requestedDate: string;
   partySize: number;
+  totalPrice?: number;
+  currency?: string;
   message: string;
-  status: "pending" | "accepted" | "rejected" | "cancelled";
-  hostResponse: string;
+  status: "pending" | "accepted" | "rejected" | "cancelled" | "completed";
+  hostResponse?: string;
   createdAt: string;
   updatedAt: string;
   experience?: {
     _id: string;
     title: string;
-    images: string[];
+    images?: string[];
+    media?: Array<{ imageUrl: string }>;
     price: number;
     city: string;
-    durationMinutes: number;
+    durationMinutes?: number;
+    isDemo?: boolean;
   };
   tourist?: {
     _id: string;
     name: string;
     email: string;
-    avatarUrl: string;
+    avatarUrl?: string;
+    phone?: string;
+  };
+  host?: {
+    name: string;
+    email: string;
+    phonePublic?: string;
+    whatsappPublic?: string;
   };
 }
 
@@ -62,5 +73,15 @@ export const bookingService = {
   ): Promise<Booking> {
     const response = await api.patch(`/bookings/${id}/status`, data);
     return response.data.data.booking;
+  },
+
+  async cancel(id: string): Promise<Booking> {
+    const response = await api.patch(`/bookings/${id}/cancel`);
+    return response.data.data.booking;
+  },
+
+  async getAll(status?: string): Promise<Booking[]> {
+    const response = await api.get("/bookings/all", { params: { status } });
+    return response.data.data || [];
   },
 };

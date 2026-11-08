@@ -1,0 +1,21 @@
+{
+  "metadata": {
+    "status": "DEMO_ONLY"
+  },
+  "faqs": [
+    {
+      "id": "DEMO-FAQ-001",
+      "question": "How do I request a booking?",
+      "answer": "Choose an experience, review its details, and submit a booking request. This demo flow does not contact a real provider.",
+      "source": "Demo product flow",
+      "isDemo": true
+    },
+    {
+      "id": "DEMO-FAQ-002",
+      "question": "Are the listed experiences bookable?",
+      "answer": "No. Demo listings are for interface testing only.",
+      "source": "Demo product flow",
+      "isDemo": true
+    }
+  ]
+}

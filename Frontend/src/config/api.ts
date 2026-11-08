@@ -8,7 +8,7 @@ export const API_CONFIG = {
 };
 
 export const DEMO_CREDENTIALS = {
-  admin: { email: "admin@locallens.demo", password: "Admin123!" },
-  host: { email: "maria@locallens.demo", password: "Host123!" },
-  tourist: { email: "alex@locallens.demo", password: "Tourist123!" },
+  admin: { email: "admin@averra.com", password: "Admin123!" },
+  host: { email: "aarav@averra.com", password: "Host123!" },
+  tourist: { email: "tourist@averra.com", password: "Tourist123!" },
 };

@@ -18,10 +18,18 @@ interface AuthContextType {
     name: string,
     email: string,
     password: string,
-    role?: UserRole
+    role?: UserRole,
+    extra?: {
+      bio?: string;
+      homeCity?: string;
+      languages?: string[];
+      providerType?: string;
+      phone?: string;
+    }
   ) => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
+  updateProfile: (data: any) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -68,9 +76,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     name: string,
     email: string,
     password: string,
-    role?: UserRole
+    role?: UserRole,
+    extra?: {
+      bio?: string;
+      homeCity?: string;
+      languages?: string[];
+      providerType?: string;
+      phone?: string;
+    }
   ) => {
-    const data = await authService.register({ name, email, password, role });
+    const data = await authService.register({
+      name,
+      email,
+      password,
+      role,
+      ...(extra || {}),
+    });
     setToken(data.token);
     setUser(data.user);
   };
@@ -86,6 +107,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(currentUser);
   };
 
+  const doUpdateProfile = async (updates: any) => {
+    const updated = await authService.updateProfile(updates);
+    setUser(updated);
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -97,6 +123,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         register: doRegister,
         logout: doLogout,
         refreshUser: doRefreshUser,
+        updateProfile: doUpdateProfile,
       }}
     >
       {children}

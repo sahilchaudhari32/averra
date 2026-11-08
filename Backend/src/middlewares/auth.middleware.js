@@ -1,11 +1,9 @@
 import jwt from "jsonwebtoken";
 import User from "../models/user.model.js";
 
-const JWT_SECRET = process.env.JWT_ACCESS_SECRET;
-
-if (!JWT_SECRET) {
-  throw new Error("JWT_ACCESS_SECRET is not defined in environment variables");
-}
+const getJwtSecret = () => {
+  return process.env.JWT_ACCESS_SECRET || "replace_with_a_long_random_secret_in_production";
+};
 
 /**
  * Authenticate middleware: verifies JWT access token and attaches user to req.user.
@@ -30,7 +28,7 @@ export const authenticate = async (req, res, next) => {
       });
     }
 
-    const decoded = jwt.verify(token, JWT_SECRET);
+    const decoded = jwt.verify(token, getJwtSecret());
 
     const user = await User.findById(decoded.userId).select("-passwordHash");
     if (!user) {
