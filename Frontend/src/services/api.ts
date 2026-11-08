@@ -25,11 +25,17 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
-    // Handle 401 - token expired or invalid
-    if (error.response?.status === 401) {
+    // Handle 401 - only clear token and redirect if NOT an auth endpoint
+    const url = error.config?.url || "";
+    const isAuthEndpoint =
+      url.includes("/auth/login") ||
+      url.includes("/auth/register") ||
+      url.includes("/auth/forgot-password") ||
+      url.includes("/auth/reset-password");
+
+    if (error.response?.status === 401 && !isAuthEndpoint) {
       await tokenStorage.removeToken();
-      // Only redirect on web; on native, screens check auth state
-      if (typeof window !== "undefined") {
+      if (typeof window !== "undefined" && window.location.pathname !== "/login") {
         window.location.href = "/login";
       }
     }

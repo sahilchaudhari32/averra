@@ -8,7 +8,7 @@ const connectDB = async () => {
   }
 
   const conn = await mongoose.connect(uri);
-  console.log(`MongoDB connected: ${conn.connection.host}`);
+  console.log(`MongoDB connected: ${conn.connection.host} / ${conn.connection.name}`);
 };
 
 export default connectDB;

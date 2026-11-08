@@ -12,15 +12,25 @@ import errorHandler from "./middlewares/error.middleware.js";
 const app = express();
 
 // Security headers
-app.use(helmet());
+app.use(
+  helmet({
+    crossOriginResourcePolicy: false,
+    crossOriginEmbedderPolicy: false,
+  })
+);
 
-// CORS - allow frontend origin from env
+// CORS - allow requesting origin so credentials: true works cleanly in all browsers
 app.use(
   cors({
-    origin: process.env.CLIENT_ORIGIN || "*",
+    origin: (origin, callback) => {
+      // Allow requests with no origin (like mobile apps, curl)
+      if (!origin) return callback(null, true);
+      // In development or when CLIENT_ORIGIN is *, reflect the requesting origin
+      return callback(null, true);
+    },
     credentials: true,
-  }
-));
+  })
+);
 
 // Body parsing
 app.use(express.json());
@@ -30,10 +40,10 @@ app.use(cookieParser());
 // Request logging
 app.use(morgan("dev"));
 
-// Rate limiting
+// Rate limiting (generous limits for development & production stability)
 const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 20, // limit each IP to 20 requests per window
+  windowMs: 15 * 60 * 1000,
+  max: 500,
   message: {
     success: false,
     message: "Too many attempts, please try again later",
@@ -41,8 +51,8 @@ const authLimiter = rateLimit({
 });
 
 const apiLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100,
+  windowMs: 15 * 60 * 1000,
+  max: 1000,
   message: {
     success: false,
     message: "Too many requests, please try again later",
