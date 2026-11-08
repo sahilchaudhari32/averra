@@ -13,7 +13,7 @@ import { useRouter } from "expo-router";
 import { Button } from "@/components/Button";
 import { Input } from "@/components/Input";
 import { useAuth } from "@/context/AuthContext";
-import { Colors, Spacing } from "@/constants/theme";
+import { BorderRadius, Colors, Spacing } from "@/constants/theme";
 
 export default function LoginScreen() {
   const [email, setEmail] = useState("");
@@ -24,18 +24,28 @@ export default function LoginScreen() {
   const router = useRouter();
 
   const handleLogin = async () => {
+    if (!email || !password) {
+      setError("Please enter both email and password.");
+      return;
+    }
     setError("");
     setLoading(true);
     try {
-      await login(email, password);
+      await login(email.trim(), password);
       (router as any).replace("/");
     } catch (err: any) {
       setError(
-        err?.response?.data?.message || "Login failed. Please try again."
+        err?.response?.data?.message || "Login failed. Please check your credentials."
       );
     } finally {
       setLoading(false);
     }
+  };
+
+  const fillDemoAccount = (demoEmail: string, demoPass: string) => {
+    setEmail(demoEmail);
+    setPassword(demoPass);
+    setError("");
   };
 
   return (
@@ -43,25 +53,24 @@ export default function LoginScreen() {
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       style={styles.container}
     >
-      <ScrollView contentContainerStyle={styles.contentContainer}>
+      <ScrollView contentContainerStyle={styles.contentContainer} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
-          <Text style={styles.appName}>LocalLens</Text>
-          <Text style={styles.appTagline}>
-            Authentic local experiences beyond major attractions
-          </Text>
+          <Text style={styles.brandTitle}>AVERRA</Text>
+          <Text style={styles.brandTagline}>Discover Beyond the Ordinary</Text>
         </View>
 
         <View style={styles.formContainer}>
-          <Text style={styles.sectionTitle}>Welcome back</Text>
+          <Text style={styles.sectionTitle}>Welcome Back</Text>
           <Text style={styles.sectionSubtitle}>
-            Sign in to discover authentic local experiences
+            Sign in to discover authentic local experiences across India
           </Text>
 
           <Input
-            label="Email"
+            label="Email address"
             value={email}
             onChangeText={setEmail}
             autoCapitalize="none"
+            keyboardType="email-address"
             autoComplete="email"
           />
           <Input
@@ -72,11 +81,17 @@ export default function LoginScreen() {
             autoComplete="current-password"
           />
 
-          {error && (
+          <View style={styles.forgotPasswordRow}>
+            <TouchableOpacity onPress={() => (router as any).push("/forgot-password")}>
+              <Text style={styles.forgotPasswordText}>Forgot password?</Text>
+            </TouchableOpacity>
+          </View>
+
+          {error ? (
             <View style={styles.errorContainer}>
               <Text style={styles.errorText}>{error}</Text>
             </View>
-          )}
+          ) : null}
 
           <Button
             title="Sign in"
@@ -85,22 +100,45 @@ export default function LoginScreen() {
           />
 
           <View style={styles.divider}>
-            <Text style={styles.dividerText}>Or</Text>
+            <View style={styles.dividerLine} />
+            <Text style={styles.dividerText}>or</Text>
+            <View style={styles.dividerLine} />
           </View>
 
           <Button
-            title="Create account"
+            title="Create an account"
             variant="outline"
             onPress={() => (router as any).push("/signup")}
           />
+
+          <View style={styles.demoSection}>
+            <Text style={styles.demoSectionTitle}>Demo Accounts (Tap to test):</Text>
+            <View style={styles.demoButtonsRow}>
+              <TouchableOpacity
+                style={styles.demoChip}
+                onPress={() => fillDemoAccount("tourist@averra.com", "Tourist123!")}
+              >
+                <Text style={styles.demoChipText}>Tourist</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.demoChip}
+                onPress={() => fillDemoAccount("aarav@averra.com", "Host123!")}
+              >
+                <Text style={styles.demoChipText}>Insider (Ahmedabad)</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.demoChip}
+                onPress={() => fillDemoAccount("admin@averra.com", "Admin123!")}
+              >
+                <Text style={styles.demoChipText}>Admin</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
         </View>
 
         <View style={styles.footer}>
           <Text style={styles.footerText}>
-            Don't have an account?{" "}
-            <TouchableOpacity onPress={() => (router as any).push("/signup")}>
-              <Text style={styles.footerLink}>Sign up</Text>
-            </TouchableOpacity>
+            By signing in, you agree to AVERRA's terms & privacy policies.
           </Text>
         </View>
       </ScrollView>
@@ -116,42 +154,67 @@ const styles = StyleSheet.create({
   contentContainer: {
     flexGrow: 1,
     paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.four,
+    paddingVertical: Spacing.six,
     alignItems: "center",
     justifyContent: "center",
-    maxWidth: 420,
+    maxWidth: 440,
+    width: "100%",
+    alignSelf: "center",
   },
   header: {
     alignItems: "center",
-    marginBottom: Spacing.six,
+    marginBottom: Spacing.five,
   },
-  appName: {
-    fontSize: 32,
-    fontWeight: 700,
+  brandTitle: {
+    fontSize: 36,
+    fontWeight: "800",
+    letterSpacing: 3,
     color: Colors.primary,
   },
-  appTagline: {
+  brandTagline: {
     fontSize: 14,
     color: Colors.textSecondary,
     textAlign: "center",
     marginTop: Spacing.half,
+    fontStyle: "italic",
+    letterSpacing: 0.5,
   },
   formContainer: {
     width: "100%",
+    backgroundColor: Colors.surface,
+    padding: Spacing.five,
+    borderRadius: BorderRadius.large,
+    borderWidth: 1,
+    borderColor: Colors.border,
   },
   sectionTitle: {
     fontSize: 22,
-    fontWeight: 700,
+    fontWeight: "700",
     color: Colors.text,
     marginBottom: Spacing.half,
   },
   sectionSubtitle: {
-    fontSize: 14,
+    fontSize: 13,
     color: Colors.textSecondary,
-    marginBottom: Spacing.five,
+    marginBottom: Spacing.four,
+    lineHeight: 18,
+  },
+  forgotPasswordRow: {
+    alignItems: "flex-end",
+    marginBottom: Spacing.three,
+  },
+  forgotPasswordText: {
+    fontSize: 13,
+    color: Colors.primaryLight,
+    fontWeight: "600",
   },
   errorContainer: {
+    backgroundColor: Colors.errorLight,
+    borderRadius: BorderRadius.small,
+    padding: Spacing.three,
     marginBottom: Spacing.three,
+    borderWidth: 1,
+    borderColor: Colors.error,
   },
   errorText: {
     fontSize: 13,
@@ -161,24 +224,57 @@ const styles = StyleSheet.create({
   divider: {
     flexDirection: "row",
     alignItems: "center",
-    gap: Spacing.three,
     marginVertical: Spacing.four,
-    width: "100%",
+    gap: Spacing.two,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: Colors.border,
   },
   dividerText: {
-    fontSize: 13,
-    color: Colors.textMuted,
-    fontWeight: 600,
+    fontSize: 12,
+    color: Colors.textSecondary,
+    textTransform: "uppercase",
+  },
+  demoSection: {
+    marginTop: Spacing.four,
+    paddingTop: Spacing.three,
+    borderTopWidth: 1,
+    borderTopColor: Colors.borderLight,
+  },
+  demoSectionTitle: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: Colors.textSecondary,
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+    marginBottom: Spacing.two,
+  },
+  demoButtonsRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: Spacing.two,
+  },
+  demoChip: {
+    paddingHorizontal: Spacing.two,
+    paddingVertical: Spacing.one,
+    backgroundColor: Colors.background,
+    borderRadius: BorderRadius.small,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  demoChipText: {
+    fontSize: 11,
+    fontWeight: "600",
+    color: Colors.primary,
   },
   footer: {
-    marginTop: Spacing.five,
+    marginTop: Spacing.four,
   },
   footerText: {
-    fontSize: 14,
+    fontSize: 11,
     color: Colors.textSecondary,
-  },
-  footerLink: {
-    color: Colors.primary,
-    fontWeight: 600,
+    textAlign: "center",
   },
 });

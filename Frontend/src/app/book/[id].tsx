@@ -5,15 +5,19 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TouchableOpacity,
   View,
 } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
 
 import { Button } from "@/components/Button";
 import { Input } from "@/components/Input";
+import { Loading } from "@/components/Loading";
+import { DemoBanner } from "@/components/DemoBadge";
 import { bookingService } from "@/services/bookingService";
 import { experienceService, type Experience } from "@/services/experienceService";
-import { Colors, Shadow, Spacing } from "@/constants/theme";
+import { BorderRadius, Colors, Shadow, Spacing } from "@/constants/theme";
 
 export default function BookScreen() {
   const router = useRouter();
@@ -22,12 +26,11 @@ export default function BookScreen() {
 
   const [experience, setExperience] = useState<Experience | null>(null);
   const [requestedDate, setRequestedDate] = useState("");
-  const [partySize, setPartySize] = useState("1");
+  const [partySize, setPartySize] = useState(1);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [minSize, setMinSize] = useState(1);
-  const [maxSize, setMaxSize] = useState(6);
+  const [fetchingExp, setFetchingExp] = useState(true);
 
   useEffect(() => {
     if (experienceId) {
@@ -37,120 +40,172 @@ export default function BookScreen() {
 
   const loadExperience = async () => {
     try {
+      setFetchingExp(true);
       const exp = await experienceService.getById(experienceId);
       setExperience(exp);
-      setMinSize(exp.minGroupSize);
-      setMaxSize(exp.maxGroupSize);
+      setPartySize(exp.minGroupSize || 1);
+      // default requestedDate to tomorrow
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      setRequestedDate(tomorrow.toISOString().split("T")[0]);
     } catch (err: any) {
       setError(err?.response?.data?.message || "Failed to load experience");
+    } finally {
+      setFetchingExp(false);
+    }
+  };
+
+  const handleDecreaseParty = () => {
+    if (!experience) return;
+    if (partySize > (experience.minGroupSize || 1)) {
+      setPartySize((prev) => prev - 1);
+    }
+  };
+
+  const handleIncreaseParty = () => {
+    if (!experience) return;
+    if (partySize < (experience.maxGroupSize || 10)) {
+      setPartySize((prev) => prev + 1);
     }
   };
 
   const handleSubmit = async () => {
+    if (!requestedDate.trim()) {
+      setError("Please specify your desired booking date (YYYY-MM-DD).");
+      return;
+    }
     setError("");
     setLoading(true);
 
     try {
       await bookingService.create({
         experienceId,
-        requestedDate,
-        partySize: Number(partySize),
-        message,
+        requestedDate: requestedDate.trim(),
+        partySize,
+        message: message.trim(),
       });
       (router as any).replace("/bookings");
     } catch (err: any) {
-      setError(err?.response?.data?.message || "Booking request failed");
+      setError(err?.response?.data?.message || "Booking request failed. Please check your connection.");
     } finally {
       setLoading(false);
     }
   };
 
+  if (fetchingExp) return <Loading />;
   if (!experience) return null;
+
+  const totalPrice = partySize * experience.price;
 
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       style={styles.container}
     >
-      <ScrollView contentContainerStyle={styles.contentContainer}>
+      <ScrollView contentContainerStyle={styles.contentContainer} showsVerticalScrollIndicator={false}>
+        {experience.isDemo && <DemoBanner />}
+
         <View style={styles.header}>
-          <Text style={styles.title}>Book Experience</Text>
-          <Text style={styles.subtitle}>
-            {experience.title}
-          </Text>
+          <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
+            <Ionicons name="arrow-back" size={20} color={Colors.primary} />
+            <Text style={styles.backBtnText}>Back to experience</Text>
+          </TouchableOpacity>
+          <Text style={styles.title}>Request Booking</Text>
+          <Text style={styles.subtitle}>{experience.title}</Text>
         </View>
 
         <View style={styles.formContainer}>
+          {/* Date Selection */}
+          <Text style={styles.sectionHeading}>1. Preferred Date</Text>
           <Input
-            label="Requested date"
+            label="Requested Date (YYYY-MM-DD) *"
             value={requestedDate}
             onChangeText={setRequestedDate}
-            autoComplete="off"
+            placeholder="e.g. 2026-11-15"
           />
 
-          <View style={styles.partySizeContainer}>
-            <Text style={styles.label}>Party size</Text>
-            <View style={styles.partySizeRange}>
-              <Text style={styles.rangeText}>
-                {minSize}–{maxSize}
+          {/* Party Size Selector */}
+          <Text style={styles.sectionHeading}>2. Number of Guests</Text>
+          <View style={styles.partySelectorCard}>
+            <View>
+              <Text style={styles.partyTitle}>Party Size</Text>
+              <Text style={styles.partySubtitle}>
+                Allowed: {experience.minGroupSize} to {experience.maxGroupSize} guests
               </Text>
             </View>
-            <Input
-              label="Number of people"
-              value={partySize}
-              onChangeText={setPartySize}
-              keyboardType="numeric"
-              containerStyle={styles.partyInput}
-            />
+
+            <View style={styles.stepperRow}>
+              <TouchableOpacity
+                style={[
+                  styles.stepperBtn,
+                  partySize <= (experience.minGroupSize || 1) && styles.stepperBtnDisabled,
+                ]}
+                onPress={handleDecreaseParty}
+                disabled={partySize <= (experience.minGroupSize || 1)}
+              >
+                <Ionicons name="remove" size={18} color={Colors.primary} />
+              </TouchableOpacity>
+              <Text style={styles.partyCountText}>{partySize}</Text>
+              <TouchableOpacity
+                style={[
+                  styles.stepperBtn,
+                  partySize >= (experience.maxGroupSize || 10) && styles.stepperBtnDisabled,
+                ]}
+                onPress={handleIncreaseParty}
+                disabled={partySize >= (experience.maxGroupSize || 10)}
+              >
+                <Ionicons name="add" size={18} color={Colors.primary} />
+              </TouchableOpacity>
+            </View>
           </View>
 
+          {/* Note to Host */}
+          <Text style={styles.sectionHeading}>3. Message to Host</Text>
           <Input
-            label="Message to host (optional)"
+            label="Special requests, dietary preferences, or arrival details (optional)"
             value={message}
             onChangeText={setMessage}
             multiline
             numberOfLines={3}
+            placeholder="Hello! Looking forward to exploring..."
           />
 
-          {error && (
+          {error ? (
             <View style={styles.errorContainer}>
               <Text style={styles.errorText}>{error}</Text>
             </View>
-          )}
+          ) : null}
+
+          {/* Price Breakdown */}
+          <View style={styles.summaryCard}>
+            <Text style={styles.summaryTitle}>Booking Summary</Text>
+            <View style={styles.summaryRow}>
+              <Text style={styles.summaryLabel}>
+                {experience.currency} {experience.price.toLocaleString("en-IN")} × {partySize}{" "}
+                {partySize === 1 ? "guest" : "guests"}
+              </Text>
+              <Text style={styles.summaryValue}>
+                {experience.currency} {totalPrice.toLocaleString("en-IN")}
+              </Text>
+            </View>
+            <View style={styles.summaryRow}>
+              <Text style={styles.summaryLabel}>Host confirmation</Text>
+              <Text style={styles.summaryNotice}>Required before payment</Text>
+            </View>
+            <View style={styles.totalDivider} />
+            <View style={styles.summaryRow}>
+              <Text style={styles.totalLabel}>Total Estimate</Text>
+              <Text style={styles.totalValue}>
+                {experience.currency} {totalPrice.toLocaleString("en-IN")}
+              </Text>
+            </View>
+          </View>
 
           <Button
-            title="Submit booking request"
+            title="Submit Booking Request"
             onPress={handleSubmit}
             loading={loading}
           />
-        </View>
-
-        <View style={styles.detailsBox}>
-          <Text style={styles.sectionTitle}>Experience details</Text>
-          <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Price:</Text>
-            <Text style={styles.detailValue}>
-              {experience.currency} {experience.price} per person
-            </Text>
-          </View>
-          <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Duration:</Text>
-            <Text style={styles.detailValue}>
-              {Math.round(experience.durationMinutes / 60)} hours
-            </Text>
-          </View>
-          <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Group size:</Text>
-            <Text style={styles.detailValue}>
-              {experience.minGroupSize}–{experience.maxGroupSize} people
-            </Text>
-          </View>
-          <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Location:</Text>
-            <Text style={styles.detailValue}>
-              {experience.neighbourhood}, {experience.city}
-            </Text>
-          </View>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -164,82 +219,157 @@ const styles = StyleSheet.create({
   },
   contentContainer: {
     paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.four,
-    minHeight: "100%",
+    paddingVertical: Spacing.five,
+    maxWidth: 540,
+    width: "100%",
+    alignSelf: "center",
   },
   header: {
     marginBottom: Spacing.four,
   },
+  backBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    marginBottom: Spacing.two,
+  },
+  backBtnText: {
+    fontSize: 13,
+    color: Colors.primary,
+    fontWeight: "600",
+  },
   title: {
-    fontSize: 24,
-    fontWeight: 700,
-    color: Colors.text,
+    fontSize: 26,
+    fontWeight: "800",
+    color: Colors.primary,
   },
   subtitle: {
     fontSize: 14,
     color: Colors.textSecondary,
-    marginTop: Spacing.half,
+    marginTop: 2,
   },
   formContainer: {
-    width: "100%",
+    backgroundColor: Colors.surface,
+    padding: Spacing.four,
+    borderRadius: BorderRadius.large,
+    borderWidth: 1,
+    borderColor: Colors.border,
   },
-  label: {
-    fontSize: 14,
-    fontWeight: 600,
-    color: Colors.textSecondary,
+  sectionHeading: {
+    fontSize: 15,
+    fontWeight: "700",
+    color: Colors.text,
     marginBottom: Spacing.two,
+    marginTop: Spacing.two,
   },
-  partySizeContainer: {
-    marginBottom: Spacing.four,
-  },
-  partySizeRange: {
+  partySelectorCard: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: Spacing.two,
+    backgroundColor: Colors.background,
+    padding: Spacing.three,
+    borderRadius: BorderRadius.medium,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    marginBottom: Spacing.three,
   },
-  rangeText: {
+  partyTitle: {
     fontSize: 14,
-    color: Colors.textSecondary,
+    fontWeight: "700",
+    color: Colors.text,
   },
-  partyInput: {
-    width: 100,
+  partySubtitle: {
+    fontSize: 11,
+    color: Colors.textSecondary,
+    marginTop: 2,
+  },
+  stepperRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.two,
+  },
+  stepperBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: Colors.surface,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  stepperBtnDisabled: {
+    opacity: 0.4,
+  },
+  partyCountText: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: Colors.text,
+    minWidth: 20,
+    textAlign: "center",
   },
   errorContainer: {
+    backgroundColor: Colors.errorLight,
+    borderRadius: BorderRadius.small,
+    padding: Spacing.three,
     marginBottom: Spacing.three,
+    borderWidth: 1,
+    borderColor: Colors.error,
   },
   errorText: {
     fontSize: 13,
     color: Colors.error,
     textAlign: "center",
   },
-  detailsBox: {
-    marginTop: Spacing.six,
-    backgroundColor: Colors.surface,
-    borderRadius: Spacing.four,
-    padding: Spacing.four,
-    ...Shadow.medium,
+  summaryCard: {
+    backgroundColor: Colors.background,
+    borderRadius: BorderRadius.medium,
+    padding: Spacing.three,
+    marginVertical: Spacing.four,
+    borderWidth: 1,
+    borderColor: Colors.border,
   },
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: 700,
-    color: Colors.text,
-    marginBottom: Spacing.three,
+  summaryTitle: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: Colors.primary,
+    marginBottom: Spacing.two,
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
   },
-  detailRow: {
+  summaryRow: {
     flexDirection: "row",
     justifyContent: "space-between",
-    paddingVertical: Spacing.two,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.borderLight,
+    alignItems: "center",
+    marginBottom: Spacing.one,
   },
-  detailLabel: {
-    fontSize: 14,
+  summaryLabel: {
+    fontSize: 13,
     color: Colors.textSecondary,
   },
-  detailValue: {
-    fontSize: 14,
-    fontWeight: 600,
+  summaryValue: {
+    fontSize: 13,
+    fontWeight: "600",
     color: Colors.text,
+  },
+  summaryNotice: {
+    fontSize: 12,
+    color: Colors.sageGreen,
+    fontWeight: "500",
+  },
+  totalDivider: {
+    height: 1,
+    backgroundColor: Colors.border,
+    marginVertical: Spacing.two,
+  },
+  totalLabel: {
+    fontSize: 15,
+    fontWeight: "800",
+    color: Colors.primary,
+  },
+  totalValue: {
+    fontSize: 17,
+    fontWeight: "800",
+    color: Colors.primary,
   },
 });

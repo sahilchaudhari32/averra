@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   ScrollView,
   StyleSheet,
@@ -7,28 +7,20 @@ import {
   View,
 } from "react-native";
 import { useRouter } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
 
-import { Button } from "@/components/Button";
+import { EmptyState } from "@/components/EmptyState";
+import { ErrorMessage } from "@/components/ErrorMessage";
 import { Loading } from "@/components/Loading";
-import { Input } from "@/components/Input";
-import { experienceService } from "@/services/experienceService";
-import { Colors, Shadow, Spacing } from "@/constants/theme";
-
-const CATEGORIES = [
-  "culture",
-  "food",
-  "adventure",
-  "workshop",
-  "neighbourhood",
-  "wellness",
-  "nightlife",
-  "other",
-];
+import { InsiderBottomNav } from "@/components/InsiderBottomNav";
+import { experienceService, type Experience } from "@/services/experienceService";
+import { BorderRadius, Colors, Shadow, Spacing } from "@/constants/theme";
 
 export default function HostExperiencesScreen() {
-  const [experiences, setExperiences] = useState<any[]>([]);
+  const [experiences, setExperiences] = useState<Experience[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [filter, setFilter] = useState<"all" | "approved" | "pending" | "rejected">("all");
   const router = useRouter();
 
   const loadExperiences = async () => {
@@ -37,7 +29,7 @@ export default function HostExperiencesScreen() {
       const data = await experienceService.getHostExperiences();
       setExperiences(data);
     } catch (err: any) {
-      setError(err?.response?.data?.message || "Failed to load experiences");
+      setError(err?.response?.data?.message || "Failed to load listings");
     } finally {
       setLoading(false);
     }
@@ -47,106 +39,327 @@ export default function HostExperiencesScreen() {
     loadExperiences();
   }, []);
 
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case "approved":
+        return { label: "Approved", bg: "#EAF5EE", color: Colors.success };
+      case "pending":
+        return { label: "In Review", bg: "#FDF4E7", color: Colors.warning };
+      case "rejected":
+        return { label: "Action Needed", bg: "#FBECEC", color: Colors.error };
+      case "inactive":
+        return { label: "Paused", bg: "#F0ECE5", color: Colors.textSecondary };
+      default:
+        return { label: status, bg: "#F0ECE5", color: Colors.textSecondary };
+    }
+  };
+
+  const filtered = experiences.filter((e) => {
+    if (filter === "all") return true;
+    return e.status === filter;
+  });
+
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <View style={styles.screenWrapper}>
       <View style={styles.header}>
-        <Text style={styles.title}>My Experiences</Text>
-        <Button
-          title="+ New experience"
-          onPress={() => (router as any).push("/host/experiences/new")}
-        />
+        <View style={styles.headerTitleRow}>
+          <View>
+            <Text style={styles.brandTitle}>AVERRA INSIDER</Text>
+            <Text style={styles.screenTitle}>My Listings</Text>
+          </View>
+          <TouchableOpacity
+            style={styles.addBtn}
+            onPress={() => (router as any).push("/host/experiences/new")}
+          >
+            <Ionicons name="add" size={18} color="#FFFFFF" />
+            <Text style={styles.addBtnText}>New Listing</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Filter Pills */}
+        <View style={styles.filterRow}>
+          {(["all", "approved", "pending", "rejected"] as const).map((tab) => (
+            <TouchableOpacity
+              key={tab}
+              style={[styles.filterChip, filter === tab && styles.filterChipActive]}
+              onPress={() => setFilter(tab)}
+            >
+              <Text style={[styles.filterChipText, filter === tab && styles.filterChipTextActive]}>
+                {tab === "all" ? "All" : tab.charAt(0).toUpperCase() + tab.slice(1)}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
       </View>
 
-      {error && <Text style={styles.errorText}>{error}</Text>}
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        {loading ? (
+          <Loading />
+        ) : error ? (
+          <ErrorMessage message={error} />
+        ) : filtered.length === 0 ? (
+          <EmptyState
+            title="No Listings Found"
+            subtitle={
+              filter === "all"
+                ? "You haven't created any local experience listings yet."
+                : `No listings with status: ${filter}`
+            }
+            actionTitle="+ Create an Experience"
+            onAction={() => (router as any).push("/host/experiences/new")}
+          />
+        ) : (
+          filtered.map((exp) => {
+            const badge = getStatusBadge(exp.status);
+            return (
+              <View key={exp._id} style={styles.expCard}>
+                <View style={styles.expHeader}>
+                  <View style={styles.expHeaderLeft}>
+                    <Text style={styles.expTitle}>{exp.title}</Text>
+                    <Text style={styles.expMeta}>
+                      {exp.city} • {exp.category}
+                    </Text>
+                  </View>
+                  <View style={[styles.statusBadge, { backgroundColor: badge.bg }]}>
+                    <Text style={[styles.statusBadgeText, { color: badge.color }]}>
+                      {badge.label}
+                    </Text>
+                  </View>
+                </View>
 
-      {loading ? (
-        <View style={styles.loadingContainer}>
-          <Loading size="small" />
-        </View>
-      ) : experiences.length === 0 ? (
-        <Text style={styles.emptyText}>
-          You haven't created any experiences yet.
-        </Text>
-      ) : (
-        experiences.map((exp) => (
-          <TouchableOpacity
-            key={exp._id}
-            style={styles.experienceCard}
-            onPress={() => (router as any).push(`/host/experiences/${exp._id}/edit`)}
-          >
-            <Text style={styles.experienceTitle}>{exp.title}</Text>
-            <Text style={styles.experienceMeta}>
-              {exp.category} • {exp.city}
-            </Text>
-            <Text style={styles.experienceStatus}>
-              {exp.status.charAt(0).toUpperCase() + exp.status.slice(1)}
-            </Text>
-          </TouchableOpacity>
-        ))
-      )}
-    </ScrollView>
+                <View style={styles.expDetailsRow}>
+                  <View style={styles.detailItem}>
+                    <Ionicons name="cash-outline" size={14} color={Colors.primary} />
+                    <Text style={styles.detailText}>
+                      {exp.currency} {exp.price.toLocaleString("en-IN")}{" "}
+                      <Text style={styles.unitText}>{exp.priceUnit || "person"}</Text>
+                    </Text>
+                  </View>
+
+                  <View style={styles.detailItem}>
+                    <Ionicons name="time-outline" size={14} color={Colors.textSecondary} />
+                    <Text style={styles.detailText}>
+                      {Math.round(exp.durationMinutes / 60)} hrs
+                    </Text>
+                  </View>
+
+                  <View style={styles.detailItem}>
+                    <Ionicons name="people-outline" size={14} color={Colors.textSecondary} />
+                    <Text style={styles.detailText}>
+                      {exp.minGroupSize}–{exp.maxGroupSize} guests
+                    </Text>
+                  </View>
+                </View>
+
+                {exp.status === "rejected" && exp.rejectionReason ? (
+                  <View style={styles.rejectionBox}>
+                    <Ionicons name="alert-circle" size={14} color={Colors.error} />
+                    <Text style={styles.rejectionText}>
+                      Reason: {exp.rejectionReason}
+                    </Text>
+                  </View>
+                ) : null}
+
+                <View style={styles.actionRow}>
+                  <TouchableOpacity
+                    style={styles.previewBtn}
+                    onPress={() => (router as any).push(`/experience/${exp._id}`)}
+                  >
+                    <Ionicons name="eye-outline" size={14} color={Colors.primary} />
+                    <Text style={styles.previewBtnText}>Public Preview</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            );
+          })
+        )}
+      </ScrollView>
+
+      <InsiderBottomNav currentTab="listings" />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screenWrapper: {
     flex: 1,
     backgroundColor: Colors.background,
+  },
+  header: {
+    backgroundColor: Colors.surface,
+    paddingTop: 48,
+    paddingBottom: Spacing.three,
+    paddingHorizontal: Spacing.four,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border,
+  },
+  headerTitleRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  brandTitle: {
+    fontSize: 12,
+    fontWeight: "800",
+    letterSpacing: 2,
+    color: Colors.primary,
+  },
+  screenTitle: {
+    fontSize: 22,
+    fontWeight: "800",
+    color: Colors.text,
+    marginTop: 2,
+  },
+  addBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: Colors.primary,
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.two,
+    borderRadius: BorderRadius.medium,
+  },
+  addBtnText: {
+    color: "#FFFFFF",
+    fontSize: 13,
+    fontWeight: "700",
+  },
+  filterRow: {
+    flexDirection: "row",
+    gap: Spacing.two,
+    marginTop: Spacing.three,
+  },
+  filterChip: {
+    paddingHorizontal: Spacing.three,
+    paddingVertical: 5,
+    borderRadius: BorderRadius.small,
+    backgroundColor: Colors.background,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  filterChipActive: {
+    backgroundColor: Colors.primary,
+    borderColor: Colors.primary,
+  },
+  filterChipText: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: Colors.textSecondary,
+  },
+  filterChipTextActive: {
+    color: "#FFFFFF",
+  },
+  container: {
+    flex: 1,
   },
   content: {
     paddingHorizontal: Spacing.four,
     paddingTop: Spacing.four,
-    paddingBottom: Spacing.six,
+    paddingBottom: 90,
+    maxWidth: 640,
+    width: "100%",
+    alignSelf: "center",
   },
-  header: {
+  expCard: {
+    backgroundColor: Colors.surface,
+    padding: Spacing.four,
+    borderRadius: BorderRadius.large,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    marginBottom: Spacing.three,
+    ...Shadow.light,
+  },
+  expHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: Spacing.four,
+    alignItems: "flex-start",
+    marginBottom: Spacing.two,
   },
-  title: {
-    fontSize: 22,
-    fontWeight: 700,
-    color: Colors.text,
+  expHeaderLeft: {
+    flex: 1,
+    marginRight: Spacing.two,
   },
-  errorText: {
-    fontSize: 14,
-    color: Colors.error,
-    marginBottom: Spacing.three,
-  },
-  loadingContainer: {
-    padding: Spacing.six,
-    alignItems: "center",
-  },
-  emptyText: {
+  expTitle: {
     fontSize: 16,
-    color: Colors.textSecondary,
-    textAlign: "center",
-    marginTop: Spacing.six,
-  },
-  experienceCard: {
-    backgroundColor: Colors.surface,
-    borderRadius: Spacing.four,
-    padding: Spacing.four,
-    marginBottom: Spacing.three,
-    ...Shadow.medium,
-  },
-  experienceTitle: {
-    fontSize: 18,
-    fontWeight: 700,
+    fontWeight: "700",
     color: Colors.text,
-    marginBottom: Spacing.two,
   },
-  experienceMeta: {
-    fontSize: 14,
+  expMeta: {
+    fontSize: 12,
     color: Colors.textSecondary,
-    marginBottom: Spacing.two,
+    marginTop: 2,
+    textTransform: "capitalize",
   },
-  experienceStatus: {
-    fontSize: 14,
-    fontWeight: 600,
+  statusBadge: {
+    paddingHorizontal: Spacing.two,
+    paddingVertical: 3,
+    borderRadius: BorderRadius.small,
+  },
+  statusBadgeText: {
+    fontSize: 10,
+    fontWeight: "700",
+    textTransform: "uppercase",
+  },
+  expDetailsRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: Spacing.three,
+    paddingVertical: Spacing.two,
+    borderTopWidth: 1,
+    borderColor: Colors.borderLight,
+  },
+  detailItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+  },
+  detailText: {
+    fontSize: 13,
+    color: Colors.text,
+    fontWeight: "600",
+  },
+  unitText: {
+    fontSize: 11,
+    fontWeight: "400",
+    color: Colors.textSecondary,
+  },
+  rejectionBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: Colors.errorLight,
+    padding: Spacing.two,
+    borderRadius: BorderRadius.small,
+    marginTop: Spacing.two,
+  },
+  rejectionText: {
+    fontSize: 12,
+    color: Colors.error,
+    flex: 1,
+  },
+  actionRow: {
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    marginTop: Spacing.two,
+  },
+  previewBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: Colors.background,
+    paddingHorizontal: Spacing.two,
+    paddingVertical: 5,
+    borderRadius: BorderRadius.small,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  previewBtnText: {
+    fontSize: 12,
+    fontWeight: "600",
     color: Colors.primary,
   },
 });
-
-

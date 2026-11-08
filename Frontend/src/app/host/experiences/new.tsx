@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -9,61 +9,110 @@ import {
   View,
 } from "react-native";
 import { useRouter } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
 
 import { Button } from "@/components/Button";
 import { Input } from "@/components/Input";
 import { experienceService } from "@/services/experienceService";
-import { Colors, Spacing } from "@/constants/theme";
+import { BorderRadius, Colors, Spacing } from "@/constants/theme";
+
+const CITIES = [
+  { id: "Ahmedabad", label: "Ahmedabad, Gujarat" },
+  { id: "Jaipur", label: "Jaipur, Rajasthan" },
+  { id: "Udaipur", label: "Udaipur, Rajasthan" },
+];
 
 const CATEGORIES = [
-  "culture",
-  "food",
-  "adventure",
-  "workshop",
-  "neighbourhood",
-  "wellness",
-  "nightlife",
-  "other",
+  { id: "heritage_walks", label: "Heritage Walks" },
+  { id: "artisan_crafts", label: "Artisan Crafts" },
+  { id: "culinary_trails", label: "Culinary Trails" },
+  { id: "architecture_tours", label: "Architecture Tours" },
+  { id: "community_stories", label: "Community Stories" },
+  { id: "nature_trails", label: "Nature Trails" },
+  { id: "traditional_arts", label: "Traditional Arts" },
+  { id: "rural_immersion", label: "Rural Immersion" },
 ];
 
 export default function CreateExperienceScreen() {
-  const [form, setForm] = useState({
-    title: "",
-    summary: "",
-    description: "",
-    category: "culture",
-    city: "",
-    neighbourhood: "",
-    price: "",
-    durationMinutes: "",
-    minGroupSize: "1",
-    maxGroupSize: "6",
-  });
+  const router = useRouter();
+  const [city, setCity] = useState("Ahmedabad");
+  const [category, setCategory] = useState("heritage_walks");
+  const [title, setTitle] = useState("");
+  const [summary, setSummary] = useState("");
+  const [description, setDescription] = useState("");
+  const [neighbourhood, setNeighbourhood] = useState("");
+  const [meetingPoint, setMeetingPoint] = useState("");
+  const [price, setPrice] = useState("1200");
+  const [priceUnit, setPriceUnit] = useState("person");
+  const [durationMinutes, setDurationMinutes] = useState("180");
+  const [minGroupSize, setMinGroupSize] = useState("1");
+  const [maxGroupSize, setMaxGroupSize] = useState("6");
+  const [inclusionsStr, setInclusionsStr] = useState("Licensed expert guide, Tea & traditional snack, Access permits");
+  const [exclusionsStr, setExclusionsStr] = useState("Personal shopping, Hotel transfers");
+  const [accessibility, setAccessibility] = useState("Moderate walking through historic lanes; uneven terrain in heritage quarters");
+  const [safetyInfo, setSafetyInfo] = useState("Comfortable footwear recommended; carry water bottle");
+  const [imageUrl, setImageUrl] = useState("https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=1200&q=80");
+  const [photographer, setPhotographer] = useState("Unsplash Contributor");
+  const [license, setLicense] = useState("Unsplash License");
+
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const router = useRouter();
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async () => {
+    if (!title.trim() || !description.trim() || !price || !durationMinutes) {
+      setError("Please fill in all required fields (Title, Description, Price, Duration).");
+      return;
+    }
+
     setError("");
     setLoading(true);
 
     try {
+      const inclusions = inclusionsStr
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      const exclusions = exclusionsStr
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      const media = [
+        {
+          id: `media-${Date.now()}`,
+          url: imageUrl.trim(),
+          caption: title.trim(),
+          photographer: photographer.trim() || undefined,
+          license: license.trim() || undefined,
+        },
+      ];
+
       await experienceService.create({
-        title: form.title,
-        summary: form.summary,
-        description: form.description,
-        category: form.category,
-        city: form.city,
-        neighbourhood: form.neighbourhood,
-        price: Number(form.price),
-        durationMinutes: Number(form.durationMinutes),
-        minGroupSize: Number(form.minGroupSize),
-        maxGroupSize: Number(form.maxGroupSize),
+        title: title.trim(),
+        summary: summary.trim(),
+        description: description.trim(),
+        city,
+        category,
+        neighbourhood: neighbourhood.trim() || undefined,
+        meetingPoint: meetingPoint.trim() || undefined,
+        price: Number(price),
+        currency: "INR",
+        priceUnit,
+        durationMinutes: Number(durationMinutes),
+        minGroupSize: Number(minGroupSize),
+        maxGroupSize: Number(maxGroupSize),
+        inclusions,
+        exclusions,
+        accessibility: accessibility.trim() || undefined,
+        safetyInformation: safetyInfo.trim() || undefined,
+        images: [imageUrl.trim()],
+        media,
       });
+
       (router as any).replace("/host/dashboard");
     } catch (err: any) {
-      setError(err?.response?.data?.message || "Failed to create experience");
+      setError(err?.response?.data?.message || "Failed to submit listing for moderation.");
     } finally {
       setLoading(false);
     }
@@ -74,119 +123,193 @@ export default function CreateExperienceScreen() {
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       style={styles.container}
     >
-      <ScrollView contentContainerStyle={styles.contentContainer}>
+      <ScrollView contentContainerStyle={styles.contentContainer} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
-          <Text style={styles.title}>Create Experience</Text>
+          <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
+            <Ionicons name="arrow-back" size={20} color={Colors.primary} />
+            <Text style={styles.backBtnText}>Dashboard</Text>
+          </TouchableOpacity>
+          <Text style={styles.title}>New Experience Listing</Text>
           <Text style={styles.subtitle}>
-            Share your local knowledge with travellers
+            Submit your authentic cultural journey for moderation and traveler discovery.
           </Text>
         </View>
 
         <View style={styles.formContainer}>
+          {/* City Selection */}
+          <Text style={styles.sectionHeading}>1. Destination City *</Text>
+          <View style={styles.optionsGrid}>
+            {CITIES.map((c) => (
+              <TouchableOpacity
+                key={c.id}
+                style={[styles.cityChip, city === c.id && styles.cityChipActive]}
+                onPress={() => setCity(c.id)}
+              >
+                <Text style={[styles.cityChipText, city === c.id && styles.cityChipTextActive]}>
+                  {c.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          {/* Category Selection */}
+          <Text style={styles.sectionHeading}>2. Category *</Text>
+          <View style={styles.optionsGrid}>
+            {CATEGORIES.map((cat) => (
+              <TouchableOpacity
+                key={cat.id}
+                style={[styles.catChip, category === cat.id && styles.catChipActive]}
+                onPress={() => setCategory(cat.id)}
+              >
+                <Text style={[styles.catChipText, category === cat.id && styles.catChipTextActive]}>
+                  {cat.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          {/* Core Details */}
+          <Text style={styles.sectionHeading}>3. Title & Story *</Text>
           <Input
-            label="Title"
-            value={form.title}
-            onChangeText={(v) =>
-              setForm({ ...form, title: v })
-            }
+            label="Experience Title *"
+            value={title}
+            onChangeText={setTitle}
+            placeholder="e.g. Heritage Pol Walk & Haveli Architecture"
           />
+
           <Input
-            label="Summary (short description)"
-            value={form.summary}
-            onChangeText={(v) =>
-              setForm({ ...form, summary: v })
-            }
+            label="Short Summary (Story hook)"
+            value={summary}
+            onChangeText={setSummary}
+            placeholder="A compelling sentence describing the unique insider perspective..."
           />
+
           <Input
-            label="Description"
-            value={form.description}
-            onChangeText={(v) =>
-              setForm({ ...form, description: v })
-            }
+            label="Full Journey Description *"
+            value={description}
+            onChangeText={setDescription}
             multiline
-            numberOfLines={4}
+            numberOfLines={5}
+            placeholder="Describe what guests will experience, heritage context, stops, interactions..."
           />
+
+          {/* Location Details */}
+          <Text style={styles.sectionHeading}>4. Neighbourhood & Meeting Point</Text>
           <Input
-            label="City"
-            value={form.city}
-            onChangeText={(v) => setForm({ ...form, city: v })}
+            label="Neighbourhood / Quarter"
+            value={neighbourhood}
+            onChangeText={setNeighbourhood}
+            placeholder="e.g. Old City, Amer, Jagdish Chowk"
           />
+
           <Input
-            label="Neighbourhood (optional)"
-            value={form.neighbourhood}
-            onChangeText={(v) =>
-              setForm({ ...form, neighbourhood: v })
-            }
+            label="Precise Meeting Point *"
+            value={meetingPoint}
+            onChangeText={setMeetingPoint}
+            placeholder="e.g. Steps of Swaminarayan Temple, Kalupur"
           />
 
-          <View style={styles.categorySelector}>
-            <Text style={styles.label}>Category</Text>
-            <View style={styles.categoryList}>
-              {CATEGORIES.map((cat) => (
-                <TouchableOpacity
-                  key={cat}
-                  style={[
-                    styles.categoryChip,
-                    form.category === cat && styles.categoryChipSelected,
-                  ]}
-                  onPress={() => setForm({ ...form, category: cat })}
-                >
-                  <Text style={[styles.categoryText, form.category === cat && styles.categoryTextSelected]}>
-                    {cat.charAt(0).toUpperCase() + cat.slice(1)}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </View>
-
-          <View style={styles.twoColumn}>
+          {/* Pricing & Duration */}
+          <Text style={styles.sectionHeading}>5. Pricing & Capacity</Text>
+          <View style={styles.twoCol}>
             <Input
-              label="Price"
-              value={form.price}
-              onChangeText={(v) => setForm({ ...form, price: v })}
+              label="Price (INR) *"
+              value={price}
+              onChangeText={setPrice}
               keyboardType="numeric"
-              containerStyle={styles.halfWidth}
+              containerStyle={styles.halfCol}
             />
             <Input
-              label="Duration (min)"
-              value={form.durationMinutes}
-              onChangeText={(v) =>
-                setForm({ ...form, durationMinutes: v })
-              }
-              keyboardType="numeric"
-              containerStyle={styles.halfWidth}
+              label="Price Unit"
+              value={priceUnit}
+              onChangeText={setPriceUnit}
+              placeholder="person / group"
+              containerStyle={styles.halfCol}
             />
           </View>
 
-          <View style={styles.twoColumn}>
+          <View style={styles.threeCol}>
             <Input
-              label="Min group size"
-              value={form.minGroupSize}
-              onChangeText={(v) =>
-                setForm({ ...form, minGroupSize: v })
-              }
+              label="Duration (min) *"
+              value={durationMinutes}
+              onChangeText={setDurationMinutes}
               keyboardType="numeric"
-              containerStyle={styles.halfWidth}
+              containerStyle={styles.thirdCol}
             />
             <Input
-              label="Max group size"
-              value={form.maxGroupSize}
-              onChangeText={(v) =>
-                setForm({ ...form, maxGroupSize: v })
-              }
+              label="Min guests"
+              value={minGroupSize}
+              onChangeText={setMinGroupSize}
               keyboardType="numeric"
-              containerStyle={styles.halfWidth}
+              containerStyle={styles.thirdCol}
+            />
+            <Input
+              label="Max guests"
+              value={maxGroupSize}
+              onChangeText={setMaxGroupSize}
+              keyboardType="numeric"
+              containerStyle={styles.thirdCol}
             />
           </View>
 
-          {error && (
+          {/* Inclusions & Exclusions */}
+          <Text style={styles.sectionHeading}>6. Inclusions & Exclusions</Text>
+          <Input
+            label="Inclusions (comma separated)"
+            value={inclusionsStr}
+            onChangeText={setInclusionsStr}
+          />
+
+          <Input
+            label="Exclusions (comma separated)"
+            value={exclusionsStr}
+            onChangeText={setExclusionsStr}
+          />
+
+          {/* Safety & Accessibility */}
+          <Text style={styles.sectionHeading}>7. Practical Information</Text>
+          <Input
+            label="Accessibility details"
+            value={accessibility}
+            onChangeText={setAccessibility}
+          />
+
+          <Input
+            label="Safety instructions"
+            value={safetyInfo}
+            onChangeText={setSafetyInfo}
+          />
+
+          {/* Authentic Photography */}
+          <Text style={styles.sectionHeading}>8. Authentic Photo & Attribution</Text>
+          <Input
+            label="Image URL *"
+            value={imageUrl}
+            onChangeText={setImageUrl}
+          />
+          <View style={styles.twoCol}>
+            <Input
+              label="Photographer Name *"
+              value={photographer}
+              onChangeText={setPhotographer}
+              containerStyle={styles.halfCol}
+            />
+            <Input
+              label="Image License"
+              value={license}
+              onChangeText={setLicense}
+              containerStyle={styles.halfCol}
+            />
+          </View>
+
+          {error ? (
             <View style={styles.errorContainer}>
               <Text style={styles.errorText}>{error}</Text>
             </View>
-          )}
+          ) : null}
 
           <Button
-            title="Submit for review"
+            title="Submit Listing for Moderation"
             onPress={handleSubmit}
             loading={loading}
           />
@@ -203,68 +326,119 @@ const styles = StyleSheet.create({
   },
   contentContainer: {
     paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.four,
+    paddingVertical: Spacing.five,
+    maxWidth: 620,
+    width: "100%",
+    alignSelf: "center",
   },
   header: {
     marginBottom: Spacing.four,
   },
-  title: {
-    fontSize: 24,
-    fontWeight: 700,
-    color: Colors.text,
-  },
-  subtitle: {
-    fontSize: 14,
-    color: Colors.textSecondary,
-    marginTop: Spacing.half,
-  },
-  formContainer: {
-    width: "100%",
-  },
-  label: {
-    fontSize: 13,
-    fontWeight: 600,
-    color: Colors.textSecondary,
+  backBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
     marginBottom: Spacing.two,
   },
-  categorySelector: {
-    marginBottom: Spacing.four,
+  backBtnText: {
+    fontSize: 13,
+    color: Colors.primary,
+    fontWeight: "600",
   },
-  categoryList: {
+  title: {
+    fontSize: 26,
+    fontWeight: "800",
+    color: Colors.primary,
+  },
+  subtitle: {
+    fontSize: 13,
+    color: Colors.textSecondary,
+    marginTop: 2,
+    lineHeight: 18,
+  },
+  formContainer: {
+    backgroundColor: Colors.surface,
+    padding: Spacing.four,
+    borderRadius: BorderRadius.large,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  sectionHeading: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: Colors.primary,
+    marginTop: Spacing.three,
+    marginBottom: Spacing.two,
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+  },
+  optionsGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
     gap: Spacing.two,
+    marginBottom: Spacing.two,
   },
-  categoryChip: {
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: Spacing.five,
+  cityChip: {
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.one,
+    borderRadius: BorderRadius.small,
+    backgroundColor: Colors.background,
+    borderWidth: 1,
+    borderColor: Colors.border,
   },
-  categoryChipSelected: {
-    backgroundColor: Colors.primaryLight,
+  cityChipActive: {
+    backgroundColor: Colors.primary,
     borderColor: Colors.primary,
   },
-  categoryText: {
-    fontSize: 13,
+  cityChipText: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: Colors.text,
+  },
+  cityChipTextActive: {
+    color: "#FFFFFF",
+  },
+  catChip: {
+    paddingHorizontal: Spacing.two,
+    paddingVertical: 5,
+    borderRadius: BorderRadius.small,
+    backgroundColor: Colors.background,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  catChipActive: {
+    backgroundColor: Colors.primary,
+    borderColor: Colors.primary,
+  },
+  catChipText: {
+    fontSize: 11,
+    fontWeight: "600",
     color: Colors.textSecondary,
   },
-  categoryTextSelected: {
-    color: Colors.primary,
-    fontWeight: 700,
+  catChipTextActive: {
+    color: "#FFFFFF",
   },
-  twoColumn: {
+  twoCol: {
     flexDirection: "row",
-    gap: Spacing.three,
-    marginBottom: Spacing.four,
+    gap: Spacing.two,
   },
-  halfWidth: {
+  halfCol: {
+    flex: 1,
+  },
+  threeCol: {
+    flexDirection: "row",
+    gap: Spacing.two,
+  },
+  thirdCol: {
     flex: 1,
   },
   errorContainer: {
-    marginBottom: Spacing.three,
+    backgroundColor: Colors.errorLight,
+    padding: Spacing.three,
+    borderRadius: BorderRadius.small,
+    marginVertical: Spacing.two,
+    borderWidth: 1,
+    borderColor: Colors.error,
   },
   errorText: {
     fontSize: 13,

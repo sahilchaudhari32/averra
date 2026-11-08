@@ -17,7 +17,9 @@ export default function IndexScreen() {
     } else if (user?.role === "insider") {
       (router as any).replace("/host/dashboard");
     } else if (user?.role === "admin") {
-      (router as any).replace("/admin/moderation");
+      (router as any).replace("/admin/dashboard");
+    } else {
+      (router as any).replace("/discover");
     }
   }, [isAuthenticated, isLoading, user, router]);
 

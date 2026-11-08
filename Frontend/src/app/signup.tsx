@@ -20,14 +20,21 @@ type RoleValue = "tourist" | "insider";
 const ROLES = [
   {
     value: "tourist" as RoleValue,
-    label: "Traveler",
-    description: "Discover and book local experiences",
+    label: "Tourist / Explorer",
+    description: "Discover authentic local heritage, crafts, and food tours",
   },
   {
     value: "insider" as RoleValue,
-    label: "Local Insider",
-    description: "Host experiences and manage bookings",
+    label: "Local Insider / Guide",
+    description: "Host authentic experiences, share local culture, and welcome guests",
   },
+];
+
+const PROVIDER_TYPES = [
+  { id: "individual_guide", label: "Heritage Guide" },
+  { id: "artisan_craftsperson", label: "Master Artisan / Craftsperson" },
+  { id: "culinary_host", label: "Culinary Host / Food Specialist" },
+  { id: "local_historian", label: "Local Historian / Storyteller" },
 ];
 
 export default function SignupScreen() {
@@ -35,16 +42,33 @@ export default function SignupScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState<RoleValue>("tourist");
+  const [phone, setPhone] = useState("");
+  const [homeCity, setHomeCity] = useState("Ahmedabad");
+  const [providerType, setProviderType] = useState("individual_guide");
+  const [languagesStr, setLanguagesStr] = useState("English, Hindi");
+  const [bio, setBio] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const { register } = useAuth();
   const router = useRouter();
 
   const handleSignup = async () => {
+    if (!name.trim() || !email.trim() || !password) {
+      setError("Please fill in all required fields.");
+      return;
+    }
     setError("");
     setLoading(true);
     try {
-      await register(name, email, password, role);
+      const extra: any = {};
+      if (role === "insider") {
+        extra.homeCity = homeCity.trim();
+        extra.providerType = providerType;
+        extra.languages = languagesStr.split(",").map((s) => s.trim()).filter(Boolean);
+        if (phone.trim()) extra.phone = phone.trim();
+        if (bio.trim()) extra.bio = bio.trim();
+      }
+      await register(name.trim(), email.trim(), password, role, extra);
       (router as any).replace("/");
     } catch (err: any) {
       setError(
@@ -60,43 +84,20 @@ export default function SignupScreen() {
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       style={styles.container}
     >
-      <ScrollView contentContainerStyle={styles.contentContainer}>
+      <ScrollView contentContainerStyle={styles.contentContainer} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
-          <Text style={styles.appName}>LocalLens</Text>
-          <Text style={styles.appTagline}>
-            Join the community of authentic local explorers
-          </Text>
+          <Text style={styles.brandTitle}>AVERRA</Text>
+          <Text style={styles.brandTagline}>Discover Beyond the Ordinary</Text>
         </View>
 
         <View style={styles.formContainer}>
-          <Text style={styles.sectionTitle}>Create account</Text>
+          <Text style={styles.sectionTitle}>Join AVERRA</Text>
           <Text style={styles.sectionSubtitle}>
-            Tell us about yourself to get started
+            Create your account to connect with genuine local journeys
           </Text>
 
-          <Input
-            label="Full name"
-            value={name}
-            onChangeText={setName}
-            autoComplete="name"
-          />
-          <Input
-            label="Email"
-            value={email}
-            onChangeText={setEmail}
-            autoCapitalize="none"
-            autoComplete="email"
-          />
-          <Input
-            label="Password"
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-            autoComplete="new-password"
-          />
-
           <View style={styles.roleSelector}>
-            <Text style={styles.roleLabel}>Join as</Text>
+            <Text style={styles.fieldLabel}>I want to join as:</Text>
             {ROLES.map((r) => (
               <TouchableOpacity
                 key={r.value}
@@ -106,36 +107,118 @@ export default function SignupScreen() {
                 ]}
                 onPress={() => setRole(r.value)}
               >
-                <Text style={[styles.roleText, role === r.value && styles.roleTextSelected]}>
-                  {r.label}
-                </Text>
-                <Text style={[styles.roleDesc, role === r.value && styles.roleDescSelected]}>
-                  {r.description}
-                </Text>
+                <View style={styles.roleRadioRow}>
+                  <View style={[styles.radioCircle, role === r.value && styles.radioCircleActive]}>
+                    {role === r.value ? <View style={styles.radioDot} /> : null}
+                  </View>
+                  <Text style={[styles.roleText, role === r.value && styles.roleTextSelected]}>
+                    {r.label}
+                  </Text>
+                </View>
+                <Text style={styles.roleDesc}>{r.description}</Text>
               </TouchableOpacity>
             ))}
           </View>
 
-          {error && (
+          <Input
+            label="Full name *"
+            value={name}
+            onChangeText={setName}
+            autoComplete="name"
+          />
+          <Input
+            label="Email address *"
+            value={email}
+            onChangeText={setEmail}
+            autoCapitalize="none"
+            keyboardType="email-address"
+            autoComplete="email"
+          />
+          <Input
+            label="Password (min 6 characters) *"
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+            autoComplete="new-password"
+          />
+
+          {role === "insider" && (
+            <View style={styles.insiderFieldsSection}>
+              <Text style={styles.insiderHeader}>Local Insider Information</Text>
+
+              <Input
+                label="Base City *"
+                value={homeCity}
+                onChangeText={setHomeCity}
+                placeholder="e.g. Ahmedabad, Jaipur, Udaipur"
+              />
+
+              <Input
+                label="Phone number (optional)"
+                value={phone}
+                onChangeText={setPhone}
+                keyboardType="phone-pad"
+              />
+
+              <Input
+                label="Languages spoken (comma separated)"
+                value={languagesStr}
+                onChangeText={setLanguagesStr}
+                placeholder="e.g. Gujarati, Hindi, English"
+              />
+
+              <Text style={styles.fieldLabel}>Specialty / Provider Type</Text>
+              <View style={styles.providerTypeGrid}>
+                {PROVIDER_TYPES.map((pt) => (
+                  <TouchableOpacity
+                    key={pt.id}
+                    style={[
+                      styles.providerChip,
+                      providerType === pt.id && styles.providerChipActive,
+                    ]}
+                    onPress={() => setProviderType(pt.id)}
+                  >
+                    <Text
+                      style={[
+                        styles.providerChipText,
+                        providerType === pt.id && styles.providerChipTextActive,
+                      ]}
+                    >
+                      {pt.label}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+
+              <Input
+                label="Brief Bio / Background"
+                value={bio}
+                onChangeText={setBio}
+                multiline
+                numberOfLines={3}
+                placeholder="Tell tourists about your local heritage roots and experience..."
+              />
+            </View>
+          )}
+
+          {error ? (
             <View style={styles.errorContainer}>
               <Text style={styles.errorText}>{error}</Text>
             </View>
-          )}
+          ) : null}
 
           <Button
             title="Create account"
             onPress={handleSignup}
             loading={loading}
           />
-        </View>
 
-        <View style={styles.footer}>
-          <Text style={styles.footerText}>
-            Already have an account?{" "}
+          <View style={styles.footerLinkRow}>
+            <Text style={styles.footerText}>Already have an account? </Text>
             <TouchableOpacity onPress={() => (router as any).replace("/login")}>
               <Text style={styles.footerLink}>Sign in</Text>
             </TouchableOpacity>
-          </Text>
+          </View>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -150,68 +233,100 @@ const styles = StyleSheet.create({
   contentContainer: {
     flexGrow: 1,
     paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.four,
+    paddingVertical: Spacing.six,
     alignItems: "center",
     justifyContent: "center",
-    maxWidth: 420,
+    maxWidth: 480,
+    width: "100%",
+    alignSelf: "center",
   },
   header: {
     alignItems: "center",
-    marginBottom: Spacing.six,
+    marginBottom: Spacing.four,
   },
-  appName: {
-    fontSize: 32,
-    fontWeight: 700,
+  brandTitle: {
+    fontSize: 34,
+    fontWeight: "800",
+    letterSpacing: 3,
     color: Colors.primary,
   },
-  appTagline: {
-    fontSize: 14,
+  brandTagline: {
+    fontSize: 13,
     color: Colors.textSecondary,
     textAlign: "center",
     marginTop: Spacing.half,
+    fontStyle: "italic",
+    letterSpacing: 0.5,
   },
   formContainer: {
     width: "100%",
+    backgroundColor: Colors.surface,
+    padding: Spacing.five,
+    borderRadius: BorderRadius.large,
+    borderWidth: 1,
+    borderColor: Colors.border,
   },
   sectionTitle: {
     fontSize: 22,
-    fontWeight: 700,
+    fontWeight: "700",
     color: Colors.text,
     marginBottom: Spacing.half,
   },
   sectionSubtitle: {
-    fontSize: 14,
+    fontSize: 13,
     color: Colors.textSecondary,
-    marginBottom: Spacing.five,
+    marginBottom: Spacing.four,
+    lineHeight: 18,
   },
   roleSelector: {
     marginBottom: Spacing.four,
   },
-  roleLabel: {
+  fieldLabel: {
     fontSize: 13,
-    fontWeight: 600,
-    color: Colors.textSecondary,
-    marginBottom: Spacing.three,
+    fontWeight: "600",
+    color: Colors.text,
+    marginBottom: Spacing.two,
   },
   roleOption: {
-    flexDirection: "column",
-    alignItems: "flex-start",
     padding: Spacing.three,
     borderRadius: BorderRadius.medium,
     borderWidth: 1,
     borderColor: Colors.border,
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.background,
     marginBottom: Spacing.two,
   },
   roleOptionSelected: {
     borderColor: Colors.primary,
-    backgroundColor: Colors.primaryLight,
+    backgroundColor: "#F0F5F2",
+  },
+  roleRadioRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: Spacing.half,
+    gap: Spacing.two,
+  },
+  radioCircle: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    borderWidth: 2,
+    borderColor: Colors.textSecondary,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  radioCircleActive: {
+    borderColor: Colors.primary,
+  },
+  radioDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: Colors.primary,
   },
   roleText: {
-    fontSize: 16,
-    fontWeight: 700,
+    fontSize: 15,
+    fontWeight: "700",
     color: Colors.text,
-    marginBottom: Spacing.half,
   },
   roleTextSelected: {
     color: Colors.primary,
@@ -219,20 +334,69 @@ const styles = StyleSheet.create({
   roleDesc: {
     fontSize: 12,
     color: Colors.textSecondary,
+    marginLeft: 26,
+    lineHeight: 16,
   },
-  roleDescSelected: {
-    color: Colors.textSecondary,
+  insiderFieldsSection: {
+    marginTop: Spacing.two,
+    paddingTop: Spacing.three,
+    borderTopWidth: 1,
+    borderTopColor: Colors.borderLight,
+    marginBottom: Spacing.three,
+  },
+  insiderHeader: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: Colors.primary,
+    marginBottom: Spacing.three,
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+  },
+  providerTypeGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: Spacing.two,
+    marginBottom: Spacing.four,
+  },
+  providerChip: {
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.one,
+    backgroundColor: Colors.background,
+    borderRadius: BorderRadius.small,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  providerChipActive: {
+    backgroundColor: Colors.primary,
+    borderColor: Colors.primary,
+  },
+  providerChipText: {
+    fontSize: 12,
+    color: Colors.text,
+    fontWeight: "500",
+  },
+  providerChipTextActive: {
+    color: Colors.textOnPrimary,
+    fontWeight: "600",
   },
   errorContainer: {
+    backgroundColor: Colors.errorLight,
+    borderRadius: BorderRadius.small,
+    padding: Spacing.three,
     marginBottom: Spacing.three,
+    borderWidth: 1,
+    borderColor: Colors.error,
   },
   errorText: {
     fontSize: 13,
     color: Colors.error,
     textAlign: "center",
   },
-  footer: {
-    marginTop: Spacing.five,
+  footerLinkRow: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    marginTop: Spacing.four,
   },
   footerText: {
     fontSize: 14,
@@ -240,6 +404,7 @@ const styles = StyleSheet.create({
   },
   footerLink: {
     color: Colors.primary,
-    fontWeight: 600,
+    fontWeight: "700",
+    fontSize: 14,
   },
 });

@@ -7,18 +7,21 @@ import {
   View,
 } from "react-native";
 import { useRouter } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
 
-import { Button } from "@/components/Button";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorMessage } from "@/components/ErrorMessage";
 import { Loading } from "@/components/Loading";
+import { TouristBottomNav } from "@/components/TouristBottomNav";
 import { bookingService, type Booking } from "@/services/bookingService";
-import { Colors, Shadow, Spacing } from "@/constants/theme";
+import { BorderRadius, Colors, Shadow, Spacing } from "@/constants/theme";
 
 export default function BookingsScreen() {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
+  const [cancellingId, setCancellingId] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const router = useRouter();
 
   const loadBookings = async () => {
     try {
@@ -36,142 +39,332 @@ export default function BookingsScreen() {
     loadBookings();
   }, []);
 
-  const statusColor = (status: string) => {
-    switch (status) {
-      case "pending": return Colors.warning;
-      case "accepted": return Colors.success;
-      case "rejected": return Colors.error;
-      case "cancelled": return Colors.textMuted;
-      default: return Colors.textSecondary;
+  const handleCancelBooking = async (bookingId: string) => {
+    try {
+      setCancellingId(bookingId);
+      await bookingService.cancel(bookingId);
+      setBookings((prev) =>
+        prev.map((b) => (b._id === bookingId ? { ...b, status: "cancelled" } : b))
+      );
+    } catch (err: any) {
+      alert(err?.response?.data?.message || "Failed to cancel booking.");
+    } finally {
+      setCancellingId(null);
     }
   };
 
-  if (loading) return <Loading />;
-
-  if (error) return <ErrorMessage message={error} />;
-
-  if (bookings.length === 0) {
-    return (
-      <EmptyState
-        title="No booking requests"
-        subtitle="Your booking requests will appear here"
-      />
-    );
-  }
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case "pending":
+        return { label: "Pending Host", bg: "#FDF4E7", color: Colors.warning };
+      case "accepted":
+        return { label: "Confirmed", bg: "#EAF5EE", color: Colors.success };
+      case "completed":
+        return { label: "Completed", bg: "#E8EDF2", color: Colors.primaryLight };
+      case "rejected":
+        return { label: "Declined", bg: "#FBECEC", color: Colors.error };
+      case "cancelled":
+        return { label: "Cancelled", bg: "#F0ECE5", color: Colors.textSecondary };
+      default:
+        return { label: status, bg: "#F0ECE5", color: Colors.textSecondary };
+    }
+  };
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Text style={styles.title}>My Booking Requests</Text>
+    <View style={styles.screenWrapper}>
+      <View style={styles.header}>
+        <Text style={styles.brandTitle}>AVERRA</Text>
+        <Text style={styles.screenTitle}>My Trips & Bookings</Text>
+      </View>
 
-      {bookings.map((booking) => (
-        <View key={booking._id} style={styles.bookingCard}>
-          <View style={styles.bookingHeader}>
-            <Text style={styles.bookingTitle}>
-              {booking.experience?.title || "Experience"}
-            </Text>
-            <Text style={[styles.statusChip, { color: statusColor(booking.status) }]}>
-              {booking.status.charAt(0).toUpperCase() + booking.status.slice(1)}
-            </Text>
-          </View>
-          <View style={styles.bookingMeta}>
-            <Text style={styles.metaLabel}>Date</Text>
-            <Text style={styles.metaValue}>
-              {new Date(booking.requestedDate).toLocaleDateString()}
-            </Text>
-          </View>
-          <View style={styles.bookingMeta}>
-            <Text style={styles.metaLabel}>Party size</Text>
-            <Text style={styles.metaValue}>{booking.partySize}</Text>
-          </View>
-          <View style={styles.bookingMeta}>
-            <Text style={styles.metaLabel}>Price</Text>
-            <Text style={styles.metaValue}>
-              {booking.experience?.price}
-            </Text>
-          </View>
-          {booking.hostResponse && (
-            <View style={styles.hostResponse}>
-              <Text style={styles.responseLabel}>Host response:</Text>
-              <Text style={styles.responseText}>{booking.hostResponse}</Text>
-            </View>
-          )}
-        </View>
-      ))}
-    </ScrollView>
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        {loading ? (
+          <Loading />
+        ) : error ? (
+          <ErrorMessage message={error} />
+        ) : bookings.length === 0 ? (
+          <EmptyState
+            title="No Bookings Yet"
+            subtitle="Explore authentic experiences across India and request your first journey."
+            actionTitle="Discover Experiences"
+            onAction={() => (router as any).push("/discover")}
+          />
+        ) : (
+          bookings.map((booking) => {
+            const badge = getStatusBadge(booking.status);
+            const exp = booking.experience;
+            const expTitle = exp?.title || "Local Experience";
+            const expPrice = exp?.price || 0;
+            const expCurrency = booking.currency || exp?.currency || "INR";
+            const total = booking.totalPrice || expPrice * booking.partySize;
+
+            return (
+              <View key={booking._id} style={styles.bookingCard}>
+                <View style={styles.cardHeader}>
+                  <View style={styles.titleCol}>
+                    <Text style={styles.bookingTitle} numberOfLines={2}>
+                      {expTitle}
+                    </Text>
+                    {exp?.city ? (
+                      <View style={styles.locationRow}>
+                        <Ionicons name="location-outline" size={12} color={Colors.textSecondary} />
+                        <Text style={styles.locationText}>{exp.city}</Text>
+                      </View>
+                    ) : null}
+                  </View>
+
+                  <View style={[styles.statusBadge, { backgroundColor: badge.bg }]}>
+                    <Text style={[styles.statusBadgeText, { color: badge.color }]}>
+                      {badge.label}
+                    </Text>
+                  </View>
+                </View>
+
+                <View style={styles.detailsGrid}>
+                  <View style={styles.detailItem}>
+                    <Ionicons name="calendar-outline" size={14} color={Colors.textSecondary} />
+                    <Text style={styles.detailText}>
+                      {new Date(booking.requestedDate).toLocaleDateString("en-IN", {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </Text>
+                  </View>
+
+                  <View style={styles.detailItem}>
+                    <Ionicons name="people-outline" size={14} color={Colors.textSecondary} />
+                    <Text style={styles.detailText}>
+                      {booking.partySize} {booking.partySize === 1 ? "guest" : "guests"}
+                    </Text>
+                  </View>
+
+                  <View style={styles.detailItem}>
+                    <Ionicons name="pricetag-outline" size={14} color={Colors.textSecondary} />
+                    <Text style={styles.detailText}>
+                      {expCurrency} {total.toLocaleString("en-IN")}
+                    </Text>
+                  </View>
+                </View>
+
+                {booking.message ? (
+                  <View style={styles.messageBox}>
+                    <Text style={styles.messageLabel}>Your note:</Text>
+                    <Text style={styles.messageText}>{booking.message}</Text>
+                  </View>
+                ) : null}
+
+                {booking.hostResponse ? (
+                  <View style={styles.responseBox}>
+                    <Text style={styles.responseLabel}>Host reply:</Text>
+                    <Text style={styles.responseText}>{booking.hostResponse}</Text>
+                  </View>
+                ) : null}
+
+                <View style={styles.cardFooter}>
+                  {exp?._id ? (
+                    <TouchableOpacity
+                      style={styles.viewExpBtn}
+                      onPress={() => (router as any).push(`/experience/${exp._id}`)}
+                    >
+                      <Text style={styles.viewExpBtnText}>View Experience</Text>
+                    </TouchableOpacity>
+                  ) : null}
+
+                  {(booking.status === "pending" || booking.status === "accepted") && (
+                    <TouchableOpacity
+                      style={styles.cancelBtn}
+                      onPress={() => handleCancelBooking(booking._id)}
+                      disabled={cancellingId === booking._id}
+                    >
+                      <Text style={styles.cancelBtnText}>
+                        {cancellingId === booking._id ? "Cancelling..." : "Cancel"}
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
+              </View>
+            );
+          })
+        )}
+      </ScrollView>
+
+      <TouristBottomNav currentTab="trips" />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screenWrapper: {
     flex: 1,
     backgroundColor: Colors.background,
+  },
+  header: {
+    backgroundColor: Colors.surface,
+    paddingTop: 48,
+    paddingBottom: Spacing.three,
+    paddingHorizontal: Spacing.four,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border,
+  },
+  brandTitle: {
+    fontSize: 14,
+    fontWeight: "800",
+    letterSpacing: 2,
+    color: Colors.primary,
+  },
+  screenTitle: {
+    fontSize: 22,
+    fontWeight: "800",
+    color: Colors.text,
+    marginTop: 2,
+  },
+  container: {
+    flex: 1,
   },
   content: {
     paddingHorizontal: Spacing.four,
     paddingTop: Spacing.four,
-    paddingBottom: Spacing.six,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: 700,
-    color: Colors.text,
-    marginBottom: Spacing.four,
+    paddingBottom: 90,
+    maxWidth: 600,
+    width: "100%",
+    alignSelf: "center",
   },
   bookingCard: {
     backgroundColor: Colors.surface,
-    borderRadius: Spacing.four,
+    borderRadius: BorderRadius.large,
     padding: Spacing.four,
     marginBottom: Spacing.three,
-    ...Shadow.medium,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    ...Shadow.light,
   },
-  bookingHeader: {
+  cardHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "flex-start",
     marginBottom: Spacing.three,
   },
-  bookingTitle: {
-    fontSize: 18,
-    fontWeight: 700,
-    color: Colors.text,
+  titleCol: {
+    flex: 1,
+    marginRight: Spacing.two,
   },
-  statusChip: {
+  bookingTitle: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: Colors.text,
+    lineHeight: 22,
+  },
+  locationRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3,
+    marginTop: 4,
+  },
+  locationText: {
     fontSize: 12,
-    fontWeight: 700,
+    color: Colors.textSecondary,
+    fontWeight: "500",
+  },
+  statusBadge: {
+    paddingHorizontal: Spacing.two,
+    paddingVertical: 4,
+    borderRadius: BorderRadius.small,
+  },
+  statusBadgeText: {
+    fontSize: 11,
+    fontWeight: "700",
     textTransform: "uppercase",
   },
-  bookingMeta: {
+  detailsGrid: {
     flexDirection: "row",
-    justifyContent: "space-between",
+    flexWrap: "wrap",
+    gap: Spacing.three,
     paddingVertical: Spacing.two,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.borderLight,
-  },
-  metaLabel: {
-    fontSize: 14,
-    color: Colors.textSecondary,
-  },
-  metaValue: {
-    fontSize: 14,
-    fontWeight: 600,
-    color: Colors.text,
-  },
-  hostResponse: {
-    marginTop: Spacing.three,
-    paddingTop: Spacing.three,
     borderTopWidth: 1,
-    borderTopColor: Colors.borderLight,
+    borderBottomWidth: 1,
+    borderColor: Colors.borderLight,
+    marginBottom: Spacing.two,
+  },
+  detailItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+  },
+  detailText: {
+    fontSize: 13,
+    color: Colors.text,
+    fontWeight: "500",
+  },
+  messageBox: {
+    backgroundColor: Colors.background,
+    padding: Spacing.two,
+    borderRadius: BorderRadius.small,
+    marginTop: Spacing.one,
+  },
+  messageLabel: {
+    fontSize: 11,
+    color: Colors.textSecondary,
+    fontWeight: "600",
+  },
+  messageText: {
+    fontSize: 12,
+    color: Colors.text,
+    marginTop: 2,
+  },
+  responseBox: {
+    backgroundColor: "#FDF8F0",
+    borderLeftWidth: 3,
+    borderLeftColor: Colors.warmSand,
+    padding: Spacing.two,
+    borderRadius: BorderRadius.small,
+    marginTop: Spacing.two,
   },
   responseLabel: {
-    fontSize: 12,
-    fontWeight: 600,
-    color: Colors.textSecondary,
-    marginBottom: Spacing.half,
+    fontSize: 11,
+    color: Colors.primary,
+    fontWeight: "700",
   },
   responseText: {
-    fontSize: 14,
+    fontSize: 12,
     color: Colors.text,
+    marginTop: 2,
+  },
+  cardFooter: {
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    alignItems: "center",
+    gap: Spacing.two,
+    marginTop: Spacing.three,
+  },
+  viewExpBtn: {
+    paddingHorizontal: Spacing.three,
+    paddingVertical: 6,
+    borderRadius: BorderRadius.small,
+    backgroundColor: Colors.background,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  viewExpBtnText: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: Colors.primary,
+  },
+  cancelBtn: {
+    paddingHorizontal: Spacing.three,
+    paddingVertical: 6,
+    borderRadius: BorderRadius.small,
+    backgroundColor: Colors.errorLight,
+    borderWidth: 1,
+    borderColor: Colors.error,
+  },
+  cancelBtnText: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: Colors.error,
   },
 });
-
-
