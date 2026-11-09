@@ -1,418 +1,545 @@
-import React, { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   View,
   Text,
-  TextInput,
-  TouchableOpacity,
   ScrollView,
   StyleSheet,
+  TouchableOpacity,
+  TextInput,
+  FlatList,
   ActivityIndicator,
-  RefreshControl,
 } from "react-native";
-import { useRouter, useLocalSearchParams } from "expo-router";
+import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 
+import { useAuth } from "@/context/AuthContext";
+import { locationService, type Location as AverraLocation } from "@/services/locationService";
 import { Colors, Spacing, BorderRadius, Shadow } from "@/constants/theme";
-import { ExperienceCard } from "@/components/ExperienceCard";
-import { Chip } from "@/components/Chip";
-import { ErrorMessage } from "@/components/ErrorMessage";
-import { TouristBottomNav } from "@/components/TouristBottomNav";
-import { LocationSelectorModal } from "@/components/LocationSelectorModal";
-import { DemoBanner } from "@/components/DemoBadge";
-import { experienceService, type Experience } from "@/services/experienceService";
 
-const CATEGORIES = [
-  { id: "all", label: "All Categories" },
-  { id: "culture-heritage", label: "Culture & Heritage" },
-  { id: "food-drink", label: "Food & Drink" },
-  { id: "arts-crafts", label: "Arts & Crafts" },
-  { id: "local-tours", label: "Local Tours" },
-  { id: "nature-outdoors", label: "Nature" },
+const FILTER_CATEGORIES = [
+  { id: "all", label: "All" },
+  { id: "nature", label: "Nature" },
+  { id: "waterfalls", label: "Waterfalls" },
+  { id: "mountains", label: "Mountains" },
+  { id: "beaches", label: "Beaches" },
+  { id: "lakes", label: "Lakes" },
+  { id: "adventure", label: "Adventure" },
+  { id: "historical", label: "Historical" },
+  { id: "cultural", label: "Cultural" },
+  { id: "food", label: "Food" },
+  { id: "photography", label: "Photography" },
+];
+
+const DISTANCE_FILTERS = [
+  { id: "5km", label: "5 km" },
+  { id: "10km", label: "10 km" },
+  { id: "25km", label: "25 km" },
+  { id: "50km", label: "50 km" },
+  { id: "100km", label: "100 km" },
 ];
 
 const SORT_OPTIONS = [
-  { id: "newest", label: "Newest" },
-  { id: "price_asc", label: "Price: Low to High" },
-  { id: "price_desc", label: "Price: High to Low" },
-  { id: "duration_asc", label: "Shortest" },
+  { id: "newest", label: "Newly Discovered" },
+  { id: "likes", label: "Most Liked" },
+  { id: "saves", label: "Most Saved" },
+  { id: "reviews", label: "Most Reviewed" },
+  { id: "trending", label: "Trending" },
 ];
 
 export default function ExploreScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ location?: string; category?: string }>();
+  const { user } = useAuth();
 
-  const [selectedLocation, setSelectedLocation] = useState<string>(
-    params.location || "Ahmedabad"
-  );
-  const [locationModalVisible, setLocationModalVisible] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<string>(
-    params.category || "all"
-  );
-  const [selectedSort, setSelectedSort] = useState<string>("newest");
-  const [experiences, setExperiences] = useState<Experience[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [selectedDistance, setSelectedDistance] = useState("50km");
+  const [selectedSort, setSelectedSort] = useState("newest");
+  const [locations, setLocations] = useState<AverraLocation[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState("");
 
-  const fetchExperiences = useCallback(async () => {
+  const loadLocations = useCallback(async () => {
+    setLoading(true);
     try {
-      setLoading(true);
-      setError("");
-
-      const response = await experienceService.list({
-        city: selectedLocation,
-        q: searchQuery.trim() || undefined,
+      const result = await locationService.getLocations({
+        page: 1,
+        limit: 30,
         category: selectedCategory !== "all" ? selectedCategory : undefined,
-        sort: selectedSort,
       });
-
-      setExperiences(response.experiences);
-    } catch (err: any) {
-      setError(err?.response?.data?.message || "Failed to load experiences");
+      setLocations(result.locations);
+    } catch (err) {
+      console.error("Failed to load locations:", err);
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [selectedLocation, searchQuery, selectedCategory, selectedSort]);
+  }, [selectedCategory]);
 
   useEffect(() => {
-    fetchExperiences();
-  }, [fetchExperiences]);
+    loadLocations();
+  }, [loadLocations]);
 
   const onRefresh = () => {
     setRefreshing(true);
-    fetchExperiences();
+    loadLocations();
   };
 
-  const hasDemo = experiences.some((e) => e.isDemo);
+  const handleSearch = async () => {
+    if (!searchQuery.trim()) {
+      loadLocations();
+      return;
+    }
+    setLoading(true);
+    try {
+      const result = await locationService.searchLocations({
+        query: searchQuery,
+        limit: 30,
+      });
+      setLocations(result.locations);
+    } catch (err) {
+      console.error("Search failed:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-  return (
-    <View style={styles.screen}>
-      {hasDemo && <DemoBanner />}
-
-      {/* Header & Location Selection */}
-      <View style={styles.header}>
-        <View style={styles.topRow}>
-          <Text style={styles.screenTitle}>Explore</Text>
-          <TouchableOpacity
-            style={styles.locationPill}
-            onPress={() => setLocationModalVisible(true)}
-          >
-            <Ionicons name="location-sharp" size={14} color={Colors.primary} />
-            <Text style={styles.locationPillText} numberOfLines={1}>
-              {selectedLocation}
-            </Text>
-            <Ionicons name="chevron-down" size={14} color={Colors.textSecondary} />
-          </TouchableOpacity>
-        </View>
-
-        {/* Search input */}
-        <View style={styles.searchBar}>
-          <Ionicons name="search" size={18} color={Colors.textSecondary} style={{ marginRight: 8 }} />
-          <TextInput
-            style={styles.searchInput}
-            placeholder={`Search experiences in ${selectedLocation}...`}
-            placeholderTextColor={Colors.textMuted}
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            returnKeyType="search"
+  const renderItem = ({ item }: { item: AverraLocation }) => (
+    <TouchableOpacity
+      style={styles.locationCard}
+      onPress={() => (router as any).push(`/location/${item._id || item.id}`)}
+    >
+      <View style={styles.cardImage}>
+        {item.images && item.images.length > 0 ? (
+          <Image
+            source={{ uri: item.images[0].url }}
+            style={styles.cardImageItem}
           />
-          {searchQuery.length > 0 && (
-            <TouchableOpacity onPress={() => setSearchQuery("")}>
-              <Ionicons name="close-circle" size={16} color={Colors.textSecondary} />
-            </TouchableOpacity>
-          )}
-        </View>
-
-        {/* Categories scroll */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.categoryScroll}
-        >
-          {CATEGORIES.map((cat) => (
-            <Chip
-              key={cat.id}
-              label={cat.label}
-              selected={selectedCategory === cat.id}
-              onPress={() => setSelectedCategory(cat.id)}
-            />
-          ))}
-        </ScrollView>
-
-        {/* Sort Bar */}
-        <View style={styles.sortBar}>
-          <Text style={styles.sortLabel}>SORT BY:</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.sortScroll}>
-            {SORT_OPTIONS.map((sort) => {
-              const isSelected = selectedSort === sort.id;
-              return (
-                <TouchableOpacity
-                  key={sort.id}
-                  style={[styles.sortChip, isSelected && styles.sortChipActive]}
-                  onPress={() => setSelectedSort(sort.id)}
-                >
-                  <Text style={[styles.sortChipText, isSelected && styles.sortChipTextActive]}>
-                    {sort.label}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
-        </View>
+        ) : (
+          <View style={styles.cardImagePlaceholder}>
+            <Ionicons name="location-outline" size={24} color={Colors.textSecondary} />
+          </View>
+        )}
+        {item.verificationStatus === "verified" && (
+          <View style={styles.verifiedBadge}>
+            <Ionicons name="checkmark-circle" size={14} color="#FFFFFF" />
+            <Text style={styles.verifiedText}>Verified</Text>
+          </View>
+        )}
       </View>
-
-      {/* Main Results Content */}
-      <ScrollView
-        style={styles.resultsScroll}
-        contentContainerStyle={styles.resultsContent}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[Colors.primary]} />}
-      >
-        <View style={styles.summaryBar}>
-          <Text style={styles.summaryText}>
-            Showing <Text style={{ fontWeight: "700" }}>{experiences.length}</Text> authentic {experiences.length === 1 ? "experience" : "experiences"} in{" "}
-            <Text style={{ fontWeight: "700", color: Colors.primary }}>{selectedLocation}</Text>
+      <View style={styles.cardContent}>
+        <Text style={styles.cardTitle}>{item.name}</Text>
+        <View style={styles.cardMeta}>
+          <Text style={styles.cardMetaItem}>{item.countryName}</Text>
+          <Text style={styles.cardMetaItem}>{item.category}</Text>
+        </View>
+        {item.description && (
+          <Text style={styles.cardDescription}>{item.description}</Text>
+        )}
+        <View style={styles.cardFooter}>
+          <Text style={styles.cardCount}>
+            <Ionicons name="pin-outline" size={14} color={Colors.textSecondary} />
+            {item.saveCount} saved
+          </Text>
+          <Text style={styles.cardCount}>
+            <Ionicons name="star-outline" size={14} color={Colors.accent} />
+            {item.ratingAverage?.toFixed(1) || "0.0"}
           </Text>
         </View>
+      </View>
+    </TouchableOpacity>
+  );
 
-        {loading ? (
-          <View style={styles.loadingBox}>
-            <ActivityIndicator size="large" color={Colors.primary} />
-            <Text style={styles.loadingText}>Fetching verified local listings...</Text>
-          </View>
-        ) : error ? (
-          <ErrorMessage message={error} onRetry={fetchExperiences} />
-        ) : experiences.length === 0 ? (
-          <View style={styles.emptyCard}>
-            <View style={styles.emptyIconCircle}>
-              <Ionicons name="location-outline" size={36} color={Colors.textSecondary} />
-            </View>
-            <Text style={styles.emptyTitle}>No experiences found in this location.</Text>
-            <Text style={styles.emptySubtitle}>
-              We do not display unverified or unrelated destination content. You can explore another destination with active local insiders.
-            </Text>
+  return (
+    <View style={styles.container}>
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.contentContainer}
+        refreshControl={
+          <ReactNativeRefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            colors={[Colors.primary]}
+          />
+        }
+      >
+        {/* Search Bar */}
+        <View style={styles.searchContainer}>
+          <View style={styles.searchBar}>
+            <Ionicons name="search-outline" size={20} color={Colors.textSecondary} />
+            <TextInput
+              style={styles.searchInput}
+              placeholder="Search destinations, hidden gems..."
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              onSubmitEditing={handleSearch}
+            />
             <TouchableOpacity
-              style={styles.changeLocBtn}
-              onPress={() => setLocationModalVisible(true)}
+              style={styles.searchButton}
+              onPress={handleSearch}
             >
-              <Ionicons name="map-outline" size={16} color="#FFFFFF" style={{ marginRight: 6 }} />
-              <Text style={styles.changeLocBtnText}>Change Location</Text>
+              <Ionicons name="locate-outline" size={20} color={Colors.primary} />
             </TouchableOpacity>
           </View>
-        ) : (
-          experiences.map((item) => (
-            <ExperienceCard
-              key={item._id}
-              id={item._id}
-              title={item.title}
-              category={item.category}
-              price={item.price}
-              currency={item.currency}
-              priceUnit={item.priceUnit}
-              durationMinutes={item.durationMinutes}
-              neighbourhood={item.neighbourhood}
-              city={item.city}
-              image={
-                item.images?.[0] ||
-                item.media?.[0]?.imageUrl ||
-                "https://images.unsplash.com/photo-1599661046289-e31897846e41?w=800"
-              }
-              hostName={item.host?.name}
-              ratingAverage={item.ratingAverage}
-              ratingCount={item.ratingCount}
-              isDemo={item.isDemo}
-              onPress={(id) => (router as any).push(`/experience/${id}`)}
+        </View>
+
+        {/* Category Filter */}
+        <View style={styles.filterSection}>
+          <Text style={styles.filterTitle}>Category</Text>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.filterScroll}
+          >
+            {FILTER_CATEGORIES.map((cat) => (
+              <TouchableOpacity
+                key={cat.id}
+                style={[
+                  styles.filterChip,
+                  selectedCategory === cat.id && styles.filterChipActive,
+                ]}
+                onPress={() => setSelectedCategory(cat.id)}
+              >
+                <Text style={[
+                  styles.filterChipText,
+                  selectedCategory === cat.id && styles.filterChipTextActive,
+                ]}>
+                  {cat.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+
+        {/* Distance Filter */}
+        <View style={styles.filterSection}>
+          <Text style={styles.filterTitle}>Distance</Text>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.filterScroll}
+          >
+            {DISTANCE_FILTERS.map((dist) => (
+              <TouchableOpacity
+                key={dist.id}
+                style={[
+                  styles.filterChip,
+                  selectedDistance === dist.id && styles.filterChipActive,
+                ]}
+                onPress={() => setSelectedDistance(dist.id)}
+              >
+                <Text style={[
+                  styles.filterChipText,
+                  selectedDistance === dist.id && styles.filterChipTextActive,
+                ]}>
+                  {dist.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+
+        {/* Sort Filter */}
+        <View style={styles.filterSection}>
+          <Text style={styles.filterTitle}>Sort By</Text>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.filterScroll}
+          >
+            {SORT_OPTIONS.map((opt) => (
+              <TouchableOpacity
+                key={opt.id}
+                style={[
+                  styles.filterChip,
+                  selectedSort === opt.id && styles.filterChipActive,
+                ]}
+                onPress={() => setSelectedSort(opt.id)}
+              >
+                <Text style={[
+                  styles.filterChipText,
+                  selectedSort === opt.id && styles.filterChipTextActive,
+                ]}>
+                  {opt.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+
+        {/* Results */}
+        <View style={styles.resultsSection}>
+          <Text style={styles.resultsTitle}>
+            {locations.length} Discoveries
+          </Text>
+
+          {loading ? (
+            <View style={styles.loadingContainer}>
+              <ActivityIndicator size="large" color={Colors.primary} />
+            </View>
+          ) : locations.length === 0 ? (
+            <View style={styles.emptyContainer}>
+              <Ionicons name="location-outline" size={48} color={Colors.textSecondary} />
+              <Text style={styles.emptyTitle}>No discoveries found</Text>
+              <Text style={styles.emptySub}>
+                Try adjusting your filters or search terms.
+              </Text>
+            </View>
+          ) : (
+            <FlatList
+              data={locations}
+              renderItem={renderItem}
+              keyExtractor={(item) => item._id || item.id || item.name}
+              contentContainerStyle={styles.flatListContent}
             />
-          ))
-        )}
+          )}
+        </View>
       </ScrollView>
 
-      {/* Location Selector Modal */}
-      <LocationSelectorModal
-        visible={locationModalVisible}
-        onClose={() => setLocationModalVisible(false)}
-        selectedLocation={selectedLocation}
-        onSelectLocation={(loc) => setSelectedLocation(loc.name)}
-      />
-
-      {/* Bottom Nav */}
-      <TouristBottomNav activeTab="explore" />
+      <View style={styles.bottomNav}>
+        <TouchableOpacity
+          style={styles.navItem}
+          onPress={() => (router as any).push("/discover")}
+        >
+          <Ionicons name="compass-outline" size={26} color={Colors.textSecondary} />
+          <Text style={styles.navLabel}>Explore</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.navItem, styles.navItemActive]}
+          onPress={() => (router as any).push("/map")}
+        >
+          <Ionicons name="map-outline" size={26} color={Colors.primary} />
+          <Text style={[styles.navLabel, styles.navLabelActive]}>Map</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.navItem}
+          onPress={() => (router as any).push("/create")}
+        >
+          <Ionicons name="add-circle-outline" size={26} color={Colors.textSecondary} />
+          <Text style={styles.navLabel}>Create</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.navItem}
+          onPress={() => (router as any).push("/profile")}
+        >
+          <Ionicons name="person-outline" size={26} color={Colors.textSecondary} />
+          <Text style={styles.navLabel}>Profile</Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 }
 
+import ReactNative, { RefreshControl as ReactNativeRefreshControl } from "react-native";
+import { Image } from "react-native";
+
 const styles = StyleSheet.create({
-  screen: {
+  container: {
     flex: 1,
     backgroundColor: Colors.background,
   },
-  header: {
-    backgroundColor: Colors.surface,
-    paddingTop: Spacing.four,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+  scrollView: {
+    flex: 1,
   },
-  topRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+  contentContainer: {
     paddingHorizontal: Spacing.four,
-    marginBottom: Spacing.two,
+    paddingBottom: Spacing.six,
   },
-  screenTitle: {
-    fontSize: 22,
-    fontWeight: "800",
-    color: Colors.primary,
-    letterSpacing: 0.5,
-  },
-  locationPill: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    paddingHorizontal: Spacing.two,
-    paddingVertical: 6,
-    borderRadius: BorderRadius.round,
-    maxWidth: 180,
-    gap: 4,
-  },
-  locationPillText: {
-    fontSize: 13,
-    fontWeight: "700",
-    color: Colors.textPrimary,
+  searchContainer: {
+    marginBottom: Spacing.three,
   },
   searchBar: {
     flexDirection: "row",
-    alignItems: "center",
     backgroundColor: Colors.surface,
-    marginHorizontal: Spacing.four,
-    marginBottom: Spacing.two,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: 9,
-    borderRadius: BorderRadius.medium,
     borderWidth: 1,
     borderColor: Colors.border,
+    borderRadius: BorderRadius.large,
+    overflow: "hidden",
+    ...Shadow.medium,
   },
   searchInput: {
     flex: 1,
+    paddingHorizontal: Spacing.four,
+    paddingVertical: Spacing.three,
     fontSize: 14,
     color: Colors.textPrimary,
   },
-  categoryScroll: {
+  searchButton: {
     paddingHorizontal: Spacing.four,
-    gap: 8,
-    paddingBottom: Spacing.two,
+    paddingVertical: Spacing.three,
+    backgroundColor: Colors.primary,
   },
-  sortBar: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.one,
-    borderTopWidth: 1,
-    borderTopColor: Colors.borderLight,
-  },
-  sortLabel: {
-    fontSize: 10,
-    fontWeight: "700",
-    color: Colors.textSecondary,
-    letterSpacing: 0.5,
-    marginRight: 8,
-  },
-  sortScroll: {
-    gap: 6,
-  },
-  sortChip: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: BorderRadius.small,
-    backgroundColor: Colors.surfaceMuted,
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  sortChipActive: {
-    backgroundColor: Colors.forestGreen,
-    borderColor: Colors.forestGreen,
-  },
-  sortChipText: {
-    fontSize: 11,
-    color: Colors.textSecondary,
-    fontWeight: "500",
-  },
-  sortChipTextActive: {
-    color: Colors.textOnPrimary,
-    fontWeight: "700",
-  },
-  resultsScroll: {
-    flex: 1,
-  },
-  resultsContent: {
-    padding: Spacing.four,
-    paddingBottom: Spacing.six,
-  },
-  summaryBar: {
+  filterSection: {
     marginBottom: Spacing.three,
   },
-  summaryText: {
-    fontSize: 12,
+  filterTitle: {
+    fontSize: 13,
+    fontWeight: "700",
     color: Colors.textSecondary,
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+    marginBottom: Spacing.two,
+    paddingLeft: 2,
   },
-  loadingBox: {
+  filterScroll: {
+    gap: Spacing.two,
+    paddingBottom: 4,
+  },
+  filterChip: {
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.one,
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: BorderRadius.round,
+  },
+  filterChipActive: {
+    backgroundColor: Colors.primary,
+    borderColor: Colors.primary,
+  },
+  filterChipText: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: Colors.textPrimary,
+  },
+  filterChipTextActive: {
+    color: Colors.textOnPrimary,
+  },
+  resultsSection: {
+    marginTop: Spacing.three,
+  },
+  resultsTitle: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: Colors.textPrimary,
+    marginBottom: Spacing.three,
+  },
+  loadingContainer: {
+    alignItems: "center",
+    paddingVertical: Spacing.six,
+  },
+  emptyContainer: {
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: Spacing.eight,
   },
-  loadingText: {
+  emptyTitle: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: Colors.textPrimary,
+    marginTop: Spacing.three,
+    marginBottom: Spacing.one,
+  },
+  emptySub: {
     fontSize: 13,
     color: Colors.textSecondary,
-    marginTop: Spacing.two,
+    textAlign: "center",
+    paddingHorizontal: Spacing.six,
   },
-  emptyCard: {
+  locationCard: {
+    flexDirection: "row",
     backgroundColor: Colors.surface,
-    borderRadius: BorderRadius.large,
     borderWidth: 1,
     borderColor: Colors.border,
-    padding: Spacing.six,
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: Spacing.two,
+    borderRadius: BorderRadius.large,
+    overflow: "hidden",
+    marginBottom: Spacing.three,
+    ...Shadow.light,
   },
-  emptyIconCircle: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
+  cardImage: {
+    width: 110,
+    height: 110,
+    position: "relative",
+  },
+  cardImageItem: {
+    width: "100%",
+    height: "100%",
+  },
+  cardImagePlaceholder: {
+    width: "100%",
+    height: "100%",
     backgroundColor: Colors.surfaceMuted,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: Spacing.three,
   },
-  emptyTitle: {
+  verifiedBadge: {
+    position: "absolute",
+    top: 6,
+    left: 6,
+    backgroundColor: Colors.forestGreen,
+    paddingHorizontal: Spacing.two,
+    paddingVertical: Spacing.one,
+    borderRadius: BorderRadius.round,
+    flexDirection: "row",
+    gap: Spacing.one,
+    alignItems: "center",
+  },
+  verifiedText: {
+    fontSize: 10,
+    fontWeight: "700",
+  },
+  cardContent: {
+    flex: 1,
+    padding: Spacing.three,
+    justifyContent: "space-between",
+  },
+  cardTitle: {
     fontSize: 16,
     fontWeight: "700",
     color: Colors.textPrimary,
-    textAlign: "center",
-    marginBottom: 6,
+    marginBottom: Spacing.one,
   },
-  emptySubtitle: {
-    fontSize: 13,
+  cardMeta: {
+    flexDirection: "row",
+    gap: Spacing.three,
+    marginBottom: Spacing.two,
+  },
+  cardMetaItem: {
+    fontSize: 11,
     color: Colors.textSecondary,
-    textAlign: "center",
-    lineHeight: 18,
-    marginBottom: Spacing.four,
-    maxWidth: 290,
   },
-  changeLocBtn: {
+  cardDescription: {
+    fontSize: 12,
+    color: Colors.textSecondary,
+    lineHeight: 16,
+    marginBottom: Spacing.three,
+  },
+  cardFooter: {
+    flexDirection: "row",
+    gap: Spacing.four,
+  },
+  cardCount: {
+    fontSize: 11,
+    fontWeight: "600",
+    color: Colors.textSecondary,
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: Colors.forestGreen,
-    paddingHorizontal: Spacing.four,
-    paddingVertical: 10,
-    borderRadius: BorderRadius.medium,
+    gap: Spacing.one,
   },
-  changeLocBtnText: {
-    color: Colors.textOnPrimary,
-    fontSize: 13,
-    fontWeight: "700",
+  flatListContent: {
+    paddingBottom: Spacing.six,
+  },
+  bottomNav: {
+    flexDirection: "row",
+    justifyContent: "space-around",
+    paddingVertical: Spacing.two,
+    backgroundColor: Colors.surface,
+    borderTopWidth: 1,
+    borderTopColor: Colors.border,
+    paddingBottom: 30,
+  },
+  navItem: {
+    alignItems: "center",
+    gap: Spacing.one,
+    padding: Spacing.two,
+  },
+  navItemActive: {
+  },
+  navLabel: {
+    fontSize: 10,
+    fontWeight: "600",
+    color: Colors.textSecondary,
+  },
+  navLabelActive: {
+    color: Colors.primary,
   },
 });

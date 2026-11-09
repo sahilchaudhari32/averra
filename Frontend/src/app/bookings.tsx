@@ -193,7 +193,7 @@ export default function BookingsScreen() {
         )}
       </ScrollView>
 
-      <TouristBottomNav currentTab="trips" />
+      <TouristBottomNav currentTab="saved" />
     </View>
   );
 }

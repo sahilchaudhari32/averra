@@ -6,6 +6,7 @@ import {
   Text,
   TouchableOpacity,
   View,
+  FlatList,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -28,6 +29,8 @@ export default function ProfileScreen() {
   const [phone, setPhone] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [activeTab, setActiveTab] = useState("posts");
+  const [posts, setPosts] = useState<any[]>([]);
 
   useEffect(() => {
     if (user) {
@@ -94,6 +97,9 @@ export default function ProfileScreen() {
 
           <Text style={styles.userName}>{user.name}</Text>
           <Text style={styles.userEmail}>{user.email}</Text>
+          {user.username && (
+            <Text style={styles.userUsername}>@{user.username}</Text>
+          )}
 
           <View style={styles.rolePill}>
             <Ionicons
@@ -110,6 +116,34 @@ export default function ProfileScreen() {
               <Text style={styles.verifiedText}>Verified Identity</Text>
             </View>
           ) : null}
+
+          {/* Stats */}
+          <View style={styles.statsRow}>
+            <View style={styles.statItem}>
+              <Text style={styles.statNumber}>0</Text>
+              <Text style={styles.statLabel}>Posts</Text>
+            </View>
+            <View style={styles.statItem}>
+              <Text style={styles.statNumber}>0</Text>
+              <Text style={styles.statLabel}>Followers</Text>
+            </View>
+            <View style={styles.statItem}>
+              <Text style={styles.statNumber}>0</Text>
+              <Text style={styles.statLabel}>Following</Text>
+            </View>
+          </View>
+
+          {/* Action Buttons */}
+          <View style={styles.actionButtons}>
+            <TouchableOpacity style={styles.editProfileButton} onPress={() => setIsEditing(true)}>
+              <Ionicons name="create-outline" size={16} color={Colors.primary} />
+              <Text style={styles.editProfileText}>Edit Profile</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.messageButton}>
+              <Ionicons name="mail-outline" size={16} color={Colors.primary} />
+              <Text style={styles.messageButtonText}>Message</Text>
+            </TouchableOpacity>
+          </View>
         </View>
 
         {/* Quick Menu Strip */}
@@ -122,6 +156,19 @@ export default function ProfileScreen() {
               <Ionicons name="notifications-outline" size={18} color={Colors.primary} />
             </View>
             <Text style={styles.menuItemText}>Notifications</Text>
+            <Ionicons name="chevron-forward" size={16} color={Colors.textSecondary} />
+          </TouchableOpacity>
+
+          <View style={styles.menuDivider} />
+
+          <TouchableOpacity
+            style={styles.menuItem}
+            onPress={() => (router as any).push("/messages")}
+          >
+            <View style={styles.menuIconCircle}>
+              <Ionicons name="mail-outline" size={18} color={Colors.primary} />
+            </View>
+            <Text style={styles.menuItemText}>Messages</Text>
             <Ionicons name="chevron-forward" size={16} color={Colors.textSecondary} />
           </TouchableOpacity>
 
@@ -153,6 +200,11 @@ export default function ProfileScreen() {
           {isEditing ? (
             <View style={styles.editForm}>
               <Input label="Full Name" value={name} onChangeText={setName} />
+              <Input
+                label="Username"
+                value={user.username || ""}
+                onChangeText={setName}
+              />
               <Input
                 label="Home City"
                 value={homeCity}
@@ -224,44 +276,65 @@ export default function ProfileScreen() {
           )}
         </View>
 
-        {/* Role Portal Shortcuts if user is Insider or Admin */}
-        {user.role === "insider" && (
+        {/* Post Grid Tabs */}
+        <View style={styles.tabsContainer}>
           <TouchableOpacity
-            style={styles.portalCard}
-            onPress={() => (router as any).push("/host/dashboard")}
+            style={[styles.tabButton, activeTab === "posts" && styles.tabButtonActive]}
+            onPress={() => setActiveTab("posts")}
           >
-            <View style={styles.portalLeft}>
-              <Ionicons name="briefcase" size={20} color={Colors.primary} />
-              <View>
-                <Text style={styles.portalTitle}>Local Insider Dashboard</Text>
-                <Text style={styles.portalSubtitle}>Manage your listings and booking requests</Text>
-              </View>
-            </View>
-            <Ionicons name="arrow-forward" size={18} color={Colors.primary} />
+            <Ionicons name="grid" size={22} color={activeTab === "posts" ? Colors.primary : Colors.textSecondary} />
+            <Text style={[styles.tabLabel, activeTab === "posts" && styles.tabLabelActive]}>Posts</Text>
           </TouchableOpacity>
-        )}
-
-        {user.role === "admin" && (
           <TouchableOpacity
-            style={styles.portalCard}
-            onPress={() => (router as any).push("/admin/dashboard")}
+            style={[styles.tabButton, activeTab === "gems" && styles.tabButtonActive]}
+            onPress={() => setActiveTab("gems")}
           >
-            <View style={styles.portalLeft}>
-              <Ionicons name="shield-checkmark" size={20} color={Colors.primary} />
-              <View>
-                <Text style={styles.portalTitle}>Admin Management Portal</Text>
-                <Text style={styles.portalSubtitle}>Review experiences, users, reports, and real stats</Text>
-              </View>
-            </View>
-            <Ionicons name="arrow-forward" size={18} color={Colors.primary} />
+            <Ionicons name="diamond" size={22} color={activeTab === "gems" ? Colors.primary : Colors.textSecondary} />
+            <Text style={[styles.tabLabel, activeTab === "gems" && styles.tabLabelActive]}>Hidden Gems</Text>
           </TouchableOpacity>
-        )}
+          <TouchableOpacity
+            style={[styles.tabButton, activeTab === "reviews" && styles.tabButtonActive]}
+            onPress={() => setActiveTab("reviews")}
+          >
+            <Ionicons name="star" size={22} color={activeTab === "reviews" ? Colors.primary : Colors.textSecondary} />
+            <Text style={[styles.tabLabel, activeTab === "reviews" && styles.tabLabelActive]}>Reviews</Text>
+          </TouchableOpacity>
+          {activeTab === "saved" || true && (
+            <TouchableOpacity
+              style={[styles.tabButton, activeTab === "saved" && styles.tabButtonActive]}
+              onPress={() => setActiveTab("saved")}
+            >
+              <Ionicons name="bookmark" size={22} color={activeTab === "saved" ? Colors.primary : Colors.textSecondary} />
+              <Text style={[styles.tabLabel, activeTab === "saved" && styles.tabLabelActive]}>Saved</Text>
+            </TouchableOpacity>
+          )}
+        </View>
 
-        {/* Sign Out Button */}
-        <TouchableOpacity style={styles.signOutBtn} onPress={handleLogout}>
-          <Ionicons name="log-out-outline" size={18} color={Colors.error} />
-          <Text style={styles.signOutText}>Sign Out</Text>
-        </TouchableOpacity>
+        {/* Posts Grid */}
+        <View style={styles.gridContainer}>
+          {posts.length === 0 ? (
+            <View style={styles.emptyGrid}>
+              <Ionicons name="image-outline" size={48} color={Colors.textSecondary} />
+              <Text style={styles.emptyGridText}>No posts yet</Text>
+              <Text style={styles.emptyGridSub}>Share your first discovery!</Text>
+            </View>
+          ) : (
+            <FlatList
+              data={posts}
+              numColumns={3}
+              renderItem={({ item }) => (
+                <TouchableOpacity style={styles.gridItem}>
+                  <Image
+                    source={{ uri: item.images?.[0]?.url || "https://images.unsplash.com/photo-1599661046289-e31897846e41?w=400" }}
+                    style={styles.gridImage}
+                  />
+                </TouchableOpacity>
+              )}
+              keyExtractor={(item) => item._id || item.id}
+              contentContainerStyle={styles.gridContent}
+            />
+          )}
+        </View>
       </ScrollView>
 
       {user.role === "insider" ? (
@@ -320,9 +393,9 @@ const styles = StyleSheet.create({
     ...Shadow.light,
   },
   avatarCircle: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
+    width: 90,
+    height: 90,
+    borderRadius: 45,
     backgroundColor: Colors.background,
     alignItems: "center",
     justifyContent: "center",
@@ -331,18 +404,24 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   avatarImg: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
+    width: 90,
+    height: 90,
+    borderRadius: 45,
   },
   userName: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: "800",
     color: Colors.text,
   },
   userEmail: {
     fontSize: 13,
     color: Colors.textSecondary,
+    marginTop: 2,
+  },
+  userUsername: {
+    fontSize: 13,
+    color: Colors.forestGreen,
+    fontWeight: "600",
     marginTop: 2,
   },
   rolePill: {
@@ -372,6 +451,63 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: Colors.success,
     fontWeight: "600",
+  },
+  statsRow: {
+    flexDirection: "row",
+    justifyContent: "space-around",
+    marginTop: Spacing.four,
+    width: "100%",
+  },
+  statItem: {
+    alignItems: "center",
+  },
+  statNumber: {
+    fontSize: 18,
+    fontWeight: "800",
+    color: Colors.textPrimary,
+  },
+  statLabel: {
+    fontSize: 11,
+    color: Colors.textSecondary,
+    marginTop: Spacing.half,
+  },
+  actionButtons: {
+    flexDirection: "row",
+    gap: Spacing.two,
+    marginTop: Spacing.three,
+    width: "100%",
+  },
+  editProfileButton: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: BorderRadius.medium,
+    paddingVertical: Spacing.two,
+    gap: Spacing.one,
+  },
+  editProfileText: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: Colors.primary,
+  },
+  messageButton: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: Colors.primary,
+    borderRadius: BorderRadius.medium,
+    paddingVertical: Spacing.two,
+    gap: Spacing.one,
+  },
+  messageButtonText: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: Colors.textOnPrimary,
   },
   menuStrip: {
     backgroundColor: Colors.surface,
@@ -481,48 +617,63 @@ const styles = StyleSheet.create({
     color: Colors.textSecondary,
     fontWeight: "600",
   },
-  portalCard: {
+  tabsContainer: {
     flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    backgroundColor: Colors.surfaceMuted,
-    borderRadius: BorderRadius.large,
-    padding: Spacing.four,
-    borderWidth: 1,
-    borderColor: Colors.border,
     marginBottom: Spacing.three,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border,
+    paddingBottom: Spacing.one,
   },
-  portalLeft: {
+  tabButton: {
     flexDirection: "row",
     alignItems: "center",
-    gap: Spacing.three,
-    flex: 1,
+    gap: Spacing.one,
+    paddingVertical: Spacing.two,
+    marginRight: Spacing.four,
   },
-  portalTitle: {
-    fontSize: 14,
-    fontWeight: "700",
+  tabButtonActive: {
+    borderBottomWidth: 2,
+    borderBottomColor: Colors.primary,
+  },
+  tabLabel: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: Colors.textSecondary,
+  },
+  tabLabelActive: {
     color: Colors.primary,
   },
-  portalSubtitle: {
-    fontSize: 11,
-    color: Colors.textSecondary,
-    marginTop: 2,
+  gridContainer: {
+    width: "100%",
   },
-  signOutBtn: {
-    flexDirection: "row",
+  gridContent: {
+    paddingHorizontal: Spacing.two,
+  },
+  gridItem: {
+    width: (330 - 12) / 3,
+    aspectRatio: 1,
+    margin: 2,
+    backgroundColor: Colors.surfaceMuted,
+    overflow: "hidden",
+    borderRadius: BorderRadius.small,
+  },
+  gridImage: {
+    width: "100%",
+    height: "100%",
+  },
+  emptyGrid: {
     alignItems: "center",
     justifyContent: "center",
-    gap: Spacing.two,
-    backgroundColor: Colors.surface,
-    padding: Spacing.three,
-    borderRadius: BorderRadius.large,
-    borderWidth: 1,
-    borderColor: Colors.errorLight,
-    marginTop: Spacing.two,
+    paddingVertical: Spacing.six,
   },
-  signOutText: {
-    fontSize: 14,
+  emptyGridText: {
+    fontSize: 16,
     fontWeight: "700",
-    color: Colors.error,
+    color: Colors.textPrimary,
+    marginTop: Spacing.three,
+  },
+  emptyGridSub: {
+    fontSize: 13,
+    color: Colors.textSecondary,
   },
 });

@@ -190,7 +190,7 @@ export default function ItineraryScreen() {
         </View>
       </Modal>
 
-      <TouristBottomNav currentTab="trips" />
+      <TouristBottomNav currentTab="saved" />
     </View>
   );
 }

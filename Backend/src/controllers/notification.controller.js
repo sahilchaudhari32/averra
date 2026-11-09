@@ -1,24 +1,17 @@
-import Notification from "../models/notification.model.js";
+import { notificationService } from "../services/notification.service.js";
 
 export const notificationController = {
-  async getMyNotifications(req, res, next) {
+  async getNotifications(req, res, next) {
     try {
-      const notifications = await Notification.find({ userId: req.user.userId })
-        .sort({ createdAt: -1 })
-        .limit(30);
-
-      const unreadCount = await Notification.countDocuments({
+      const result = await notificationService.getNotifications({
         userId: req.user.userId,
-        read: false,
+        page: req.query.page,
+        limit: req.query.limit,
+        unreadOnly: req.query.unreadOnly === "true",
       });
-
       return res.status(200).json({
         success: true,
-        message: "Notifications retrieved",
-        data: {
-          notifications,
-          unreadCount,
-        },
+        data: result,
       });
     } catch (error) {
       next(error);
@@ -27,10 +20,7 @@ export const notificationController = {
 
   async markAsRead(req, res, next) {
     try {
-      await Notification.updateMany(
-        { userId: req.user.userId, _id: req.params.id },
-        { $set: { read: true } }
-      );
+      await notificationService.markAsRead(req.params.id, req.user.userId);
       return res.status(200).json({
         success: true,
         message: "Notification marked as read",
@@ -42,10 +32,7 @@ export const notificationController = {
 
   async markAllAsRead(req, res, next) {
     try {
-      await Notification.updateMany(
-        { userId: req.user.userId, read: false },
-        { $set: { read: true } }
-      );
+      await notificationService.markAllAsRead(req.user.userId);
       return res.status(200).json({
         success: true,
         message: "All notifications marked as read",
@@ -54,5 +41,16 @@ export const notificationController = {
       next(error);
     }
   },
-};
 
+  async getUnreadCount(req, res, next) {
+    try {
+      const count = await notificationService.getUnreadCount(req.user.userId);
+      return res.status(200).json({
+        success: true,
+        data: { unreadCount: count },
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+};

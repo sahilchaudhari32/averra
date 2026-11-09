@@ -5,38 +5,35 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { Platform } from "react-native";
 
 import { authService, type User, type UserRole } from "@/services/authService";
 
 interface AuthContextType {
   user: User | null;
-  token: string | null;
+  accessToken: string | null;
+  refreshToken: string | null;
   isLoading: boolean;
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<void>;
-  register: (
-    name: string,
-    email: string,
-    password: string,
-    role?: UserRole,
-    extra?: {
-      bio?: string;
-      homeCity?: string;
-      languages?: string[];
-      providerType?: string;
-      phone?: string;
-    }
-  ) => Promise<void>;
+  registerTourist: (data: any) => Promise<void>;
+  registerLocalInsider: (data: any) => Promise<void>;
   logout: () => Promise<void>;
+  logoutAllDevices: () => Promise<void>;
   refreshUser: () => Promise<void>;
   updateProfile: (data: any) => Promise<void>;
+  changePassword: (data: any) => Promise<void>;
+  deactivateAccount: () => Promise<void>;
+  getActiveSessions: () => Promise<any[]>;
+  revokeSession: (sessionId: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [token, setToken] = useState<string | null>(null);
+  const [accessToken, setAccessToken] = useState<string | null>(null);
+  const [refreshToken, setRefreshToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -45,13 +42,43 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const init = async () => {
       try {
         const storedToken = await authService.getStoredToken();
+        const storedRefreshToken = await authService.getStoredRefreshToken();
+
         if (storedToken) {
-          setToken(storedToken);
-          const currentUser = await authService.getMe();
-          if (mounted) setUser(currentUser);
+          setAccessToken(storedToken);
+        }
+        if (storedRefreshToken) {
+          setRefreshToken(storedRefreshToken);
+        }
+
+        if (storedToken) {
+          try {
+            const currentUser = await authService.getMe();
+            if (mounted) setUser(currentUser);
+          } catch {
+            // Token may be expired, try refresh
+            if (storedRefreshToken && mounted) {
+              try {
+                const refreshed = await authService.refreshToken();
+                setAccessToken(refreshed.accessToken);
+                setRefreshToken(refreshed.refreshToken);
+                const currentUser = await authService.getMe();
+                if (mounted) setUser(currentUser);
+              } catch {
+                if (mounted) {
+                  await authService.logout();
+                  setAccessToken(null);
+                  setRefreshToken(null);
+                  setUser(null);
+                }
+              }
+            } else {
+              if (mounted) setAccessToken(null);
+            }
+          }
         }
       } catch {
-        if (mounted) setToken(null);
+        if (mounted) setAccessToken(null);
       } finally {
         if (mounted) setIsLoading(false);
       }
@@ -59,46 +86,64 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     init();
 
+    // Listen for token expiration from other tabs/windows (web only)
+    if (Platform.OS === "web" && typeof window !== "undefined") {
+      const handleAuthExpired = () => {
+        if (mounted) {
+          authService.logout();
+          setAccessToken(null);
+          setRefreshToken(null);
+          setUser(null);
+        }
+      };
+
+      window.addEventListener("auth:expired", handleAuthExpired);
+
+      return () => {
+        mounted = false;
+        window.removeEventListener("auth:expired", handleAuthExpired);
+      };
+    }
+
     return () => {
       mounted = false;
     };
   }, []);
 
-  const isAuthenticated = !!token && !!user;
+  const isAuthenticated = !!accessToken && !!user;
 
   const doLogin = async (email: string, password: string) => {
     const data = await authService.login({ email, password });
-    setToken(data.token);
+    setAccessToken(data.accessToken);
+    setRefreshToken(data.refreshToken);
     setUser(data.user);
   };
 
-  const doRegister = async (
-    name: string,
-    email: string,
-    password: string,
-    role?: UserRole,
-    extra?: {
-      bio?: string;
-      homeCity?: string;
-      languages?: string[];
-      providerType?: string;
-      phone?: string;
-    }
-  ) => {
-    const data = await authService.register({
-      name,
-      email,
-      password,
-      role,
-      ...(extra || {}),
-    });
-    setToken(data.token);
-    setUser(data.user);
+  const doRegisterTourist = async (data: any) => {
+    const result = await authService.registerTourist(data);
+    setAccessToken(result.accessToken);
+    setRefreshToken(result.refreshToken);
+    setUser(result.user);
+  };
+
+  const doRegisterLocalInsider = async (data: any) => {
+    const result = await authService.registerLocalInsider(data);
+    setAccessToken(result.accessToken);
+    setRefreshToken(result.refreshToken);
+    setUser(result.user);
   };
 
   const doLogout = async () => {
     await authService.logout();
-    setToken(null);
+    setAccessToken(null);
+    setRefreshToken(null);
+    setUser(null);
+  };
+
+  const doLogoutAllDevices = async () => {
+    await authService.logoutAllDevices();
+    setAccessToken(null);
+    setRefreshToken(null);
     setUser(null);
   };
 
@@ -112,18 +157,49 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(updated);
   };
 
+  const doChangePassword = async (data: any) => {
+    await authService.changePassword(data);
+    // Force logout after password change
+    await authService.logout();
+    setAccessToken(null);
+    setRefreshToken(null);
+    setUser(null);
+  };
+
+  const doDeactivateAccount = async () => {
+    await authService.deactivateAccount();
+    setAccessToken(null);
+    setRefreshToken(null);
+    setUser(null);
+  };
+
+  const doGetActiveSessions = async () => {
+    return authService.getActiveSessions();
+  };
+
+  const doRevokeSession = async (sessionId: string) => {
+    await authService.revokeSession(sessionId);
+  };
+
   return (
     <AuthContext.Provider
       value={{
         user,
-        token,
+        accessToken,
+        refreshToken,
         isLoading,
         isAuthenticated,
         login: doLogin,
-        register: doRegister,
+        registerTourist: doRegisterTourist,
+        registerLocalInsider: doRegisterLocalInsider,
         logout: doLogout,
+        logoutAllDevices: doLogoutAllDevices,
         refreshUser: doRefreshUser,
         updateProfile: doUpdateProfile,
+        changePassword: doChangePassword,
+        deactivateAccount: doDeactivateAccount,
+        getActiveSessions: doGetActiveSessions,
+        revokeSession: doRevokeSession,
       }}
     >
       {children}

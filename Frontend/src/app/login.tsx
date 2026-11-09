@@ -6,14 +6,19 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
 import { useRouter } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
 
 import { Button } from "@/components/Button";
 import { Input } from "@/components/Input";
 import { useAuth } from "@/context/AuthContext";
+import { authService } from "@/services/authService";
+import { formatApiError } from "@/services/api";
+import { resolveApiBaseUrl, setCustomApiBaseUrl } from "@/config/api";
 import { BorderRadius, Colors, Spacing } from "@/constants/theme";
 
 export default function LoginScreen() {
@@ -21,26 +26,41 @@ export default function LoginScreen() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showServerConfig, setShowServerConfig] = useState(false);
+  const [serverUrl, setServerUrl] = useState(resolveApiBaseUrl());
+  const [serverSuccessMsg, setServerSuccessMsg] = useState("");
+
   const { login } = useAuth();
   const router = useRouter();
 
   const handleLogin = async () => {
-    if (!email || !password) {
-      setError("Please enter both email and password.");
+    if (!email.trim() || !password) {
+      setError("Please enter both email/username and password.");
       return;
     }
     setError("");
     setLoading(true);
     try {
       await login(email.trim(), password);
-      (router as any).replace("/");
+      const currentUser = await authService.getMe();
+      if (currentUser?.role === "admin") {
+        (router as any).replace("/admin/dashboard");
+      } else if (currentUser?.role === "insider") {
+        (router as any).replace("/host/dashboard");
+      } else {
+        (router as any).replace("/");
+      }
     } catch (err: any) {
-      setError(
-        err?.response?.data?.message || "Login failed. Please check your credentials."
-      );
+      setError(formatApiError(err, "Login failed. Please check your credentials."));
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleSaveServerUrl = () => {
+    setCustomApiBaseUrl(serverUrl.trim());
+    setServerSuccessMsg(`Updated API URL to: ${resolveApiBaseUrl()}`);
+    setTimeout(() => setServerSuccessMsg(""), 3000);
   };
 
   const fillDemoAccount = (demoEmail: string, demoPass: string) => {
@@ -73,12 +93,13 @@ export default function LoginScreen() {
           </Text>
 
           <Input
-            label="Email address"
+            label="Email or Username"
             value={email}
             onChangeText={setEmail}
             autoCapitalize="none"
             keyboardType="email-address"
             autoComplete="email"
+            placeholder="e.g. tourist@averra.com or username"
           />
           <Input
             label="Password"
@@ -86,6 +107,7 @@ export default function LoginScreen() {
             onChangeText={setPassword}
             secureTextEntry
             autoComplete="current-password"
+            placeholder="••••••••"
           />
 
           <View style={styles.forgotPasswordRow}>
@@ -96,6 +118,7 @@ export default function LoginScreen() {
 
           {error ? (
             <View style={styles.errorContainer}>
+              <Ionicons name="alert-circle" size={16} color={Colors.error} style={{ marginRight: 6 }} />
               <Text style={styles.errorText}>{error}</Text>
             </View>
           ) : null}
@@ -118,6 +141,7 @@ export default function LoginScreen() {
             onPress={() => (router as any).push("/signup")}
           />
 
+          {/* Quick Demo Accounts */}
           <View style={styles.demoSection}>
             <Text style={styles.demoSectionTitle}>Demo Accounts (Tap to test):</Text>
             <View style={styles.demoButtonsRow}>
@@ -140,6 +164,46 @@ export default function LoginScreen() {
                 <Text style={styles.demoChipText}>Admin</Text>
               </TouchableOpacity>
             </View>
+          </View>
+
+          {/* Mobile Server Connection Helper */}
+          <View style={styles.serverHelperSection}>
+            <TouchableOpacity
+              style={styles.serverToggleRow}
+              onPress={() => setShowServerConfig(!showServerConfig)}
+            >
+              <Ionicons name="hardware-chip-outline" size={14} color={Colors.textSecondary} />
+              <Text style={styles.serverToggleText}>
+                Backend: {resolveApiBaseUrl()}
+              </Text>
+              <Ionicons
+                name={showServerConfig ? "chevron-up" : "chevron-down"}
+                size={14}
+                color={Colors.textSecondary}
+              />
+            </TouchableOpacity>
+
+            {showServerConfig && (
+              <View style={styles.serverConfigBox}>
+                <Text style={styles.serverConfigHint}>
+                  Physical phone test tip: If your laptop IP changes, update the API address below:
+                </Text>
+                <TextInput
+                  value={serverUrl}
+                  onChangeText={setServerUrl}
+                  style={styles.serverInput}
+                  placeholder="http://10.71.37.32:5000/api/v1"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                />
+                <TouchableOpacity style={styles.saveServerBtn} onPress={handleSaveServerUrl}>
+                  <Text style={styles.saveServerBtnText}>Apply Server Address</Text>
+                </TouchableOpacity>
+                {serverSuccessMsg ? (
+                  <Text style={styles.serverSuccessText}>{serverSuccessMsg}</Text>
+                ) : null}
+              </View>
+            )}
           </View>
         </View>
 
@@ -221,6 +285,8 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   errorContainer: {
+    flexDirection: "row",
+    alignItems: "center",
     backgroundColor: Colors.errorLight,
     borderRadius: BorderRadius.small,
     padding: Spacing.three,
@@ -229,9 +295,10 @@ const styles = StyleSheet.create({
     borderColor: Colors.error,
   },
   errorText: {
+    flex: 1,
     fontSize: 13,
     color: Colors.error,
-    textAlign: "center",
+    lineHeight: 18,
   },
   divider: {
     flexDirection: "row",
@@ -280,6 +347,67 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: "600",
     color: Colors.textPrimary,
+  },
+  serverHelperSection: {
+    marginTop: Spacing.four,
+    paddingTop: Spacing.two,
+    borderTopWidth: 1,
+    borderTopColor: Colors.borderLight,
+  },
+  serverToggleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingVertical: 4,
+  },
+  serverToggleText: {
+    fontSize: 11,
+    color: Colors.textSecondary,
+    fontFamily: Platform.OS === "ios" ? "Courier" : "monospace",
+  },
+  serverConfigBox: {
+    marginTop: Spacing.two,
+    backgroundColor: Colors.surfaceMuted,
+    borderRadius: BorderRadius.small,
+    padding: Spacing.three,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  serverConfigHint: {
+    fontSize: 11,
+    color: Colors.textSecondary,
+    marginBottom: Spacing.two,
+    lineHeight: 15,
+  },
+  serverInput: {
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: BorderRadius.small,
+    paddingHorizontal: Spacing.two,
+    paddingVertical: 6,
+    fontSize: 12,
+    color: Colors.textPrimary,
+    fontFamily: Platform.OS === "ios" ? "Courier" : "monospace",
+    marginBottom: Spacing.two,
+  },
+  saveServerBtn: {
+    backgroundColor: Colors.primary,
+    borderRadius: BorderRadius.small,
+    paddingVertical: 6,
+    alignItems: "center",
+  },
+  saveServerBtnText: {
+    color: "#FFFFFF",
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  serverSuccessText: {
+    fontSize: 11,
+    color: Colors.success,
+    marginTop: Spacing.one,
+    textAlign: "center",
   },
   footer: {
     marginTop: Spacing.four,

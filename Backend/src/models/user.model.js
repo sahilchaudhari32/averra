@@ -9,6 +9,15 @@ const userSchema = new mongoose.Schema(
       minlength: 2,
       maxlength: 100,
     },
+    username: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      unique: true,
+      sparse: true,
+      maxlength: 50,
+      match: [/^[a-zA-Z0-9_]+$/, "Username can only contain letters, numbers, and underscores"],
+    },
     email: {
       type: String,
       required: [true, "Email is required"],
@@ -26,6 +35,12 @@ const userSchema = new mongoose.Schema(
       enum: ["tourist", "insider", "admin"],
       default: "tourist",
     },
+    accountStatus: {
+      type: String,
+      enum: ["pending", "approved", "rejected", "suspended"],
+      default: "pending",
+      index: true,
+    },
     bio: {
       type: String,
       maxlength: 500,
@@ -42,6 +57,11 @@ const userSchema = new mongoose.Schema(
       },
     ],
     homeCity: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    homeCountry: {
       type: String,
       trim: true,
       default: "",
@@ -64,7 +84,12 @@ const userSchema = new mongoose.Schema(
     ],
     providerType: {
       type: String,
-      enum: ["guide", "seller", "host", ""],
+      enum: ["guide", "seller", "experience_provider", "local_explorer", "photographer", "host", ""],
+      default: "",
+    },
+    businessName: {
+      type: String,
+      trim: true,
       default: "",
     },
     serviceAreas: [
@@ -124,6 +149,18 @@ const userSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    emailVerified: {
+      type: Boolean,
+      default: false,
+    },
+    emailVerificationToken: {
+      type: String,
+      default: null,
+    },
+    emailVerificationExpires: {
+      type: Date,
+      default: null,
+    },
     status: {
       type: String,
       enum: ["active", "suspended"],
@@ -132,6 +169,10 @@ const userSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+// Compound indexes
+userSchema.index({ role: 1, accountStatus: 1 });
+userSchema.index({ emailVerified: 1 });
 
 const User = mongoose.model("User", userSchema);
 

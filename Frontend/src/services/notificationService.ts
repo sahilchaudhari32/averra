@@ -1,32 +1,48 @@
 import api from "@/services/api";
 
-export interface NotificationItem {
+export interface Notification {
   _id: string;
   userId: string;
-  title: string;
-  message: string;
-  type?: string;
-  data?: any;
+  actorId: string | null;
+  type: string;
+  content: string;
+  relatedContent: any;
   read: boolean;
   createdAt: string;
+  updatedAt: string;
 }
 
-export type AppNotification = NotificationItem;
+export interface NotificationResponse {
+  notifications: Notification[];
+  total: number;
+  unreadCount: number;
+  totalPages: number;
+  page: number;
+  limit: number;
+}
 
 export const notificationService = {
-  async getMine(): Promise<NotificationItem[]> {
-    const response = await api.get("/notifications");
-    const data = response.data.data;
-    if (Array.isArray(data)) return data;
-    if (data?.notifications && Array.isArray(data.notifications)) return data.notifications;
-    return [];
+  async getNotifications(params?: {
+    page?: number;
+    limit?: number;
+    unreadOnly?: boolean;
+  }): Promise<NotificationResponse> {
+    const response = await api.get("/notifications", { params });
+    return response.data.data;
   },
 
-  async markAsRead(id: string): Promise<void> {
-    await api.patch(`/notifications/${id}/read`);
+  async markAsRead(id: string): Promise<{ success: boolean; message: string }> {
+    const response = await api.patch(`/notifications/${id}/read`);
+    return response.data;
   },
 
-  async markAllAsRead(): Promise<void> {
-    await api.patch("/notifications/read-all");
+  async markAllAsRead(): Promise<{ success: boolean; message: string }> {
+    const response = await api.patch("/notifications/read-all");
+    return response.data;
+  },
+
+  async getUnreadCount(): Promise<{ unreadCount: number }> {
+    const response = await api.get("/notifications/unread-count");
+    return response.data.data;
   },
 };

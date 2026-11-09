@@ -1,185 +1,251 @@
 import { useEffect, useState } from "react";
 import {
+  View,
+  Text,
   ScrollView,
   StyleSheet,
-  Text,
   TouchableOpacity,
-  View,
+  ActivityIndicator,
+  FlatList,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 
-import { EmptyState } from "@/components/EmptyState";
-import { ErrorMessage } from "@/components/ErrorMessage";
-import { ExperienceCard } from "@/components/ExperienceCard";
-import { Loading } from "@/components/Loading";
-import { TouristBottomNav } from "@/components/TouristBottomNav";
-import { favouriteService } from "@/services/favouriteService";
-import { BorderRadius, Colors, Spacing } from "@/constants/theme";
+import { useAuth } from "@/context/AuthContext";
+import { collectionService } from "@/services/collectionService";
+import { Colors, Spacing, BorderRadius, Shadow } from "@/constants/theme";
 
 export default function SavedScreen() {
-  const [favourites, setFavourites] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const { user } = useAuth();
   const router = useRouter();
 
-  const loadFavourites = async () => {
+  const [collections, setCollections] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    loadCollections();
+  }, []);
+
+  const loadCollections = async () => {
+    setLoading(true);
     try {
-      setLoading(true);
-      const data = await favouriteService.list();
-      setFavourites(data);
-    } catch (err: any) {
-      setError(err?.response?.data?.message || "Failed to load saved experiences");
+      const result = await collectionService.getCollections();
+      setCollections(result.collections);
+    } catch (err) {
+      console.error("Failed to load collections:", err);
     } finally {
       setLoading(false);
     }
   };
 
-  useEffect(() => {
-    loadFavourites();
-  }, []);
-
-  const handleRemove = async (expId: string) => {
-    try {
-      await favouriteService.remove(expId);
-      setFavourites((prev) =>
-        prev.filter((f) => {
-          const id = f.experienceId?._id || f.experienceId;
-          return id !== expId;
-        })
-      );
-    } catch {
-      // ignore
-    }
+  const handleCreateCollection = () => {
+    (router as any).push("/collections");
   };
 
+  if (loading) {
+    return (
+      <View style={styles.container}>
+        <ActivityIndicator size="large" color={Colors.primary} />
+      </View>
+    );
+  }
+
   return (
-    <View style={styles.screenWrapper}>
+    <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.brandTitle}>AVERRA</Text>
-        <Text style={styles.screenTitle}>Saved Experiences</Text>
+        <Text style={styles.screenTitle}>Saved</Text>
+        <TouchableOpacity
+          style={styles.addButton}
+          onPress={() => (router as any).push("/collections")}
+        >
+          <Ionicons name="add-circle-outline" size={24} color={Colors.primary} />
+        </TouchableOpacity>
       </View>
 
-      <ScrollView
-        style={styles.container}
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
-        {loading ? (
-          <Loading />
-        ) : error ? (
-          <ErrorMessage message={error} />
-        ) : favourites.length === 0 ? (
-          <EmptyState
-            title="No Saved Experiences"
-            subtitle="When you discover experiences you love, tap the heart icon to save them for later."
-            actionTitle="Explore Experiences"
-            onAction={() => (router as any).push("/explore")}
-          />
-        ) : (
-          <View style={styles.list}>
-            {favourites.map((fav) => {
-              const exp: any = fav.experienceId || fav;
-              if (!exp || !exp._id) return null;
-
-              return (
-                <View key={fav._id || exp._id} style={styles.cardWrapper}>
-                  <ExperienceCard
-                    id={exp._id}
-                    title={exp.title}
-                    category={exp.category}
-                    price={exp.price}
-                    currency={exp.currency}
-                    priceUnit={exp.priceUnit}
-                    durationMinutes={exp.durationMinutes}
-                    neighbourhood={exp.neighbourhood}
-                    city={exp.city}
-                    image={exp.media?.[0]?.url || exp.images?.[0] || ""}
-                    hostName={exp.hostId?.name || exp.host?.name}
-                    ratingAverage={exp.ratingAverage}
-                    ratingCount={exp.ratingCount}
-                    isDemo={exp.isDemo}
-                    onPress={(id) => (router as any).push(`/experience/${id}`)}
-                  />
-
-                  <TouchableOpacity
-                    style={styles.removePill}
-                    onPress={() => handleRemove(exp._id)}
-                  >
-                    <Ionicons name="trash-outline" size={14} color={Colors.error} />
-                    <Text style={styles.removeText}>Remove</Text>
-                  </TouchableOpacity>
-                </View>
-              );
-            })}
+      <ScrollView contentContainerStyle={styles.contentContainer}>
+        {collections.length === 0 ? (
+          <View style={styles.emptyContainer}>
+            <Ionicons name="bookmark-outline" size={64} color={Colors.textSecondary} />
+            <Text style={styles.emptyTitle}>No saved collections</Text>
+            <Text style={styles.emptySub}>
+              Save destinations, posts, and hidden gems to your collections.
+            </Text>
+            <TouchableOpacity
+              style={styles.createButton}
+              onPress={handleCreateCollection}
+            >
+              <Text style={styles.createButtonText}>Create Collection</Text>
+            </TouchableOpacity>
           </View>
+        ) : (
+          collections.map((collection) => (
+            <TouchableOpacity
+              key={collection._id}
+              style={styles.collectionItem}
+              onPress={() => (router as any).push(`/collections/${collection._id}`)}
+            >
+              <View style={styles.collectionImage}>
+                <Ionicons name="folder-outline" size={32} color={Colors.primary} />
+              </View>
+              <View style={styles.collectionInfo}>
+                <Text style={styles.collectionName}>{collection.name}</Text>
+                <Text style={styles.collectionCount}>
+                  {collection.itemCount} items
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward-outline" size={20} color={Colors.textSecondary} />
+            </TouchableOpacity>
+          ))
         )}
       </ScrollView>
 
-      <TouristBottomNav currentTab="saved" />
+      <View style={styles.bottomNav}>
+        <TouchableOpacity
+          style={styles.navItem}
+          onPress={() => (router as any).push("/discover")}
+        >
+          <Ionicons name="compass-outline" size={26} color={Colors.textSecondary} />
+          <Text style={styles.navLabel}>Explore</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.navItem}
+          onPress={() => (router as any).push("/create")}
+        >
+          <Ionicons name="add-circle-outline" size={26} color={Colors.textSecondary} />
+          <Text style={styles.navLabel}>Create</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.navItem, styles.navItemActive]}
+          onPress={() => (router as any).push("/saved")}
+        >
+          <Ionicons name="bookmark" size={26} color={Colors.primary} />
+          <Text style={[styles.navLabel, styles.navLabelActive]}>Saved</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.navItem}
+          onPress={() => (router as any).push("/profile")}
+        >
+          <Ionicons name="person-outline" size={26} color={Colors.textSecondary} />
+          <Text style={styles.navLabel}>Profile</Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screenWrapper: {
+  container: {
     flex: 1,
     backgroundColor: Colors.background,
   },
   header: {
-    backgroundColor: Colors.surface,
-    paddingTop: 48,
-    paddingBottom: Spacing.three,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     paddingHorizontal: Spacing.four,
+    paddingTop: Spacing.five,
+    paddingBottom: Spacing.four,
+    backgroundColor: Colors.surface,
     borderBottomWidth: 1,
     borderBottomColor: Colors.border,
   },
-  brandTitle: {
-    fontSize: 14,
-    fontWeight: "800",
-    letterSpacing: 2,
-    color: Colors.primary,
-  },
   screenTitle: {
-    fontSize: 22,
+    fontSize: 20,
     fontWeight: "800",
-    color: Colors.text,
-    marginTop: 2,
+    color: Colors.textPrimary,
   },
-  container: {
-    flex: 1,
+  addButton: {
+    padding: Spacing.one,
   },
-  content: {
+  contentContainer: {
     paddingHorizontal: Spacing.four,
-    paddingTop: Spacing.four,
-    paddingBottom: 90,
-    maxWidth: 600,
-    width: "100%",
-    alignSelf: "center",
+    paddingBottom: Spacing.six,
   },
-  list: {
-    gap: Spacing.three,
+  emptyContainer: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: Spacing.eight,
   },
-  cardWrapper: {
-    position: "relative",
+  emptyTitle: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: Colors.textPrimary,
+    marginTop: Spacing.three,
+    marginBottom: Spacing.one,
   },
-  removePill: {
-    position: "absolute",
-    top: Spacing.two,
-    right: Spacing.two,
+  emptySub: {
+    fontSize: 13,
+    color: Colors.textSecondary,
+    textAlign: "center",
+    paddingHorizontal: Spacing.six,
+    marginBottom: Spacing.four,
+  },
+  createButton: {
+    backgroundColor: Colors.primary,
+    paddingHorizontal: Spacing.five,
+    paddingVertical: Spacing.two,
+    borderRadius: BorderRadius.medium,
+  },
+  createButtonText: {
+    color: "#FFFFFF",
+    fontWeight: "700",
+    fontSize: 14,
+  },
+  collectionItem: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
     backgroundColor: Colors.surface,
-    paddingHorizontal: Spacing.two,
-    paddingVertical: 4,
-    borderRadius: BorderRadius.small,
     borderWidth: 1,
     borderColor: Colors.border,
+    borderRadius: BorderRadius.large,
+    padding: Spacing.three,
+    marginBottom: Spacing.two,
+    ...Shadow.light,
   },
-  removeText: {
-    fontSize: 11,
+  collectionImage: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: Colors.surfaceMuted,
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: Spacing.three,
+  },
+  collectionInfo: {
+    flex: 1,
+  },
+  collectionName: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: Colors.textPrimary,
+    marginBottom: Spacing.one,
+  },
+  collectionCount: {
+    fontSize: 13,
+    color: Colors.textSecondary,
+  },
+  bottomNav: {
+    flexDirection: "row",
+    justifyContent: "space-around",
+    paddingVertical: Spacing.two,
+    backgroundColor: Colors.surface,
+    borderTopWidth: 1,
+    borderTopColor: Colors.border,
+    paddingBottom: 30,
+  },
+  navItem: {
+    alignItems: "center",
+    gap: Spacing.one,
+    padding: Spacing.two,
+  },
+  navItemActive: {
+  },
+  navLabel: {
+    fontSize: 10,
     fontWeight: "600",
-    color: Colors.error,
+    color: Colors.textSecondary,
+  },
+  navLabelActive: {
+    color: Colors.primary,
   },
 });

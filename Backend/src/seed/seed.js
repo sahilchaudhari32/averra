@@ -995,23 +995,26 @@ export const seedDatabase = async () => {
     console.log("[AVERRA Seed] Seeding Notifications...");
     await Notification.create({
       userId: tourist._id,
-      title: "Booking Confirmed!",
-      message: 'Your booking request for "Old Ahmedabad Pol & Haveli Heritage Walk" was confirmed by Aarav Mehta.',
+      actorId: hostAarav._id,
       type: "booking",
+      content: 'Your booking request for "Old Ahmedabad Pol & Haveli Heritage Walk" was confirmed by Aarav Mehta.',
+      relatedContent: { experienceId: ahmedabadWalk._id },
       read: false,
     });
     await Notification.create({
       userId: hostAarav._id,
-      title: "New Booking Request",
-      message: 'Rohan Desai requested a booking for "Old Ahmedabad Pol & Haveli Heritage Walk".',
+      actorId: tourist._id,
       type: "booking",
+      content: 'Rohan Desai requested a booking for "Old Ahmedabad Pol & Haveli Heritage Walk".',
+      relatedContent: { experienceId: ahmedabadWalk._id },
       read: true,
     });
     await Notification.create({
       userId: hostAarav._id,
-      title: "Listing Submission Received",
-      message: 'Your listing "Sarkhej Roza Sunset Architecture" is pending administrator review.',
+      actorId: null,
       type: "moderation",
+      content: 'Your listing "Sarkhej Roza Sunset Architecture" is pending administrator review.',
+      relatedContent: {},
       read: false,
     });
 

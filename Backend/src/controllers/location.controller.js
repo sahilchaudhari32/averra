@@ -1,42 +1,60 @@
-import Location from "../models/location.model.js";
+import { locationService } from "../services/location.service.js";
 
 export const locationController = {
-  async search(req, res, next) {
+  async createLocation(req, res, next) {
     try {
-      const { q, country, limit = 20, page = 1 } = req.query;
-      const filter = {};
+      const location = await locationService.createLocation({
+        submittedBy: req.user.userId,
+        ...req.body,
+      });
+      return res.status(201).json({
+        success: true,
+        message: "Location submitted for review",
+        data: { location },
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
 
-      if (q && q.trim()) {
-        const query = q.trim();
-        filter.$or = [
-          { name: new RegExp(query, "i") },
-          { asciiName: new RegExp(query, "i") },
-          { countryName: new RegExp(query, "i") },
-        ];
-      }
-
-      if (country) {
-        filter.countryCode = country.toUpperCase();
-      }
-
-      const skip = (Math.max(1, Number(page)) - 1) * Number(limit);
-      const [locations, total] = await Promise.all([
-        Location.find(filter)
-          .sort({ population: -1, name: 1 })
-          .skip(skip)
-          .limit(Number(limit)),
-        Location.countDocuments(filter),
-      ]);
-
+  async getLocations(req, res, next) {
+    try {
+      const result = await locationService.getLocations(req.query);
       return res.status(200).json({
         success: true,
-        message: "Locations retrieved",
-        data: locations,
-        meta: {
-          page: Number(page),
-          limit: Number(limit),
-          total,
-          totalPages: Math.ceil(total / Number(limit)),
+        data: result,
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async getLocationById(req, res, next) {
+    try {
+      const location = await locationService.getLocationById(
+        req.params.id,
+        req.user ? req.user.userId : null
+      );
+      return res.status(200).json({
+        success: true,
+        data: { location },
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async searchLocations(req, res, next) {
+    try {
+      const q = req.query.query || req.query.q || "";
+      const result = await locationService.searchLocations({ ...req.query, query: q, q });
+      return res.status(200).json({
+        success: true,
+        data: result.locations || result,
+        pagination: {
+          total: result.total,
+          page: result.page,
+          totalPages: result.totalPages,
         },
       });
     } catch (error) {
@@ -44,29 +62,34 @@ export const locationController = {
     }
   },
 
-  async getById(req, res, next) {
+  async moderateLocation(req, res, next) {
     try {
-      const location = await Location.findOne({
-        $or: [
-          { id: req.params.id },
-          { geonameId: isNaN(Number(req.params.id)) ? null : Number(req.params.id) },
-        ],
-      });
-
-      if (!location) {
-        return res.status(404).json({
-          success: false,
-          message: "Location not found in place directory",
-        });
-      }
-
+      const { action, reason } = req.body;
+      const location = await locationService.moderateLocation(
+        req.params.id,
+        req.user.userId,
+        action,
+        reason
+      );
       return res.status(200).json({
         success: true,
-        data: location,
+        message: `Location ${action}ed`,
+        data: { location },
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  async getPendingLocations(req, res, next) {
+    try {
+      const result = await locationService.getPendingLocations(req.query);
+      return res.status(200).json({
+        success: true,
+        data: result,
       });
     } catch (error) {
       next(error);
     }
   },
 };
-

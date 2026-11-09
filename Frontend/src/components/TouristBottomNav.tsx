@@ -4,7 +4,7 @@ import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Colors, Spacing } from "@/constants/theme";
 
-export type TouristTab = "home" | "explore" | "saved" | "trips" | "profile";
+export type TouristTab = "home" | "explore" | "create" | "saved" | "profile";
 
 interface TouristBottomNavProps {
   activeTab?: TouristTab;
@@ -16,10 +16,10 @@ export const TouristBottomNav: React.FC<TouristBottomNavProps> = ({ activeTab, c
   const router = useRouter();
 
   const tabs: { key: TouristTab; label: string; icon: keyof typeof Ionicons.glyphMap; iconOutline: keyof typeof Ionicons.glyphMap; route: string }[] = [
-    { key: "home", label: "Home", icon: "compass", iconOutline: "compass-outline", route: "/discover" },
-    { key: "explore", label: "Explore", icon: "search", iconOutline: "search-outline", route: "/explore" },
-    { key: "saved", label: "Saved", icon: "heart", iconOutline: "heart-outline", route: "/saved" },
-    { key: "trips", label: "My Trips", icon: "map", iconOutline: "map-outline", route: "/itinerary" },
+    { key: "home", label: "Home", icon: "home", iconOutline: "home-outline", route: "/discover" },
+    { key: "explore", label: "Explore", icon: "compass", iconOutline: "compass-outline", route: "/explore" },
+    { key: "create", label: "Create", icon: "add", iconOutline: "add-outline", route: "/create" },
+    { key: "saved", label: "Saved", icon: "bookmark", iconOutline: "bookmark-outline", route: "/saved" },
     { key: "profile", label: "Profile", icon: "person", iconOutline: "person-outline", route: "/profile" },
   ];
 
@@ -66,9 +66,9 @@ export const TouristBottomNav: React.FC<TouristBottomNavProps> = ({ activeTab, c
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Colors.surfaceMuted, // #F6F0E1 clean cream surface
+    backgroundColor: Colors.surfaceMuted,
     borderTopWidth: 1,
-    borderTopColor: Colors.border, // #D8D0B9
+    borderTopColor: Colors.border,
     paddingBottom: Platform.OS === "ios" ? 24 : 12,
     paddingTop: 8,
   },
@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
     width: 4,
     height: 4,
     borderRadius: 2,
-    backgroundColor: Colors.forestGreen, // Forest Green #3E7B27
+    backgroundColor: Colors.forestGreen,
     marginTop: 2,
   },
 });

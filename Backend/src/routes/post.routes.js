@@ -1,0 +1,31 @@
+import { Router } from "express";
+import { authenticate, authorize } from "../middlewares/auth.middleware.js";
+import { postController } from "../controllers/post.controller.js";
+
+const router = Router();
+
+// Create post (authenticated users)
+router.post("/", authenticate, postController.createPost);
+
+// Get posts (public with filters)
+router.get("/", postController.getPosts);
+
+// Get single post
+router.get("/:id", postController.getPostById);
+
+// Update post (owner only)
+router.patch("/:id", authenticate, postController.updatePost);
+
+// Delete post (owner only)
+router.delete("/:id", authenticate, postController.deletePost);
+
+// Like/unlike post
+router.post("/:id/like", authenticate, postController.toggleLike);
+
+// Nearby posts (geospatial)
+router.get("/nearby", postController.getNearbyPosts);
+
+// Search posts
+router.get("/search", postController.searchPosts);
+
+export default router;

@@ -12,7 +12,8 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { Colors, Spacing, BorderRadius } from "@/constants/theme";
 import { destinationService, Destination } from "@/services/destinationService";
-import { locationService, PopulatedPlace } from "@/services/locationService";
+import { locationService } from "@/services/locationService";
+import type { Location } from "@/services/locationService";
 
 interface LocationSelectorModalProps {
   visible: boolean;
@@ -29,7 +30,7 @@ export const LocationSelectorModal: React.FC<LocationSelectorModalProps> = ({
 }) => {
   const [destinations, setDestinations] = useState<Destination[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
-  const [searchResults, setSearchResults] = useState<PopulatedPlace[]>([]);
+  const [searchResults, setSearchResults] = useState<Location[]>([]);
   const [searching, setSearching] = useState(false);
   const [loadingDestinations, setLoadingDestinations] = useState(true);
 
@@ -63,8 +64,11 @@ export const LocationSelectorModal: React.FC<LocationSelectorModalProps> = ({
     const timer = setTimeout(async () => {
       try {
         setSearching(true);
-        const results = await locationService.search(searchQuery.trim());
-        setSearchResults(results);
+        const results = await locationService.searchLocations({
+          query: searchQuery.trim(),
+          limit: 20,
+        });
+        setSearchResults(results.locations);
       } catch (err) {
         console.error("Location search failed:", err);
       } finally {
@@ -140,7 +144,7 @@ export const LocationSelectorModal: React.FC<LocationSelectorModalProps> = ({
                 return (
                   <TouchableOpacity
                     style={[styles.itemRow, isSelected && styles.itemRowSelected]}
-                    onPress={() => handleSelect(item.name, item.name)}
+                    onPress={() => handleSelect(item._id || item.id, item.name)}
                   >
                     <View style={styles.itemIcon}>
                       <Ionicons name="location-sharp" size={18} color={Colors.primary} />
@@ -150,7 +154,7 @@ export const LocationSelectorModal: React.FC<LocationSelectorModalProps> = ({
                         {item.name}
                       </Text>
                       <Text style={styles.itemCountry}>
-                        {item.countryName} {item.timezone ? `• ${item.timezone}` : ""}
+                        {item.countryName} {item.latitude && item.longitude ? `• ${item.latitude.toFixed(4)}, ${item.longitude.toFixed(4)}` : ""}
                       </Text>
                     </View>
                     {isSelected && <Ionicons name="checkmark-circle" size={20} color={Colors.primary} />}

@@ -1,20 +1,17 @@
 import { Platform } from "react-native";
 import * as SecureStore from "expo-secure-store";
 
-const TOKEN_KEY = "averra_access_token";
-const LEGACY_TOKEN_KEY = "locallens_access_token";
+const ACCESS_TOKEN_KEY = "averra_access_token";
+const REFRESH_TOKEN_KEY = "averra_refresh_token";
 
 export const tokenStorage = {
   async getToken(): Promise<string | null> {
     try {
-      const token = await SecureStore.getItemAsync(TOKEN_KEY);
-      if (token) return token;
-      return await SecureStore.getItemAsync(LEGACY_TOKEN_KEY);
+      return await SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
     } catch {
-      // SecureStore may not be available in all environments (e.g., web without native build)
       if (Platform.OS === "web") {
         try {
-          return localStorage.getItem(TOKEN_KEY) || localStorage.getItem(LEGACY_TOKEN_KEY);
+          return localStorage.getItem(ACCESS_TOKEN_KEY);
         } catch {
           return null;
         }
@@ -25,11 +22,40 @@ export const tokenStorage = {
 
   async setToken(token: string): Promise<void> {
     try {
-      await SecureStore.setItemAsync(TOKEN_KEY, token);
+      await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, token);
     } catch {
       if (Platform.OS === "web") {
         try {
-          localStorage.setItem(TOKEN_KEY, token);
+          localStorage.setItem(ACCESS_TOKEN_KEY, token);
+        } catch {
+          // ignore
+        }
+      }
+    }
+  },
+
+  async getRefreshToken(): Promise<string | null> {
+    try {
+      return await SecureStore.getItemAsync(REFRESH_TOKEN_KEY);
+    } catch {
+      if (Platform.OS === "web") {
+        try {
+          return localStorage.getItem(REFRESH_TOKEN_KEY);
+        } catch {
+          return null;
+        }
+      }
+      return null;
+    }
+  },
+
+  async setRefreshToken(token: string): Promise<void> {
+    try {
+      await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, token);
+    } catch {
+      if (Platform.OS === "web") {
+        try {
+          localStorage.setItem(REFRESH_TOKEN_KEY, token);
         } catch {
           // ignore
         }
@@ -39,15 +65,21 @@ export const tokenStorage = {
 
   async removeToken(): Promise<void> {
     try {
-      await SecureStore.deleteItemAsync(TOKEN_KEY);
+      await SecureStore.deleteItemAsync(ACCESS_TOKEN_KEY);
+      await SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY);
     } catch {
       if (Platform.OS === "web") {
         try {
-          localStorage.removeItem(TOKEN_KEY);
+          localStorage.removeItem(ACCESS_TOKEN_KEY);
+          localStorage.removeItem(REFRESH_TOKEN_KEY);
         } catch {
           // ignore
         }
       }
     }
+  },
+
+  async clearTokens(): Promise<void> {
+    await this.removeToken();
   },
 };

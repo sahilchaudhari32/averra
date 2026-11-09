@@ -4,9 +4,9 @@ import { notificationController } from "../controllers/notification.controller.j
 
 const router = Router();
 
-router.get("/", authenticate, notificationController.getMyNotifications);
+router.get("/", authenticate, notificationController.getNotifications);
 router.patch("/read-all", authenticate, notificationController.markAllAsRead);
 router.patch("/:id/read", authenticate, notificationController.markAsRead);
+router.get("/unread-count", authenticate, notificationController.getUnreadCount);
 
 export default router;
-

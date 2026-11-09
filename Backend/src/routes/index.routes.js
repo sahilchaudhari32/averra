@@ -15,6 +15,13 @@ import notificationRoutes from "./notification.routes.js";
 import providerRoutes from "./provider.routes.js";
 import reviewRoutes from "./review.routes.js";
 import infoRoutes from "./info.routes.js";
+import postRoutes from "./post.routes.js";
+import commentRoutes from "./comment.routes.js";
+import followRoutes from "./follow.routes.js";
+import collectionRoutes from "./collection.routes.js";
+import conversationRoutes from "./conversation.routes.js";
+import sessionRoutes from "./session.routes.js";
+import mediaRoutes from "./media.routes.js";
 
 const router = Router();
 
@@ -24,6 +31,13 @@ router.get("/health", (req, res) => {
 
 router.use("/auth", authRoutes);
 router.use("/users", userRoutes);
+router.use("/posts", postRoutes);
+router.use("/comments", commentRoutes);
+router.use("/follows", followRoutes);
+router.use("/collections", collectionRoutes);
+router.use("/conversations", conversationRoutes);
+router.use("/sessions", sessionRoutes);
+router.use("/media", mediaRoutes);
 router.use("/experiences", experienceRoutes);
 router.use("/destinations", destinationRoutes);
 router.use("/locations", locationRoutes);
