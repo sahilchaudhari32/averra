@@ -17,7 +17,7 @@ export function Loading({ size = "large", containerStyle }: LoadingProps) {
     <View style={[styles.container, containerStyle]}>
       <ActivityIndicator
         size={size === "large" ? "large" : "small"}
-        color={Colors.primary}
+        color={Colors.forestGreen}
       />
     </View>
   );

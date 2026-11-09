@@ -219,7 +219,7 @@ export default function ExperienceDetailScreen() {
           {experience.summary ? (
             <View style={styles.summaryBox}>
               <View style={styles.summaryHeader}>
-                <Ionicons name="sparkles" size={15} color={Colors.warmSand} />
+                <Ionicons name="sparkles" size={15} color={Colors.accent} />
                 <Text style={styles.summaryLabel}>The Experience Story</Text>
               </View>
               <Text style={styles.summaryText}>{experience.summary}</Text>
@@ -395,7 +395,7 @@ const styles = StyleSheet.create({
     position: "relative",
     width: "100%",
     height: 320,
-    backgroundColor: "#2C3E35",
+    backgroundColor: Colors.deepForest,
   },
   heroImage: {
     width: "100%",
@@ -515,10 +515,10 @@ const styles = StyleSheet.create({
     fontWeight: "500",
   },
   summaryBox: {
-    backgroundColor: "#FDF8F0",
+    backgroundColor: Colors.surfaceMuted,
     borderRadius: BorderRadius.medium,
     borderLeftWidth: 4,
-    borderLeftColor: Colors.warmSand,
+    borderLeftColor: Colors.accent,
     padding: Spacing.three,
     marginBottom: Spacing.four,
   },
@@ -748,7 +748,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: Colors.surface,
     paddingHorizontal: Spacing.four,
     paddingVertical: Spacing.three,
     borderTopWidth: 1,
@@ -766,7 +766,7 @@ const styles = StyleSheet.create({
   bottomPrice: {
     fontSize: 18,
     fontWeight: "800",
-    color: Colors.primary,
+    color: Colors.textPrimary,
   },
   bottomPriceUnit: {
     fontSize: 12,
@@ -777,13 +777,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: Spacing.one,
-    backgroundColor: Colors.primary,
+    backgroundColor: Colors.forestGreen,
     paddingHorizontal: Spacing.four,
     paddingVertical: Spacing.three,
     borderRadius: BorderRadius.medium,
   },
   bookButtonText: {
-    color: "#FFFFFF",
+    color: Colors.textOnPrimary,
     fontSize: 14,
     fontWeight: "700",
   },

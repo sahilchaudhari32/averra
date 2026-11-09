@@ -363,8 +363,8 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   filterChipActive: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
+    backgroundColor: Colors.forestGreen,
+    borderColor: Colors.forestGreen,
   },
   filterText: {
     fontSize: 12,
@@ -372,7 +372,7 @@ const styles = StyleSheet.create({
     color: Colors.textSecondary,
   },
   filterTextActive: {
-    color: "#FFFFFF",
+    color: Colors.textOnPrimary,
   },
   expCard: {
     backgroundColor: Colors.surface,
@@ -493,13 +493,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 3,
-    backgroundColor: Colors.success,
+    backgroundColor: Colors.forestGreen,
     paddingHorizontal: Spacing.three,
     paddingVertical: 6,
     borderRadius: BorderRadius.small,
   },
   approveBtnText: {
-    color: "#FFFFFF",
+    color: Colors.textOnPrimary,
     fontSize: 12,
     fontWeight: "700",
   },

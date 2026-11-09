@@ -1,7 +1,7 @@
 {
-  "name": "locallens-backend",
+  "name": "averra-backend",
   "version": "1.0.0",
-  "description": "LocalLens travel discovery platform backend API",
+  "description": "AVERRA travel discovery platform backend API",
   "main": "server.js",
   "type": "module",
   "scripts": {

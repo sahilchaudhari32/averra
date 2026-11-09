@@ -364,26 +364,28 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.small,
   },
   statusPillSuccess: {
-    backgroundColor: "#EAF5EE",
+    backgroundColor: Colors.successLight,
   },
   statusPillWarning: {
-    backgroundColor: "#FDF4E7",
+    backgroundColor: Colors.warningLight,
   },
   statusPillError: {
-    backgroundColor: "#FBECEC",
+    backgroundColor: Colors.errorLight,
   },
   statusPillText: {
     fontSize: 10,
     fontWeight: "700",
-    color: Colors.text,
+    color: Colors.textPrimary,
   },
   infoGrid: {
     flexDirection: "row",
     justifyContent: "space-between",
-    backgroundColor: Colors.background,
+    backgroundColor: Colors.surfaceMuted,
     padding: Spacing.two,
     borderRadius: BorderRadius.medium,
     marginBottom: Spacing.two,
+    borderWidth: 1,
+    borderColor: Colors.border,
   },
   infoCol: {
     alignItems: "center",
@@ -396,7 +398,7 @@ const styles = StyleSheet.create({
   infoValue: {
     fontSize: 13,
     fontWeight: "700",
-    color: Colors.text,
+    color: Colors.textPrimary,
     marginTop: 2,
   },
   messageBox: {
@@ -414,24 +416,26 @@ const styles = StyleSheet.create({
   },
   messageContent: {
     fontSize: 12,
-    color: Colors.text,
+    color: Colors.textPrimary,
     fontStyle: "italic",
     marginTop: 2,
   },
   replyBox: {
-    backgroundColor: "#FDF8F0",
+    backgroundColor: Colors.surfaceMuted,
     padding: Spacing.two,
     borderRadius: BorderRadius.small,
     marginBottom: Spacing.two,
+    borderWidth: 1,
+    borderColor: Colors.border,
   },
   replyLabel: {
     fontSize: 11,
-    color: Colors.warmSand,
+    color: Colors.forestGreen,
     fontWeight: "700",
   },
   replyContent: {
     fontSize: 12,
-    color: Colors.text,
+    color: Colors.textPrimary,
     marginTop: 2,
   },
   actionsRow: {
@@ -448,12 +452,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 4,
-    backgroundColor: Colors.primary,
+    backgroundColor: Colors.forestGreen,
     paddingVertical: Spacing.two,
     borderRadius: BorderRadius.medium,
   },
   acceptBtnText: {
-    color: "#FFFFFF",
+    color: Colors.textOnPrimary,
     fontSize: 13,
     fontWeight: "700",
   },

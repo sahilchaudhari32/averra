@@ -105,9 +105,17 @@ export default function DiscoverScreen() {
         {/* Brand & Location Bar */}
         <View style={styles.header}>
           <View style={styles.topBar}>
-            <View>
-              <Text style={styles.brandTitle}>AVERRA</Text>
-              <Text style={styles.tagline}>Discover Beyond the Ordinary.</Text>
+            <View style={styles.brandRow}>
+              <Image
+                source={require("../../assets/images/averra-mascot.png")}
+                style={styles.headerMascot}
+                resizeMode="contain"
+                accessibilityLabel="AVERRA"
+              />
+              <View>
+                <Text style={styles.brandTitle}>AVERRA</Text>
+                <Text style={styles.tagline}>Discover Beyond the Ordinary.</Text>
+              </View>
             </View>
 
             {user?.role === "admin" && (
@@ -294,21 +302,30 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: Spacing.three,
   },
+  brandRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  headerMascot: {
+    width: 38,
+    height: 40,
+  },
   brandTitle: {
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: "800",
-    color: Colors.primary,
+    color: Colors.textPrimary,
     letterSpacing: 2,
   },
   tagline: {
     fontSize: 12,
     color: Colors.textSecondary,
-    marginTop: 2,
+    marginTop: 1,
   },
   adminSwitchBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: Colors.primary,
+    backgroundColor: Colors.deepForest,
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: BorderRadius.small,
@@ -317,21 +334,21 @@ const styles = StyleSheet.create({
   hostSwitchBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: Colors.sageGreen,
+    backgroundColor: Colors.forestGreen,
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: BorderRadius.small,
     gap: 4,
   },
   adminSwitchText: {
-    color: "#FFFFFF",
+    color: Colors.textOnPrimary,
     fontSize: 11,
     fontWeight: "700",
   },
   locationPill: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: Colors.surfaceElevated,
+    backgroundColor: Colors.surface,
     borderWidth: 1,
     borderColor: Colors.border,
     borderRadius: BorderRadius.medium,
@@ -341,7 +358,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: Colors.backgroundSelected,
+    backgroundColor: Colors.surfaceMuted,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -354,12 +371,12 @@ const styles = StyleSheet.create({
   locationName: {
     fontSize: 16,
     fontWeight: "700",
-    color: Colors.primary,
+    color: Colors.textPrimary,
   },
   changeBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: Colors.surfaceMuted,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: BorderRadius.small,
@@ -369,7 +386,7 @@ const styles = StyleSheet.create({
   changeBtnText: {
     fontSize: 12,
     fontWeight: "600",
-    color: Colors.primary,
+    color: Colors.forestGreen,
     marginRight: 2,
   },
   destBanner: {
@@ -390,7 +407,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: "rgba(36, 59, 50, 0.75)",
+    backgroundColor: Colors.overlay,
     padding: Spacing.three,
   },
   destBadgeRow: {
@@ -401,7 +418,7 @@ const styles = StyleSheet.create({
   destCountry: {
     fontSize: 10,
     fontWeight: "700",
-    color: Colors.secondary,
+    color: Colors.accent,
     letterSpacing: 1,
     textTransform: "uppercase",
   },
@@ -418,7 +435,7 @@ const styles = StyleSheet.create({
   },
   destDesc: {
     fontSize: 12,
-    color: "#F3EBDD",
+    color: Colors.warmCream,
     lineHeight: 16,
   },
   categoriesSection: {

@@ -1,58 +1,86 @@
 /**
- * AVERRA design tokens — Discover Beyond the Ordinary.
- * Brand palette: Deep Forest, Sage Green, Warm Sand, Cream, White.
- * Supporting: Secondary text, Border, Success, Warning, Error, Disabled.
+ * AVERRA — Global UI Color System Implementation
+ *
+ * 1. Official Brand Palette:
+ * - Primary Deep Forest: #123524
+ * - Secondary Forest Green: #3E7B27
+ * - Accent Sage Green: #85A947
+ * - Warm Cream: #EFE3C2
+ *
+ * 2. Centralized Semantic Tokens:
+ * - primary: #123524
+ * - secondary: #3E7B27
+ * - accent: #85A947
+ * - background: #EFE3C2
+ * - surface: #FFFFFF
+ * - surfaceMuted: #F6F0E1
+ * - textPrimary: #123524
+ * - textSecondary: #526454
+ * - textOnPrimary: #FFFFFF
+ * - border: #D8D0B9
+ * - success: #3E7B27
+ * - warning: #A66A22
+ * - error: #B7473A
+ * - disabled: #A9AD9E
  */
 
 import { Platform } from "react-native";
 
-const baseColors = {
-  // Brand colors
-  primary: "#243B32", // Deep Forest
-  primaryDark: "#172720",
-  primaryLight: "#456B50", // Sage Green
-  sageGreen: "#456B50",
-  warmSand: "#D9A66B", // Warm Sand
-  secondary: "#D9A66B",
-  secondaryLight: "#F0DBC0",
+export const brandTokens = {
+  // Official brand palette
+  primary: "#123524", // Primary Deep Forest
+  secondary: "#3E7B27", // Secondary Forest Green
+  accent: "#85A947", // Accent Sage Green
+  background: "#EFE3C2", // Warm Cream
 
-  // Neutrals
-  background: "#F3EBDD", // Cream
+  // Reusable semantic tokens
   surface: "#FFFFFF",
-  surfaceElevated: "#FAF6EF",
-
-  text: "#243B32", // Deep Forest for readable high-contrast headings
-  textSecondary: "#737B70", // Secondary text
-  textMuted: "#9CA39A",
+  surfaceMuted: "#F6F0E1",
+  textPrimary: "#123524",
+  textSecondary: "#526454",
   textOnPrimary: "#FFFFFF",
+  border: "#D8D0B9",
+  success: "#3E7B27",
+  warning: "#A66A22",
+  error: "#B7473A",
+  disabled: "#A9AD9E",
 
-  border: "#E4DED2", // Border
-  borderLight: "#EDE8DF",
-  backgroundElement: "#EDE8DF",
-  backgroundSelected: "#D9A66B25",
+  // Direct brand accessors
+  deepForest: "#123524",
+  forestGreen: "#3E7B27",
+  sageGreen: "#85A947",
+  warmCream: "#EFE3C2",
 
-  // Status colors
-  success: "#43865B",
-  successLight: "#E6F2EB",
-  warning: "#D99A37",
+  // Backward compatibility & semantic helper aliases
+  primaryDark: "#0B2117",
+  primaryLight: "#85A947",
+  secondaryLight: "#DDEAC8",
+  warmSand: "#85A947", // Sage Green mapped
+  surfaceElevated: "#F6F0E1",
+  text: "#123524",
+  textMuted: "#6B7C6E",
+  borderLight: "#E8E2D1",
+  backgroundElement: "#F6F0E1",
+  backgroundSelected: "#85A94726",
+
+  // Soft status indicators
+  successLight: "#EBF3E8",
   warningLight: "#FBF3E6",
-  error: "#C94B4B",
-  errorLight: "#FBECEC",
-  disabled: "#C8C8C0",
-  info: "#456B50",
-  infoLight: "#E8F0EA",
+  errorLight: "#FCEEEB",
+  info: "#3E7B27",
+  infoLight: "#EBF3E8",
 
-  // Overlay
-  overlay: "rgba(36, 59, 50, 0.65)",
+  // Hero / Modal Overlay
+  overlay: "rgba(18, 53, 36, 0.75)",
 } as const;
 
 export const Colors = {
-  ...baseColors,
-  light: baseColors,
-  dark: baseColors,
+  ...brandTokens,
+  light: brandTokens,
+  dark: brandTokens,
 } as const;
 
-export type ThemeColor = keyof typeof baseColors;
+export type ThemeColor = keyof typeof brandTokens;
 
 export const Fonts = Platform.select({
   ios: {
@@ -95,14 +123,14 @@ export const BorderRadius = {
 
 export const Shadow = {
   light: {
-    shadowColor: "#000",
+    shadowColor: "#123524",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
     shadowRadius: 8,
     elevation: 2,
   },
   medium: {
-    shadowColor: "#000",
+    shadowColor: "#123524",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.12,
     shadowRadius: 12,

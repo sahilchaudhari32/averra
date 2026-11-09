@@ -382,33 +382,33 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.one,
     borderRadius: BorderRadius.small,
-    backgroundColor: Colors.background,
+    backgroundColor: Colors.surfaceMuted,
     borderWidth: 1,
     borderColor: Colors.border,
   },
   cityChipActive: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
+    backgroundColor: Colors.forestGreen,
+    borderColor: Colors.forestGreen,
   },
   cityChipText: {
     fontSize: 12,
     fontWeight: "600",
-    color: Colors.text,
+    color: Colors.textPrimary,
   },
   cityChipTextActive: {
-    color: "#FFFFFF",
+    color: Colors.textOnPrimary,
   },
   catChip: {
     paddingHorizontal: Spacing.two,
     paddingVertical: 5,
     borderRadius: BorderRadius.small,
-    backgroundColor: Colors.background,
+    backgroundColor: Colors.surfaceMuted,
     borderWidth: 1,
     borderColor: Colors.border,
   },
   catChipActive: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
+    backgroundColor: Colors.forestGreen,
+    borderColor: Colors.forestGreen,
   },
   catChipText: {
     fontSize: 11,
@@ -416,7 +416,7 @@ const styles = StyleSheet.create({
     color: Colors.textSecondary,
   },
   catChipTextActive: {
-    color: "#FFFFFF",
+    color: Colors.textOnPrimary,
   },
   twoCol: {
     flexDirection: "row",

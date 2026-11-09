@@ -1,6 +1,6 @@
-# LocalLens
+# AVERRA
 
-**LocalLens** — Authentic local experiences beyond major attractions.
+**AVERRA** — Discover Beyond the Ordinary.
 
 A travel discovery platform that connects travelers with knowledgeable local insiders who reveal hidden gems, authentic cultural experiences, unique neighbourhoods, and unforgettable adventures.
 
@@ -69,9 +69,9 @@ EXPO_PUBLIC_API_BASE_URL=http://localhost:5000/api/v1 npx expo start
 
 | Role | Email | Password |
 |------|-------|----------|
-| Admin | admin@locallens.demo | Admin123! |
-| Insider | maria@locallens.demo | Host123! |
-| Tourist | alex@locallens.demo | Tourist123! |
+| Admin | admin@averra.com | Admin123! |
+| Insider | aarav@averra.com | Host123! |
+| Tourist | tourist@averra.com | Tourist123! |
 
 ## MVP Scope
 

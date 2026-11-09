@@ -36,9 +36,9 @@ const styles = StyleSheet.create({
   badge: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#FDF8F0",
+    backgroundColor: Colors.surfaceMuted,
     borderWidth: 1,
-    borderColor: "#D9A66B",
+    borderColor: Colors.border,
     paddingHorizontal: Spacing.one,
     paddingVertical: 2,
     borderRadius: BorderRadius.small,
@@ -52,23 +52,22 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: "#D99A37",
+    backgroundColor: Colors.accent, // Sage Green #85A947
     marginRight: 6,
   },
   text: {
     fontSize: 11,
-    fontFamily: "System",
     fontWeight: "600",
-    color: "#243B32",
+    color: Colors.textPrimary, // Deep Forest #123524
     letterSpacing: 0.3,
   },
   textMedium: {
     fontSize: 12,
   },
   bannerContainer: {
-    backgroundColor: "#FAF3E8",
+    backgroundColor: Colors.surfaceMuted,
     borderBottomWidth: 1,
-    borderColor: "#EADDC8",
+    borderColor: Colors.border,
     paddingVertical: 6,
     paddingHorizontal: Spacing.three,
     flexDirection: "row",
@@ -79,16 +78,15 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: "#D99A37",
+    backgroundColor: Colors.accent, // Sage Green #85A947
     marginRight: 8,
   },
   bannerText: {
     fontSize: 11,
-    color: "#737B70",
+    color: Colors.textSecondary, // #526454
     fontWeight: "600",
     letterSpacing: 0.2,
   },
 });
 
 export default DemoBadge;
-

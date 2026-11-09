@@ -1,17 +1,28 @@
 import { useEffect } from "react";
 import { useColorScheme } from "react-native";
 import * as SplashScreen from "expo-splash-screen";
-import { ThemeProvider } from "@react-navigation/native";
+import { ThemeProvider, DefaultTheme } from "@react-navigation/native";
 import { Slot } from "expo-router";
 
 import { AuthProvider } from "@/context/AuthContext";
-import { DarkTheme, DefaultTheme } from "@react-navigation/native";
+import { Colors } from "@/constants/theme";
 
 SplashScreen.preventAutoHideAsync();
 
-export default function RootLayout() {
-  const scheme = useColorScheme();
+const averraTheme = {
+  ...DefaultTheme,
+  colors: {
+    ...DefaultTheme.colors,
+    primary: Colors.secondary,
+    background: Colors.background,
+    card: Colors.surface,
+    text: Colors.textPrimary,
+    border: Colors.border,
+    notification: Colors.error,
+  },
+};
 
+export default function RootLayout() {
   useEffect(() => {
     SplashScreen.hideAsync().catch(() => {
       // Ignore splash hide errors
@@ -20,7 +31,7 @@ export default function RootLayout() {
 
   return (
     <AuthProvider>
-      <ThemeProvider value={scheme === "dark" ? DarkTheme : DefaultTheme}>
+      <ThemeProvider value={averraTheme}>
         <Slot />
       </ThemeProvider>
     </AuthProvider>

@@ -269,7 +269,7 @@ const styles = StyleSheet.create({
   locationPill: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: Colors.surfaceElevated,
+    backgroundColor: Colors.surface,
     borderWidth: 1,
     borderColor: Colors.border,
     paddingHorizontal: Spacing.two,
@@ -281,12 +281,12 @@ const styles = StyleSheet.create({
   locationPillText: {
     fontSize: 13,
     fontWeight: "700",
-    color: Colors.primary,
+    color: Colors.textPrimary,
   },
   searchBar: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: Colors.surfaceElevated,
+    backgroundColor: Colors.surface,
     marginHorizontal: Spacing.four,
     marginBottom: Spacing.two,
     paddingHorizontal: Spacing.three,
@@ -298,7 +298,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 14,
-    color: Colors.text,
+    color: Colors.textPrimary,
   },
   categoryScroll: {
     paddingHorizontal: Spacing.four,
@@ -327,10 +327,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: BorderRadius.small,
-    backgroundColor: Colors.surfaceElevated,
+    backgroundColor: Colors.surfaceMuted,
+    borderWidth: 1,
+    borderColor: Colors.border,
   },
   sortChipActive: {
-    backgroundColor: Colors.primary,
+    backgroundColor: Colors.forestGreen,
+    borderColor: Colors.forestGreen,
   },
   sortChipText: {
     fontSize: 11,
@@ -338,7 +341,7 @@ const styles = StyleSheet.create({
     fontWeight: "500",
   },
   sortChipTextActive: {
-    color: "#FFFFFF",
+    color: Colors.textOnPrimary,
     fontWeight: "700",
   },
   resultsScroll: {
@@ -379,7 +382,7 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: Colors.surfaceElevated,
+    backgroundColor: Colors.surfaceMuted,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: Spacing.three,
@@ -387,7 +390,7 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 16,
     fontWeight: "700",
-    color: Colors.text,
+    color: Colors.textPrimary,
     textAlign: "center",
     marginBottom: 6,
   },
@@ -402,13 +405,13 @@ const styles = StyleSheet.create({
   changeLocBtn: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: Colors.primary,
+    backgroundColor: Colors.forestGreen,
     paddingHorizontal: Spacing.four,
     paddingVertical: 10,
     borderRadius: BorderRadius.medium,
   },
   changeLocBtnText: {
-    color: "#FFFFFF",
+    color: Colors.textOnPrimary,
     fontSize: 13,
     fontWeight: "700",
   },

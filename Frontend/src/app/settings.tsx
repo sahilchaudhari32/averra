@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import {
+  Image,
   ScrollView,
   StyleSheet,
   Text,
@@ -61,8 +62,18 @@ export default function SettingsScreen() {
       >
         {/* Brand Mission Card */}
         <View style={styles.brandCard}>
-          <Text style={styles.brandTitle}>AVERRA</Text>
-          <Text style={styles.brandTagline}>Discover Beyond the Ordinary</Text>
+          <View style={styles.brandCardHeader}>
+            <Image
+              source={require("../../assets/images/averra-mascot.png")}
+              style={styles.brandMascot}
+              resizeMode="contain"
+              accessibilityLabel="AVERRA"
+            />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.brandTitle}>AVERRA</Text>
+              <Text style={styles.brandTagline}>Discover Beyond the Ordinary</Text>
+            </View>
+          </View>
           <Text style={styles.brandDesc}>
             AVERRA connects discerning travelers with authentic local heritage, artisans, culinary masters, and community storytellers across India.
           </Text>
@@ -213,28 +224,38 @@ const styles = StyleSheet.create({
     alignSelf: "center",
   },
   brandCard: {
-    backgroundColor: Colors.primary,
+    backgroundColor: Colors.deepForest,
     borderRadius: BorderRadius.large,
     padding: Spacing.four,
     marginBottom: Spacing.three,
   },
+  brandCardHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.three,
+    marginBottom: Spacing.two,
+  },
+  brandMascot: {
+    width: 48,
+    height: 50,
+  },
   brandTitle: {
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: "800",
-    color: "#FFFFFF",
+    color: Colors.warmCream,
     letterSpacing: 3,
   },
   brandTagline: {
-    fontSize: 13,
-    color: Colors.warmSand,
+    fontSize: 12,
+    color: Colors.accent,
     fontStyle: "italic",
     marginTop: 2,
-    marginBottom: Spacing.two,
   },
   brandDesc: {
     fontSize: 13,
-    color: "#E2ECE6",
+    color: Colors.warmCream,
     lineHeight: 19,
+    opacity: 0.95,
   },
   sectionCard: {
     backgroundColor: Colors.surface,

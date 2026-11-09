@@ -309,7 +309,7 @@ const styles = StyleSheet.create({
     color: Colors.textSecondary,
   },
   filterTextActive: {
-    color: "#FFFFFF",
+    color: Colors.textOnPrimary,
   },
   userCard: {
     backgroundColor: Colors.surface,
@@ -329,7 +329,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: Colors.background,
+    backgroundColor: Colors.surfaceMuted,
     alignItems: "center",
     justifyContent: "center",
     marginRight: Spacing.two,
@@ -347,21 +347,21 @@ const styles = StyleSheet.create({
   userName: {
     fontSize: 15,
     fontWeight: "700",
-    color: Colors.text,
+    color: Colors.textPrimary,
   },
   verifiedBadge: {
     flexDirection: "row",
     alignItems: "center",
     gap: 2,
-    backgroundColor: "#EAF5EE",
-    paddingHorizontal: 4,
+    backgroundColor: Colors.successLight,
+    paddingHorizontal: 6,
     paddingVertical: 1,
     borderRadius: 4,
   },
   verifiedText: {
     fontSize: 9,
     fontWeight: "700",
-    color: Colors.success,
+    color: Colors.forestGreen,
   },
   userEmail: {
     fontSize: 12,
@@ -372,20 +372,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.two,
     paddingVertical: 3,
     borderRadius: BorderRadius.small,
+    borderWidth: 1,
+    borderColor: Colors.border,
   },
   adminBadge: {
-    backgroundColor: "#FDF4E7",
+    backgroundColor: Colors.warningLight,
   },
   insiderBadge: {
-    backgroundColor: "#F0F5F2",
+    backgroundColor: Colors.surfaceMuted,
   },
   touristBadge: {
-    backgroundColor: Colors.background,
+    backgroundColor: Colors.surfaceMuted,
   },
   roleBadgeText: {
     fontSize: 10,
     fontWeight: "800",
-    color: Colors.primary,
+    color: Colors.textPrimary,
   },
   userMetaRow: {
     flexDirection: "row",
@@ -430,12 +432,12 @@ const styles = StyleSheet.create({
     color: Colors.error,
   },
   reactivateBtn: {
-    backgroundColor: "#EAF5EE",
-    borderColor: Colors.success,
+    backgroundColor: Colors.successLight,
+    borderColor: Colors.forestGreen,
   },
   reactivateBtnText: {
     fontSize: 12,
     fontWeight: "600",
-    color: Colors.success,
+    color: Colors.forestGreen,
   },
 });

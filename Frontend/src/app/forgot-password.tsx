@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -60,6 +61,12 @@ export default function ForgotPasswordScreen() {
     >
       <ScrollView contentContainerStyle={styles.contentContainer} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
+          <Image
+            source={require("../../assets/images/averra-mascot.png")}
+            style={styles.mascotLogo}
+            resizeMode="contain"
+            accessibilityLabel="AVERRA mascot"
+          />
           <Text style={styles.brandTitle}>AVERRA</Text>
           <Text style={styles.brandTagline}>Password Recovery</Text>
         </View>
@@ -141,14 +148,19 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: Spacing.five,
   },
+  mascotLogo: {
+    width: 80,
+    height: 85,
+    marginBottom: Spacing.one,
+  },
   brandTitle: {
-    fontSize: 34,
+    fontSize: 32,
     fontWeight: "800",
     letterSpacing: 3,
-    color: Colors.primary,
+    color: Colors.textPrimary,
   },
   brandTagline: {
-    fontSize: 14,
+    fontSize: 13,
     color: Colors.textSecondary,
     textAlign: "center",
     marginTop: Spacing.half,
@@ -164,7 +176,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 22,
     fontWeight: "700",
-    color: Colors.text,
+    color: Colors.textPrimary,
     marginBottom: Spacing.half,
   },
   sectionSubtitle: {
@@ -202,7 +214,7 @@ const styles = StyleSheet.create({
   otpBox: {
     marginTop: Spacing.two,
     padding: Spacing.two,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: Colors.surface,
     borderRadius: BorderRadius.small,
     alignItems: "center",
     borderWidth: 1,

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -86,6 +87,12 @@ export default function SignupScreen() {
     >
       <ScrollView contentContainerStyle={styles.contentContainer} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
+          <Image
+            source={require("../../assets/images/averra-mascot.png")}
+            style={styles.mascotLogo}
+            resizeMode="contain"
+            accessibilityLabel="AVERRA mascot"
+          />
           <Text style={styles.brandTitle}>AVERRA</Text>
           <Text style={styles.brandTagline}>Discover Beyond the Ordinary</Text>
         </View>
@@ -244,11 +251,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: Spacing.four,
   },
+  mascotLogo: {
+    width: 80,
+    height: 85,
+    marginBottom: Spacing.one,
+  },
   brandTitle: {
-    fontSize: 34,
+    fontSize: 32,
     fontWeight: "800",
     letterSpacing: 3,
-    color: Colors.primary,
+    color: Colors.textPrimary,
   },
   brandTagline: {
     fontSize: 13,
@@ -269,7 +281,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 22,
     fontWeight: "700",
-    color: Colors.text,
+    color: Colors.textPrimary,
     marginBottom: Spacing.half,
   },
   sectionSubtitle: {
@@ -284,7 +296,7 @@ const styles = StyleSheet.create({
   fieldLabel: {
     fontSize: 13,
     fontWeight: "600",
-    color: Colors.text,
+    color: Colors.textPrimary,
     marginBottom: Spacing.two,
   },
   roleOption: {
@@ -292,12 +304,12 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.medium,
     borderWidth: 1,
     borderColor: Colors.border,
-    backgroundColor: Colors.background,
+    backgroundColor: Colors.surfaceMuted,
     marginBottom: Spacing.two,
   },
   roleOptionSelected: {
-    borderColor: Colors.primary,
-    backgroundColor: "#F0F5F2",
+    borderColor: Colors.forestGreen,
+    backgroundColor: Colors.successLight,
   },
   roleRadioRow: {
     flexDirection: "row",
@@ -315,21 +327,21 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   radioCircleActive: {
-    borderColor: Colors.primary,
+    borderColor: Colors.forestGreen,
   },
   radioDot: {
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: Colors.primary,
+    backgroundColor: Colors.forestGreen,
   },
   roleText: {
     fontSize: 15,
     fontWeight: "700",
-    color: Colors.text,
+    color: Colors.textPrimary,
   },
   roleTextSelected: {
-    color: Colors.primary,
+    color: Colors.forestGreen,
   },
   roleDesc: {
     fontSize: 12,

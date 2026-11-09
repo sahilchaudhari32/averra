@@ -2,7 +2,7 @@ import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet, Platform } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { Colors, Spacing, BorderRadius } from "@/constants/theme";
+import { Colors, Spacing } from "@/constants/theme";
 
 export type TouristTab = "home" | "explore" | "saved" | "trips" | "profile";
 
@@ -42,12 +42,15 @@ export const TouristBottomNav: React.FC<TouristBottomNavProps> = ({ activeTab, c
               <Ionicons
                 name={isActive ? tab.icon : tab.iconOutline}
                 size={22}
-                color={isActive ? Colors.primary : Colors.textSecondary}
+                color={isActive ? Colors.forestGreen : Colors.textSecondary}
               />
               <Text
                 style={[
                   styles.label,
-                  { color: isActive ? Colors.primary : Colors.textSecondary, fontWeight: isActive ? "700" : "500" },
+                  {
+                    color: isActive ? Colors.forestGreen : Colors.textSecondary,
+                    fontWeight: isActive ? "700" : "500",
+                  },
                 ]}
               >
                 {tab.label}
@@ -63,9 +66,9 @@ export const TouristBottomNav: React.FC<TouristBottomNavProps> = ({ activeTab, c
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Colors.surface,
+    backgroundColor: Colors.surfaceMuted, // #F6F0E1 clean cream surface
     borderTopWidth: 1,
-    borderTopColor: Colors.border,
+    borderTopColor: Colors.border, // #D8D0B9
     paddingBottom: Platform.OS === "ios" ? 24 : 12,
     paddingTop: 8,
   },
@@ -89,10 +92,9 @@ const styles = StyleSheet.create({
     width: 4,
     height: 4,
     borderRadius: 2,
-    backgroundColor: Colors.secondary,
+    backgroundColor: Colors.forestGreen, // Forest Green #3E7B27
     marginTop: 2,
   },
 });
 
 export default TouristBottomNav;
-

@@ -1,6 +1,6 @@
-# LocalLens Backend API
+# AVERRA Backend API
 
-Node.js + Express.js + MongoDB/Mongoose REST API for the LocalLens travel discovery platform.
+Node.js + Express.js + MongoDB/Mongoose REST API for the AVERRA travel discovery platform.
 
 ## Architecture
 
@@ -120,9 +120,9 @@ npm run seed
 
 | Role | Email | Password |
 |------|-------|----------|
-| Admin | admin@locallens.demo | Admin123! |
-| Insider | maria@locallens.demo | Host123! |
-| Tourist | alex@locallens.demo | Tourist123! |
+| Admin | admin@averra.com | Admin123! |
+| Insider | aarav@averra.com | Host123! |
+| Tourist | tourist@averra.com | Tourist123! |
 
 ## API Response Format
 

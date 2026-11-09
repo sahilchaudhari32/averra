@@ -325,15 +325,17 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   demoPill: {
-    backgroundColor: "#FDF4E7",
+    backgroundColor: Colors.surfaceMuted,
     paddingHorizontal: 6,
     paddingVertical: 1,
     borderRadius: 4,
     marginLeft: 6,
+    borderWidth: 1,
+    borderColor: Colors.border,
   },
   demoPillText: {
     fontSize: 10,
-    color: "#8B5E2B",
+    color: Colors.forestGreen,
     fontWeight: "700",
   },
   emptyBox: {

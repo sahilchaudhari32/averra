@@ -192,14 +192,14 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.two,
   },
   notificationCardUnread: {
-    backgroundColor: "#FDF8F0",
-    borderColor: Colors.warmSand,
+    backgroundColor: Colors.surfaceMuted,
+    borderColor: Colors.accent,
   },
   notifIconCircle: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: Colors.background,
+    backgroundColor: Colors.surfaceMuted,
     alignItems: "center",
     justifyContent: "center",
     marginRight: Spacing.three,
@@ -223,7 +223,7 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: Colors.warmSand,
+    backgroundColor: Colors.accent,
     marginLeft: Spacing.two,
   },
   notifMessage: {

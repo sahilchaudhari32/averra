@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -55,6 +56,12 @@ export default function LoginScreen() {
     >
       <ScrollView contentContainerStyle={styles.contentContainer} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
+          <Image
+            source={require("../../assets/images/averra-mascot.png")}
+            style={styles.mascotLogo}
+            resizeMode="contain"
+            accessibilityLabel="AVERRA mascot"
+          />
           <Text style={styles.brandTitle}>AVERRA</Text>
           <Text style={styles.brandTagline}>Discover Beyond the Ordinary</Text>
         </View>
@@ -163,16 +170,21 @@ const styles = StyleSheet.create({
   },
   header: {
     alignItems: "center",
-    marginBottom: Spacing.five,
+    marginBottom: Spacing.four,
+  },
+  mascotLogo: {
+    width: 90,
+    height: 95,
+    marginBottom: Spacing.one,
   },
   brandTitle: {
-    fontSize: 36,
+    fontSize: 32,
     fontWeight: "800",
     letterSpacing: 3,
-    color: Colors.primary,
+    color: Colors.textPrimary,
   },
   brandTagline: {
-    fontSize: 14,
+    fontSize: 13,
     color: Colors.textSecondary,
     textAlign: "center",
     marginTop: Spacing.half,
@@ -190,7 +202,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 22,
     fontWeight: "700",
-    color: Colors.text,
+    color: Colors.textPrimary,
     marginBottom: Spacing.half,
   },
   sectionSubtitle: {
@@ -205,7 +217,7 @@ const styles = StyleSheet.create({
   },
   forgotPasswordText: {
     fontSize: 13,
-    color: Colors.primaryLight,
+    color: Colors.forestGreen,
     fontWeight: "600",
   },
   errorContainer: {
@@ -259,7 +271,7 @@ const styles = StyleSheet.create({
   demoChip: {
     paddingHorizontal: Spacing.two,
     paddingVertical: Spacing.one,
-    backgroundColor: Colors.background,
+    backgroundColor: Colors.surfaceMuted,
     borderRadius: BorderRadius.small,
     borderWidth: 1,
     borderColor: Colors.border,
@@ -267,7 +279,7 @@ const styles = StyleSheet.create({
   demoChipText: {
     fontSize: 11,
     fontWeight: "600",
-    color: Colors.primary,
+    color: Colors.textPrimary,
   },
   footer: {
     marginTop: Spacing.four,

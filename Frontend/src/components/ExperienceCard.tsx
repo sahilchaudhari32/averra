@@ -73,7 +73,7 @@ export function ExperienceCard({
             <Chip label={category.replace("-", " ")} />
             {ratingCount && ratingCount > 0 ? (
               <View style={styles.ratingBadge}>
-                <Ionicons name="star" size={13} color="#D99A37" />
+                <Ionicons name="star" size={13} color={Colors.warning} />
                 <Text style={styles.ratingText}>
                   {ratingAverage?.toFixed(1)}{" "}
                   <Text style={styles.ratingCount}>({ratingCount})</Text>

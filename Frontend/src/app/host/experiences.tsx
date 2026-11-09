@@ -42,15 +42,15 @@ export default function HostExperiencesScreen() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "approved":
-        return { label: "Approved", bg: "#EAF5EE", color: Colors.success };
+        return { label: "Approved", bg: Colors.successLight, color: Colors.forestGreen };
       case "pending":
-        return { label: "In Review", bg: "#FDF4E7", color: Colors.warning };
+        return { label: "In Review", bg: Colors.warningLight, color: Colors.warning };
       case "rejected":
-        return { label: "Action Needed", bg: "#FBECEC", color: Colors.error };
+        return { label: "Action Needed", bg: Colors.errorLight, color: Colors.error };
       case "inactive":
-        return { label: "Paused", bg: "#F0ECE5", color: Colors.textSecondary };
+        return { label: "Paused", bg: Colors.surfaceMuted, color: Colors.textSecondary };
       default:
-        return { label: status, bg: "#F0ECE5", color: Colors.textSecondary };
+        return { label: status, bg: Colors.surfaceMuted, color: Colors.textSecondary };
     }
   };
 
@@ -218,13 +218,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    backgroundColor: Colors.primary,
+    backgroundColor: Colors.forestGreen,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
     borderRadius: BorderRadius.medium,
   },
   addBtnText: {
-    color: "#FFFFFF",
+    color: Colors.textOnPrimary,
     fontSize: 13,
     fontWeight: "700",
   },
@@ -237,13 +237,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     paddingVertical: 5,
     borderRadius: BorderRadius.small,
-    backgroundColor: Colors.background,
+    backgroundColor: Colors.surfaceMuted,
     borderWidth: 1,
     borderColor: Colors.border,
   },
   filterChipActive: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
+    backgroundColor: Colors.forestGreen,
+    borderColor: Colors.forestGreen,
   },
   filterChipText: {
     fontSize: 12,
@@ -251,7 +251,7 @@ const styles = StyleSheet.create({
     color: Colors.textSecondary,
   },
   filterChipTextActive: {
-    color: "#FFFFFF",
+    color: Colors.textOnPrimary,
   },
   container: {
     flex: 1,

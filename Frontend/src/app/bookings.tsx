@@ -56,17 +56,17 @@ export default function BookingsScreen() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "pending":
-        return { label: "Pending Host", bg: "#FDF4E7", color: Colors.warning };
+        return { label: "Pending Host", bg: Colors.warningLight, color: Colors.warning };
       case "accepted":
-        return { label: "Confirmed", bg: "#EAF5EE", color: Colors.success };
+        return { label: "Confirmed", bg: Colors.successLight, color: Colors.success };
       case "completed":
-        return { label: "Completed", bg: "#E8EDF2", color: Colors.primaryLight };
+        return { label: "Completed", bg: Colors.surfaceMuted, color: Colors.forestGreen };
       case "rejected":
-        return { label: "Declined", bg: "#FBECEC", color: Colors.error };
+        return { label: "Declined", bg: Colors.errorLight, color: Colors.error };
       case "cancelled":
-        return { label: "Cancelled", bg: "#F0ECE5", color: Colors.textSecondary };
+        return { label: "Cancelled", bg: Colors.surfaceMuted, color: Colors.textSecondary };
       default:
-        return { label: status, bg: "#F0ECE5", color: Colors.textSecondary };
+        return { label: status, bg: Colors.surfaceMuted, color: Colors.textSecondary };
     }
   };
 
@@ -317,9 +317,9 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   responseBox: {
-    backgroundColor: "#FDF8F0",
+    backgroundColor: Colors.surfaceMuted,
     borderLeftWidth: 3,
-    borderLeftColor: Colors.warmSand,
+    borderLeftColor: Colors.accent,
     padding: Spacing.two,
     borderRadius: BorderRadius.small,
     marginTop: Spacing.two,

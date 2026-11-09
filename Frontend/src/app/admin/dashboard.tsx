@@ -96,7 +96,7 @@ export default function AdminDashboardScreen() {
               </View>
 
               <View style={styles.metricCard}>
-                <View style={[styles.metricIconWrap, { backgroundColor: "#EAF5EE" }]}>
+                <View style={[styles.metricIconWrap, { backgroundColor: Colors.successLight }]}>
                   <Ionicons name="compass" size={20} color={Colors.success} />
                 </View>
                 <Text style={styles.metricNum}>{stats.totalExperiences}</Text>
@@ -107,7 +107,7 @@ export default function AdminDashboardScreen() {
               </View>
 
               <View style={styles.metricCard}>
-                <View style={[styles.metricIconWrap, { backgroundColor: "#FDF4E7" }]}>
+                <View style={[styles.metricIconWrap, { backgroundColor: Colors.warningLight }]}>
                   <Ionicons name="calendar" size={20} color={Colors.warning} />
                 </View>
                 <Text style={styles.metricNum}>{stats.totalBookings}</Text>
@@ -118,7 +118,7 @@ export default function AdminDashboardScreen() {
               </View>
 
               <View style={styles.metricCard}>
-                <View style={[styles.metricIconWrap, { backgroundColor: "#FBECEC" }]}>
+                <View style={[styles.metricIconWrap, { backgroundColor: Colors.errorLight }]}>
                   <Ionicons name="flag" size={20} color={Colors.error} />
                 </View>
                 <Text style={styles.metricNum}>{stats.openReports}</Text>
@@ -217,11 +217,11 @@ const styles = StyleSheet.create({
   alertCard: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#FDF8F0",
+    backgroundColor: Colors.surfaceMuted,
     padding: Spacing.three,
     borderRadius: BorderRadius.medium,
     borderWidth: 1,
-    borderColor: Colors.warmSand,
+    borderColor: Colors.border,
     marginBottom: Spacing.four,
   },
   alertCol: {

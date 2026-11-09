@@ -1,17 +1,20 @@
 import { Platform } from "react-native";
 import * as SecureStore from "expo-secure-store";
 
-const TOKEN_KEY = "locallens_access_token";
+const TOKEN_KEY = "averra_access_token";
+const LEGACY_TOKEN_KEY = "locallens_access_token";
 
 export const tokenStorage = {
   async getToken(): Promise<string | null> {
     try {
-      return await SecureStore.getItemAsync(TOKEN_KEY);
+      const token = await SecureStore.getItemAsync(TOKEN_KEY);
+      if (token) return token;
+      return await SecureStore.getItemAsync(LEGACY_TOKEN_KEY);
     } catch {
       // SecureStore may not be available in all environments (e.g., web without native build)
       if (Platform.OS === "web") {
         try {
-          return localStorage.getItem(TOKEN_KEY);
+          return localStorage.getItem(TOKEN_KEY) || localStorage.getItem(LEGACY_TOKEN_KEY);
         } catch {
           return null;
         }

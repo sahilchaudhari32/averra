@@ -48,15 +48,15 @@ export default function HostDashboardScreen() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "approved":
-        return { label: "Approved / Live", bg: "#EAF5EE", color: Colors.success };
+        return { label: "Approved / Live", bg: Colors.successLight, color: Colors.forestGreen };
       case "pending":
-        return { label: "Under Moderation", bg: "#FDF4E7", color: Colors.warning };
+        return { label: "Under Moderation", bg: Colors.warningLight, color: Colors.warning };
       case "rejected":
-        return { label: "Needs Changes", bg: "#FBECEC", color: Colors.error };
+        return { label: "Needs Changes", bg: Colors.errorLight, color: Colors.error };
       case "inactive":
-        return { label: "Paused", bg: "#F0ECE5", color: Colors.textSecondary };
+        return { label: "Paused", bg: Colors.surfaceMuted, color: Colors.textSecondary };
       default:
-        return { label: status, bg: "#F0ECE5", color: Colors.textSecondary };
+        return { label: status, bg: Colors.surfaceMuted, color: Colors.textSecondary };
     }
   };
 
@@ -297,7 +297,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    backgroundColor: Colors.primary,
+    backgroundColor: Colors.deepForest,
     borderRadius: BorderRadius.large,
     padding: Spacing.four,
     marginBottom: Spacing.four,
@@ -309,24 +309,25 @@ const styles = StyleSheet.create({
   actionBannerTitle: {
     fontSize: 15,
     fontWeight: "700",
-    color: "#FFFFFF",
+    color: Colors.warmCream,
   },
   actionBannerSubtitle: {
     fontSize: 12,
-    color: "#D9E3DC",
+    color: Colors.warmCream,
+    opacity: 0.85,
     marginTop: 2,
   },
   createBtn: {
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    backgroundColor: Colors.warmSand,
+    backgroundColor: Colors.forestGreen,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
     borderRadius: BorderRadius.medium,
   },
   createBtnText: {
-    color: Colors.primaryDark,
+    color: Colors.textOnPrimary,
     fontSize: 13,
     fontWeight: "700",
   },

@@ -96,10 +96,10 @@ const styles = StyleSheet.create({
     letterSpacing: 1.5,
   },
   adminBadge: {
-    backgroundColor: "#FDF4E7",
+    backgroundColor: Colors.surfaceMuted,
     borderWidth: 1,
-    borderColor: "#D9A66B",
-    paddingHorizontal: 6,
+    borderColor: Colors.border,
+    paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: BorderRadius.small,
     marginLeft: 8,
@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
   adminBadgeText: {
     fontSize: 9,
     fontWeight: "700",
-    color: "#8B5E2B",
+    color: Colors.forestGreen,
     letterSpacing: 0.5,
   },
   exitButton: {
@@ -116,7 +116,9 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     paddingHorizontal: 8,
     borderRadius: BorderRadius.small,
-    backgroundColor: Colors.surfaceElevated,
+    backgroundColor: Colors.surfaceMuted,
+    borderWidth: 1,
+    borderColor: Colors.border,
   },
   exitText: {
     fontSize: 12,
@@ -134,13 +136,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     paddingVertical: 8,
     borderRadius: BorderRadius.large,
-    backgroundColor: Colors.surfaceElevated,
+    backgroundColor: Colors.surfaceMuted,
     borderWidth: 1,
     borderColor: Colors.border,
   },
   pillActive: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
+    backgroundColor: Colors.forestGreen,
+    borderColor: Colors.forestGreen,
   },
   pillText: {
     fontSize: 13,

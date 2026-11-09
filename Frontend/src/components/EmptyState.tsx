@@ -55,7 +55,7 @@ const styles = StyleSheet.create({
     marginTop: Spacing.three,
     paddingHorizontal: Spacing.four,
     paddingVertical: Spacing.two,
-    backgroundColor: Colors.primary,
+    backgroundColor: Colors.forestGreen,
     borderRadius: BorderRadius.medium,
   },
   actionBtnText: {
