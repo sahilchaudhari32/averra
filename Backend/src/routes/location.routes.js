@@ -13,11 +13,11 @@ router.get("/", locationController.getLocations);
 // Search locations (public) - must come before /:id
 router.get("/search", locationController.searchLocations);
 
+// Static paths must be registered before /:id.
+router.get("/pending", authenticate, locationController.getPendingLocations);
+
 // Get location by ID (public)
 router.get("/:id", locationController.getLocationById);
-
-// Get pending locations (admin)
-router.get("/pending", authenticate, locationController.getPendingLocations);
 
 // Moderate location (admin)
 router.patch("/:id/moderate", authenticate, locationController.moderateLocation);

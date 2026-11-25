@@ -10,6 +10,10 @@ router.post("/", authenticate, postController.createPost);
 // Get posts (public with filters)
 router.get("/", postController.getPosts);
 
+// Static paths must be registered before /:id.
+router.get("/nearby", postController.getNearbyPosts);
+router.get("/search", postController.searchPosts);
+
 // Get single post
 router.get("/:id", postController.getPostById);
 
@@ -21,11 +25,5 @@ router.delete("/:id", authenticate, postController.deletePost);
 
 // Like/unlike post
 router.post("/:id/like", authenticate, postController.toggleLike);
-
-// Nearby posts (geospatial)
-router.get("/nearby", postController.getNearbyPosts);
-
-// Search posts
-router.get("/search", postController.searchPosts);
 
 export default router;
