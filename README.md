@@ -1,6 +1,6 @@
-# LocalLens
+# AVERRA
 
-**LocalLens** — Authentic local experiences beyond major attractions.
+**AVERRA** — Authentic local experiences beyond major attractions.
 
 A travel discovery platform that connects travelers with knowledgeable local insiders who reveal hidden gems, authentic cultural experiences, unique neighbourhoods, and unforgettable adventures.
 
