@@ -96,8 +96,11 @@ export default function DiscoverScreen() {
     destinationService
       .getCountries()
       .then((list) => {
-        if (Array.isArray(list) && list.length > 0) {
-          setCountries(list);
+        const filtered = Array.isArray(list)
+          ? list.filter((c) => c.locationCount === undefined || c.locationCount >= 3)
+          : [];
+        if (filtered.length > 0) {
+          setCountries(filtered);
         } else {
           setCountries([{ code: "IN", name: "India", flagUrl: "https://flagcdn.com/w80/in.png" }]);
         }

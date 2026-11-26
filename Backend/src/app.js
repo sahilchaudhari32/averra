@@ -19,6 +19,9 @@ import errorHandler from "./middlewares/error.middleware.js";
 
 const app = express();
 
+// Disable ETag so API responses always return 200 instead of 304 Not Modified
+app.set("etag", false);
+
 // Security headers
 app.use(
   helmet({
@@ -73,6 +76,10 @@ const apiLimiter = rateLimit({
 app.use("/api/v1/auth", authLimiter);
 app.use("/api/v1", apiLimiter);
 
+app.use("/api/v1", (_req, res, next) => {
+  res.setHeader("Cache-Control", "no-store");
+  next();
+});
 app.use("/api/v1", routes);
 
 app.use(notFound);

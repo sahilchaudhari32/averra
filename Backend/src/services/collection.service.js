@@ -6,20 +6,20 @@ import Post from "../models/post.model.js";
 
 export const collectionService = {
   async createCollection({ userId, name, description, coverImage, isPublic, isShareable }) {
-    let shareToken = "";
-    if (isShareable || isPublic) {
-      shareToken = crypto.randomBytes(16).toString("hex");
-    }
-
-    const collection = await Collection.create({
+    const data = {
       userId,
       name,
       description: description || "",
       coverImage: coverImage || "",
       isPublic: isPublic === true,
       isShareable: isShareable === true,
-      shareToken,
-    });
+    };
+
+    if (isShareable || isPublic) {
+      data.shareToken = crypto.randomBytes(16).toString("hex");
+    }
+
+    const collection = await Collection.create(data);
 
     return collection;
   },

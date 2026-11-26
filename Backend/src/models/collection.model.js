@@ -35,7 +35,6 @@ const collectionSchema = new mongoose.Schema(
     },
     shareToken: {
       type: String,
-      default: "",
       unique: true,
       sparse: true,
     },

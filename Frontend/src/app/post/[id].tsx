@@ -720,16 +720,18 @@ export default function PostDetailScreen() {
         <View style={styles.sheetBody}>
           {loadingCollections ? (
             <Skeleton height={80} />
+          ) : collections.length === 0 ? (
+            <Text style={styles.sheetEmpty}>No collections yet. Create one below.</Text>
           ) : (
-            <FlatList
-              data={collections}
-              keyExtractor={(item) => item._id}
+            <ScrollView
               style={styles.collectionSheetList}
-              ListEmptyComponent={
-                <Text style={styles.sheetEmpty}>No collections yet. Create one below.</Text>
-              }
-              renderItem={({ item }) => (
+              bounces={false}
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+            >
+              {collections.map((item) => (
                 <Pressable
+                  key={item._id}
                   accessibilityRole="button"
                   accessibilityLabel={`Save to ${item.name}`}
                   onPress={() => handleSaveToCollection(item._id)}
@@ -742,8 +744,8 @@ export default function PostDetailScreen() {
                   </View>
                   <Feather name="plus-circle" size={18} color={Colors.forestGreen} />
                 </Pressable>
-              )}
-            />
+              ))}
+            </ScrollView>
           )}
           <View style={styles.createColRow}>
             <View style={{ flex: 1 }}>

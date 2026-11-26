@@ -1,5 +1,6 @@
 import Destination from "../models/destination.model.js";
 import Location from "../models/location.model.js";
+import Post from "../models/post.model.js";
 
 const POPULAR_COUNTRIES = [
   { code: "IN", name: "India" },
@@ -83,32 +84,58 @@ export const destinationController = {
 
   async getCountries(req, res, next) {
     try {
-      const destCountries = await Destination.distinct("countryName");
-      const locCountries = await Location.distinct("countryName");
-      const allNames = Array.from(new Set([...destCountries, ...locCountries].filter(Boolean))).sort();
+      const [postCounts, locCounts] = await Promise.all([
+        Post.aggregate([
+          { $match: { status: "published", countryName: { $exists: true, $nin: ["", null] } } },
+          {
+            $group: {
+              _id: { $toLower: { $trim: { input: "$countryName" } } },
+              name: { $first: { $trim: { input: "$countryName" } } },
+              count: { $sum: 1 },
+            },
+          },
+        ]),
+        Location.aggregate([
+          { $match: { countryName: { $exists: true, $nin: ["", null] } } },
+          {
+            $group: {
+              _id: { $toLower: { $trim: { input: "$countryName" } } },
+              name: { $first: { $trim: { input: "$countryName" } } },
+              count: { $sum: 1 },
+            },
+          },
+        ]),
+      ]);
 
-      const countries = allNames.map((name) => {
-        const matched = POPULAR_COUNTRIES.find((c) => c.name.toLowerCase() === name.toLowerCase());
-        const code = matched ? matched.code : name.slice(0, 2).toUpperCase();
-        return {
-          code,
-          name,
-          flagUrl: `https://flagcdn.com/w80/${code.toLowerCase()}.png`,
-        };
-      });
-
-      // Ensure popular countries exist even if not in DB yet
-      POPULAR_COUNTRIES.forEach((pop) => {
-        if (!countries.some((c) => c.name.toLowerCase() === pop.name.toLowerCase())) {
-          countries.push({
-            code: pop.code,
-            name: pop.name,
-            flagUrl: `https://flagcdn.com/w80/${pop.code.toLowerCase()}.png`,
-          });
+      const countryMap = new Map();
+      for (const item of postCounts) {
+        if (!item._id) continue;
+        countryMap.set(item._id, { name: item.name, count: item.count });
+      }
+      for (const item of locCounts) {
+        if (!item._id) continue;
+        const existing = countryMap.get(item._id);
+        if (existing) {
+          existing.count = Math.max(existing.count, item.count);
+        } else {
+          countryMap.set(item._id, { name: item.name, count: item.count });
         }
-      });
+      }
 
-      // Sort with India and popular first, then alphabetically
+      const countries = Array.from(countryMap.values())
+        .filter((entry) => entry.count >= 3)
+        .map(({ name, count }) => {
+          const matched = POPULAR_COUNTRIES.find((c) => c.name.toLowerCase() === name.toLowerCase());
+          const code = matched ? matched.code : name.slice(0, 2).toUpperCase();
+          return {
+            code,
+            name,
+            flagUrl: `https://flagcdn.com/w80/${code.toLowerCase()}.png`,
+            locationCount: count,
+          };
+        });
+
+      // Sort with India first, then alphabetically
       countries.sort((a, b) => {
         if (a.name === "India") return -1;
         if (b.name === "India") return 1;

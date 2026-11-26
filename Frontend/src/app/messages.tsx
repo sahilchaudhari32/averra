@@ -107,7 +107,10 @@ export default function MessagesScreen() {
             >
               <View style={styles.convAvatar}>
                 {conv.avatar ? (
-                  <ImageSource uri={conv.avatar} />
+                  <Image
+                    source={{ uri: conv.avatar }}
+                    style={styles.convAvatarImage}
+                  />
                 ) : (
                   <View style={styles.convAvatarPlaceholder}>
                     <Ionicons name="people" size={28} color={Colors.textSecondary} />

@@ -31,6 +31,7 @@ export interface CountryOption {
   code: string;
   name: string;
   flagUrl?: string;
+  locationCount?: number;
 }
 
 export const destinationService = {

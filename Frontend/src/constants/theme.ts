@@ -28,9 +28,9 @@ import { Platform } from "react-native";
 
 export const brandTokens = {
   // Official brand palette
-  primary: "#123524", // Primary Deep Forest
-  secondary: "#3E7B27", // Secondary Forest Green
-  accent: "#85A947", // Accent Sage Green
+  primary: "#123524",   // alias → deepForest (keeps legacy references working)
+  secondary: "#3E7B27", // alias → forestGreen
+  accent: "#85A947",    // Accent Sage Green
   background: "#EFE3C2", // Warm Cream
 
   // Reusable semantic tokens
@@ -39,6 +39,8 @@ export const brandTokens = {
   textPrimary: "#123524",
   textSecondary: "#526454",
   textOnPrimary: "#FFFFFF",
+  textOnDark: "#FFFFFF",
+  icon: "#123524",
   border: "#D8D0B9",
   success: "#3E7B27",
   warning: "#A66A22",
@@ -118,7 +120,54 @@ export const BorderRadius = {
   small: 8,
   medium: 12,
   large: 16,
+  card: 16,
   round: 999,
+} as const;
+
+export const Typography = {
+  display: {
+    fontSize: 32,
+    fontWeight: "800" as const,
+    lineHeight: 38,
+    letterSpacing: -0.5,
+  },
+  h1: {
+    fontSize: 26,
+    fontWeight: "800" as const,
+    lineHeight: 32,
+    letterSpacing: -0.4,
+  },
+  h2: {
+    fontSize: 20,
+    fontWeight: "700" as const,
+    lineHeight: 26,
+    letterSpacing: -0.2,
+  },
+  h3: {
+    fontSize: 17,
+    fontWeight: "700" as const,
+    lineHeight: 22,
+  },
+  body: {
+    fontSize: 15,
+    fontWeight: "400" as const,
+    lineHeight: 22,
+  },
+  bodyStrong: {
+    fontSize: 15,
+    fontWeight: "700" as const,
+    lineHeight: 22,
+  },
+  label: {
+    fontSize: 13,
+    fontWeight: "600" as const,
+    lineHeight: 18,
+  },
+  caption: {
+    fontSize: 12,
+    fontWeight: "500" as const,
+    lineHeight: 16,
+  },
 } as const;
 
 export const Shadow = {
