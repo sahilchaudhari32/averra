@@ -182,7 +182,6 @@ Set `EXPO_PUBLIC_API_BASE_URL` in your EAS environment/secrets to your deployed 
 | Role | Email | Password |
 |---|---|---|
 | **Admin** | `admin@averra.com` | `Admin123!` |
-| **Local Insider** | `aarav@averra.com` | `Host123!` |
 | **Tourist** | `tourist@averra.com` | `Tourist123!` |
 
 ---
