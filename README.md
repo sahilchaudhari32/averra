@@ -48,10 +48,6 @@ A full-stack travel discovery mobile platform connecting travelers with local in
 - **Collections & Profiles** — Create, rename, and delete custom collections, browse 3-column saved grids, edit profile & avatar, and inspect Followers / Following lists with search.
 - **Real-Time Messaging & Notifications** — Socket.IO powered conversations and notifications.
 
-### Local Insider & Admin Tools
-- **Local Insider** — Manage hosted experiences, incoming booking requests, and profile verification status.
-- **Admin** — Review pending locations/experiences/verifications and handle moderation & user reports.
-
 ---
 
 ## Design System
