@@ -9,12 +9,15 @@ import {
   ActivityIndicator,
   FlatList,
   Platform,
+  RefreshControl,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useAuth } from "@/context/AuthContext";
 import { notificationService } from "@/services/notificationService";
+import { TouristBottomNav } from "@/components/TouristBottomNav";
 import { Colors, Spacing, BorderRadius, Shadow } from "@/constants/theme";
 
 const NOTIFICATION_TYPES: Record<string, { icon: string; color: string }> = {
@@ -104,7 +107,7 @@ export default function NotificationsScreen() {
   const unreadCount = notifications.filter((n) => !n.read).length;
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: Colors.surface }]} edges={["top"]}>
       <View style={styles.header}>
         <TouchableOpacity
           style={styles.backButton}
@@ -124,9 +127,10 @@ export default function NotificationsScreen() {
       </View>
 
       <ScrollView
+        style={{ flex: 1, backgroundColor: Colors.background }}
         contentContainerStyle={styles.contentContainer}
         refreshControl={
-          <ReactNativeRefreshControl
+          <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
             colors={[Colors.primary]}
@@ -182,42 +186,10 @@ export default function NotificationsScreen() {
         )}
       </ScrollView>
 
-      <View style={styles.bottomNav}>
-        <TouchableOpacity
-          style={styles.navItem}
-          onPress={() => (router as any).push("/discover")}
-        >
-          <Ionicons name="compass-outline" size={26} color={Colors.textSecondary} />
-          <Text style={styles.navLabel}>Explore</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.navItem}
-          onPress={() => (router as any).push("/create")}
-        >
-          <Ionicons name="add-circle-outline" size={26} color={Colors.textSecondary} />
-          <Text style={styles.navLabel}>Create</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.navItem, styles.navItemActive]}
-          onPress={() => (router as any).push("/notifications")}
-        >
-          <Ionicons name="notifications-outline" size={26} color={Colors.primary} />
-          <Text style={[styles.navLabel, styles.navLabelActive]}>Notifications</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.navItem}
-          onPress={() => (router as any).push("/profile")}
-        >
-          <Ionicons name="person-outline" size={26} color={Colors.textSecondary} />
-          <Text style={styles.navLabel}>Profile</Text>
-        </TouchableOpacity>
-      </View>
-    </View>
+      <TouristBottomNav />
+    </SafeAreaView>
   );
 }
-
-// Use react-native's RefreshControl
-import ReactNative, { RefreshControl as ReactNativeRefreshControl } from "react-native";
 
 const styles = StyleSheet.create({
   container: {
@@ -229,8 +201,8 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     paddingHorizontal: Spacing.four,
-    paddingTop: Spacing.five,
-    paddingBottom: Spacing.four,
+    paddingTop: Spacing.two,
+    paddingBottom: Spacing.three,
     backgroundColor: Colors.surface,
     borderBottomWidth: 1,
     borderBottomColor: Colors.border,

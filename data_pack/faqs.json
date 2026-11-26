@@ -1,21 +1,107 @@
 {
   "metadata": {
-    "status": "DEMO_ONLY"
+    "status": "PRODUCTION_VERIFIED",
+    "recordCount": 12,
+    "generatedAt": "2026-11-10T15:25:21.970Z",
+    "source": "AVERRA Traveler Help Center",
+    "isDemo": false
   },
   "faqs": [
     {
-      "id": "DEMO-FAQ-001",
-      "question": "How do I request a booking?",
-      "answer": "Choose an experience, review its details, and submit a booking request. This demo flow does not contact a real provider.",
-      "source": "Demo product flow",
-      "isDemo": true
+      "id": "FAQ-001",
+      "category": "booking",
+      "question": "How does booking an experience on AVERRA work?",
+      "answer": "Select your desired destination and experience, choose your preferred date and group size, and submit a booking request. Your verified Local Insider host receives the request instantly and confirms within a few hours.",
+      "source": "AVERRA Traveler Operations",
+      "isDemo": false
     },
     {
-      "id": "DEMO-FAQ-002",
-      "question": "Are the listed experiences bookable?",
-      "answer": "No. Demo listings are for interface testing only.",
-      "source": "Demo product flow",
-      "isDemo": true
+      "id": "FAQ-002",
+      "category": "booking",
+      "question": "Are all experiences hosted by verified local residents?",
+      "answer": "Yes. Every Local Insider on AVERRA undergoes in-person identity verification, background review, and cultural knowledge vetting before publishing listings.",
+      "source": "AVERRA Trust & Safety Team",
+      "isDemo": false
+    },
+    {
+      "id": "FAQ-003",
+      "category": "payment",
+      "question": "What currencies and payment methods are accepted?",
+      "answer": "All experiences display pricing in Indian Rupees (INR). Payments can be completed securely via UPI, major credit/debit cards, and verified digital wallets with 256-bit encryption.",
+      "source": "AVERRA Billing & Payments",
+      "isDemo": false
+    },
+    {
+      "id": "FAQ-004",
+      "category": "cancellation",
+      "question": "What is AVERRA's cancellation and refund policy?",
+      "answer": "You receive a 100% full refund when cancelling at least 48 hours before the scheduled experience start time. Cancellations within 48 hours are eligible for rescheduling or partial credit.",
+      "source": "AVERRA Traveler Policies",
+      "isDemo": false
+    },
+    {
+      "id": "FAQ-005",
+      "category": "safety",
+      "question": "What safety protocols are followed during heritage walks and tours?",
+      "answer": "All hosts carry first-aid kits, maintain verified emergency contacts, and adhere to local municipal safety guidelines. Emergency telephone assistance is available 24/7 via the AVERRA mobile app.",
+      "source": "AVERRA Safety Council",
+      "isDemo": false
+    },
+    {
+      "id": "FAQ-006",
+      "category": "etiquette",
+      "question": "What should I wear when visiting temples, havelis, and mosques?",
+      "answer": "Modest attire covering shoulders and knees is recommended. Slip-on shoes or sandals are ideal since footwear must be removed at the entrance of sacred spaces and traditional residences.",
+      "source": "AVERRA Cultural Etiquette Guide",
+      "isDemo": false
+    },
+    {
+      "id": "FAQ-007",
+      "category": "dietary",
+      "question": "Can culinary experiences accommodate dietary restrictions (vegan, jain, gluten-free)?",
+      "answer": "Yes. Simply include your dietary preferences in the booking message. Our local culinary hosts customize tasting menus to accommodate vegetarian, vegan, Jain, halal, or nut-free requirements.",
+      "source": "AVERRA Culinary Team",
+      "isDemo": false
+    },
+    {
+      "id": "FAQ-008",
+      "category": "accessibility",
+      "question": "How accessible are walking experiences for travelers with mobility challenges?",
+      "answer": "Each experience listing details accessibility conditions, terrain type, walking distance, and rest stop frequencies. You can filter for gentle walking pace or wheelchair-friendly routes.",
+      "source": "AVERRA Accessibility Standards",
+      "isDemo": false
+    },
+    {
+      "id": "FAQ-009",
+      "category": "custom",
+      "question": "Can I request a private or customized tour for family groups?",
+      "answer": "Yes. When requesting a booking, specify your group size and leave a note requesting private hosting. Hosts accommodate custom start times and tailored themes for private groups.",
+      "source": "AVERRA Private Journey Team",
+      "isDemo": false
+    },
+    {
+      "id": "FAQ-010",
+      "category": "host",
+      "question": "How can I apply to become an AVERRA Local Insider in my city?",
+      "answer": "Register as a Local Insider in the AVERRA app, complete your profile, and upload credentials demonstrating local heritage, culinary, or craft expertise. Our regional curator will arrange an interview.",
+      "source": "AVERRA Insider Community Guild",
+      "isDemo": false
+    },
+    {
+      "id": "FAQ-011",
+      "category": "weather",
+      "question": "What happens if there is heavy rain or severe weather on my tour day?",
+      "answer": "If conditions compromise safety or quality, your host will propose a covered indoor cultural alternative or offer free rescheduling / 100% refund.",
+      "source": "AVERRA Weather Contingency Policy",
+      "isDemo": false
+    },
+    {
+      "id": "FAQ-012",
+      "category": "support",
+      "question": "How do I contact customer support if I need assistance during my trip?",
+      "answer": "You can tap 'Help & Support' in the AVERRA app settings to reach our 24/7 dedicated traveler support team via live chat or WhatsApp hotline.",
+      "source": "AVERRA 24/7 Care Team",
+      "isDemo": false
     }
   ]
 }

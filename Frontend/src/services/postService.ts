@@ -2,13 +2,22 @@ import api from "@/services/api";
 
 export interface Post {
   _id: string;
-  authorId: string;
+  authorId: string | {
+    _id: string;
+    name: string;
+    username?: string;
+    avatarUrl?: string;
+    role?: string;
+    verificationStatus?: string;
+  };
   title: string;
   caption: string;
   destinationId?: string;
   destinationName?: string;
   locationId?: string;
   locationName?: string;
+  countryName?: string;
+  countryCode?: string;
   coordinates?: { type: string; coordinates: [number, number] };
   locationPrivacy: string;
   category: string;
@@ -22,13 +31,20 @@ export interface Post {
   hashtags: string[];
   mentions: string[];
   travelInfo: {
-    bestTimeToVisit: string;
-    estimatedDuration: string;
-    difficulty: string;
-    entryFee: string;
-    accessibility: string;
-    safetyInformation: string;
+    bestTimeToVisit?: string;
+    estimatedDuration?: string;
+    difficulty?: string;
+    entryFee?: string;
+    accessibility?: string;
+    safetyInformation?: string;
   };
+  included?: string[];
+  notIncluded?: string[];
+  safetyDetails?: string[];
+  isHiddenGem?: boolean;
+  ratingAverage?: number;
+  reviewCount?: number;
+  distanceKm?: number;
   status: string;
   isDraft: boolean;
   likeCount: number;
@@ -55,6 +71,8 @@ export interface CreatePostData {
   destinationName?: string;
   locationId?: string;
   locationName?: string;
+  countryName?: string;
+  countryCode?: string;
   coordinates?: { latitude: number; longitude: number };
   locationPrivacy?: string;
   category: string;
@@ -62,8 +80,13 @@ export interface CreatePostData {
   hashtags?: string[];
   mentions?: string[];
   travelInfo?: any;
+  included?: string[];
+  notIncluded?: string[];
+  safetyDetails?: string[];
+  isHiddenGem?: boolean;
   status?: string;
   isDraft?: boolean;
+  idempotencyKey?: string;
 }
 
 export interface PostFeedResponse {
@@ -72,6 +95,14 @@ export interface PostFeedResponse {
   totalPages: number;
   page: number;
   limit: number;
+  users?: Array<{
+    _id: string;
+    name: string;
+    username?: string;
+    avatarUrl?: string;
+    role?: string;
+    bio?: string;
+  }>;
 }
 
 export const postService = {
@@ -85,6 +116,8 @@ export const postService = {
     limit?: number;
     category?: string;
     authorId?: string;
+    country?: string;
+    isHiddenGem?: boolean;
     status?: string;
     moderationStatus?: string;
     sort?: string;
@@ -117,6 +150,7 @@ export const postService = {
     longitude: number;
     latitude: number;
     maxDistance?: number;
+    isHiddenGem?: boolean;
     page?: number;
     limit?: number;
   }): Promise<PostFeedResponse> {
@@ -126,6 +160,18 @@ export const postService = {
 
   async searchPosts(params: { query: string; page?: number; limit?: number }): Promise<PostFeedResponse> {
     const response = await api.get("/posts/search", { params });
+    return response.data.data;
+  },
+
+  async uploadImage(uri: string): Promise<{ url: string; publicId: string; thumbnailUrl: string }> {
+    const formData = new FormData();
+    const filename = uri.split("/").pop() || `photo_${Date.now()}.jpg`;
+    const match = /\.(\w+)$/.exec(filename);
+    const type = match ? `image/${match[1]}` : "image/jpeg";
+    formData.append("image", { uri, name: filename, type } as any);
+    const response = await api.post("/media/image", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
     return response.data.data;
   },
 };

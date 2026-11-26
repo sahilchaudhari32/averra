@@ -1,8 +1,10 @@
-import React from "react";
-import { View, Text, TouchableOpacity, StyleSheet, Platform } from "react-native";
+import Feather from "@expo/vector-icons/Feather";
 import { useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
-import { Colors, Spacing } from "@/constants/theme";
+import React from "react";
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { BorderRadius, Colors, Shadow, Spacing, Typography } from "@/constants/theme";
 
 export type TouristTab = "home" | "explore" | "create" | "saved" | "profile";
 
@@ -11,52 +13,89 @@ interface TouristBottomNavProps {
   currentTab?: TouristTab;
 }
 
+const TABS: Array<{
+  key: TouristTab;
+  label: string;
+  icon: keyof typeof Feather.glyphMap;
+  route: string;
+}> = [
+  { key: "home", label: "Home", icon: "home", route: "/discover" },
+  { key: "explore", label: "Explore", icon: "compass", route: "/explore" },
+  { key: "create", label: "Create", icon: "plus", route: "/create" },
+  { key: "saved", label: "Saved", icon: "bookmark", route: "/saved" },
+  { key: "profile", label: "Profile", icon: "user", route: "/profile" },
+];
+
 export const TouristBottomNav: React.FC<TouristBottomNavProps> = ({ activeTab, currentTab }) => {
   const current = activeTab || currentTab || "home";
   const router = useRouter();
-
-  const tabs: { key: TouristTab; label: string; icon: keyof typeof Ionicons.glyphMap; iconOutline: keyof typeof Ionicons.glyphMap; route: string }[] = [
-    { key: "home", label: "Home", icon: "home", iconOutline: "home-outline", route: "/discover" },
-    { key: "explore", label: "Explore", icon: "compass", iconOutline: "compass-outline", route: "/explore" },
-    { key: "create", label: "Create", icon: "add", iconOutline: "add-outline", route: "/create" },
-    { key: "saved", label: "Saved", icon: "bookmark", iconOutline: "bookmark-outline", route: "/saved" },
-    { key: "profile", label: "Profile", icon: "person", iconOutline: "person-outline", route: "/profile" },
-  ];
+  const insets = useSafeAreaInsets();
 
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        { paddingBottom: Math.max(insets.bottom, Platform.OS === "ios" ? Spacing.three : Spacing.one) },
+      ]}
+    >
       <View style={styles.inner}>
-        {tabs.map((tab) => {
+        {TABS.map((tab) => {
           const isActive = current === tab.key;
+          const isCreate = tab.key === "create";
+
+          if (isCreate) {
+            return (
+              <Pressable
+                key={tab.key}
+                accessibilityRole="button"
+                accessibilityLabel="Create new post"
+                onPress={() => {
+                  if (!isActive) {
+                    (router as any).push(tab.route);
+                  }
+                }}
+                style={({ pressed }) => [
+                  styles.createButton,
+                  isActive && styles.createButtonActive,
+                  pressed && styles.pressed,
+                ]}
+              >
+                <Feather name="plus" size={22} color={Colors.textOnPrimary} />
+              </Pressable>
+            );
+          }
+
           return (
-            <TouchableOpacity
+            <Pressable
               key={tab.key}
-              style={styles.tabButton}
-              activeOpacity={0.7}
+              accessibilityRole="tab"
+              accessibilityLabel={tab.label}
+              accessibilityState={{ selected: isActive }}
               onPress={() => {
                 if (!isActive) {
                   (router as any).replace(tab.route);
                 }
               }}
+              style={({ pressed }) => [styles.tabButton, pressed && styles.pressed]}
             >
-              <Ionicons
-                name={isActive ? tab.icon : tab.iconOutline}
-                size={22}
-                color={isActive ? Colors.forestGreen : Colors.textSecondary}
+              <Feather
+                name={tab.icon}
+                size={21}
+                color={isActive ? Colors.forestGreen : Colors.textMuted}
               />
               <Text
                 style={[
                   styles.label,
                   {
-                    color: isActive ? Colors.forestGreen : Colors.textSecondary,
+                    color: isActive ? Colors.forestGreen : Colors.textMuted,
                     fontWeight: isActive ? "700" : "500",
                   },
                 ]}
               >
                 {tab.label}
               </Text>
-              {isActive && <View style={styles.activeDot} />}
-            </TouchableOpacity>
+              {isActive ? <View style={styles.activeDot} /> : null}
+            </Pressable>
           );
         })}
       </View>
@@ -66,34 +105,51 @@ export const TouristBottomNav: React.FC<TouristBottomNavProps> = ({ activeTab, c
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Colors.surfaceMuted,
+    backgroundColor: Colors.surface,
     borderTopWidth: 1,
     borderTopColor: Colors.border,
-    paddingBottom: Platform.OS === "ios" ? 24 : 12,
-    paddingTop: 8,
+    paddingTop: Spacing.one,
   },
   inner: {
     flexDirection: "row",
     justifyContent: "space-around",
     alignItems: "center",
+    paddingHorizontal: Spacing.one,
   },
   tabButton: {
     alignItems: "center",
     justifyContent: "center",
+    minHeight: 48,
+    minWidth: 56,
     paddingVertical: Spacing.half,
-    minWidth: 64,
+  },
+  createButton: {
+    width: 48,
+    height: 48,
+    borderRadius: BorderRadius.round,
+    backgroundColor: Colors.forestGreen,
+    alignItems: "center",
+    justifyContent: "center",
+    ...Shadow.medium,
+  },
+  createButtonActive: {
+    backgroundColor: Colors.deepForest,
   },
   label: {
+    ...Typography.caption,
     fontSize: 11,
     marginTop: 3,
-    letterSpacing: 0.1,
   },
   activeDot: {
     width: 4,
     height: 4,
-    borderRadius: 2,
+    borderRadius: BorderRadius.round,
     backgroundColor: Colors.forestGreen,
     marginTop: 2,
+  },
+  pressed: {
+    opacity: 0.85,
+    transform: [{ scale: 0.97 }],
   },
 });
 

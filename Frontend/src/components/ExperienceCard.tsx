@@ -9,7 +9,6 @@ import { Ionicons } from "@expo/vector-icons";
 
 import { Colors, BorderRadius, Spacing, Shadow } from "@/constants/theme";
 import { Chip } from "./Chip";
-import { DemoBadge } from "./DemoBadge";
 
 interface ExperienceCardProps {
   id: string;
@@ -61,11 +60,6 @@ export function ExperienceCard({
             style={styles.image}
             resizeMode="cover"
           />
-          {isDemo && (
-            <View style={styles.demoBadgePos}>
-              <DemoBadge />
-            </View>
-          )}
         </View>
 
         <View style={styles.content}>
@@ -140,11 +134,6 @@ const styles = StyleSheet.create({
     width: "100%",
     height: "100%",
     backgroundColor: Colors.surfaceElevated,
-  },
-  demoBadgePos: {
-    position: "absolute",
-    top: Spacing.two,
-    right: Spacing.two,
   },
   content: {
     padding: Spacing.three,

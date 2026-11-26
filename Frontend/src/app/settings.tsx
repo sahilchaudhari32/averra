@@ -1,372 +1,373 @@
-import { useEffect, useState } from "react";
+import Feather from "@expo/vector-icons/Feather";
+import { useRouter } from "expo-router";
+import React, { useEffect, useState } from "react";
 import {
-  Image,
+  Alert,
+  Pressable,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
-  TouchableOpacity,
   View,
 } from "react-native";
-import { useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import api from "@/services/api";
+import {
+  AppButton,
+  AppInput,
+  BottomSheet,
+  HeaderBar,
+  Toast,
+} from "@/components/ui";
+import { BorderRadius, Colors, Spacing, Typography } from "@/constants/theme";
 import { useAuth } from "@/context/AuthContext";
-import { BorderRadius, Colors, Spacing } from "@/constants/theme";
+import api from "@/services/api";
 
 export default function SettingsScreen() {
-  const { user, logout } = useAuth();
+  const { logout } = useAuth();
   const router = useRouter();
 
-  const [faqs, setFaqs] = useState<any[]>([]);
-  const [policies, setPolicies] = useState<any[]>([]);
+  const [faqs, setFaqs] = useState<Array<{ question: string; answer: string }>>([]);
+  const [policies, setPolicies] = useState<Array<{ title: string; content: string }>>([]);
   const [showFaqs, setShowFaqs] = useState(false);
   const [showPolicies, setShowPolicies] = useState(false);
 
+  const [pushNotifications, setPushNotifications] = useState(true);
+  const [privateAccount, setPrivateAccount] = useState(false);
+
+  const [passwordSheetVisible, setPasswordSheetVisible] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [changingPw, setChangingPw] = useState(false);
+  const [pwError, setPwError] = useState("");
+
+  const [toast, setToast] = useState<{ visible: boolean; message: string; type: "success" | "error" | "info" }>({
+    visible: false,
+    message: "",
+    type: "info",
+  });
+
   useEffect(() => {
-    loadInfo();
+    Promise.all([
+      api.get("/faqs").catch(() => ({ data: { data: [] } })),
+      api.get("/policies").catch(() => ({ data: { data: [] } })),
+    ]).then(([fRes, pRes]) => {
+      setFaqs(Array.isArray(fRes.data?.data) ? fRes.data.data : []);
+      setPolicies(Array.isArray(pRes.data?.data) ? pRes.data.data : []);
+    });
   }, []);
 
-  const loadInfo = async () => {
+  const handleChangePassword = async () => {
+    setPwError("");
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      setPwError("All password fields are required.");
+      return;
+    }
+    if (newPassword.length < 8) {
+      setPwError("New password must be at least 8 characters.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPwError("New passwords do not match.");
+      return;
+    }
+
+    setChangingPw(true);
     try {
-      const [fRes, pRes] = await Promise.all([
-        api.get("/faqs"),
-        api.get("/policies"),
-      ]);
-      setFaqs(fRes.data.data || []);
-      setPolicies(pRes.data.data || []);
-    } catch {
-      // ignore
+      await api.post("/auth/change-password", { currentPassword, newPassword });
+      setPasswordSheetVisible(false);
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      setToast({ visible: true, message: "Password updated successfully", type: "success" });
+    } catch (err: any) {
+      setPwError(err?.response?.data?.message || "Could not change password.");
+    } finally {
+      setChangingPw(false);
     }
   };
 
-  const handleLogout = async () => {
-    await logout();
-    (router as any).replace("/login");
+  const handleDeleteAccount = () => {
+    Alert.alert(
+      "Deactivate Account",
+      "Are you sure you want to deactivate your AVERRA account? You can contact support to restore it.",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Continue",
+          style: "destructive",
+          onPress: () => {
+            Alert.alert("Final Confirmation", "Confirm account deactivation now?", [
+              { text: "Cancel", style: "cancel" },
+              {
+                text: "Deactivate",
+                style: "destructive",
+                onPress: async () => {
+                  try {
+                    await api.post("/auth/deactivate-account");
+                    await logout();
+                    (router as any).replace("/login");
+                  } catch {
+                    setToast({ visible: true, message: "Failed to deactivate account.", type: "error" });
+                  }
+                },
+              },
+            ]);
+          },
+        },
+      ]
+    );
+  };
+
+  const handleLogout = () => {
+    Alert.alert("Log out", "Log out of AVERRA on this device?", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Log out",
+        style: "destructive",
+        onPress: async () => {
+          await logout();
+          (router as any).replace("/login");
+        },
+      },
+    ]);
   };
 
   return (
-    <View style={styles.screenWrapper}>
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
-          <Ionicons name="arrow-back" size={20} color={Colors.primary} />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Settings & Information</Text>
-        <View style={{ width: 32 }} />
-      </View>
+    <SafeAreaView style={styles.screen} edges={["top", "bottom"]}>
+      <HeaderBar title="Settings" onBack={() => router.back()} />
 
-      <ScrollView
-        style={styles.container}
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Brand Mission Card */}
-        <View style={styles.brandCard}>
-          <View style={styles.brandCardHeader}>
-            <Image
-              source={require("../../assets/images/averra-mascot.png")}
-              style={styles.brandMascot}
-              resizeMode="contain"
-              accessibilityLabel="AVERRA"
-            />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.brandTitle}>AVERRA</Text>
-              <Text style={styles.brandTagline}>Discover Beyond the Ordinary</Text>
-            </View>
-          </View>
-          <Text style={styles.brandDesc}>
-            AVERRA connects discerning travelers with authentic local heritage, artisans, culinary masters, and community storytellers across India.
-          </Text>
-        </View>
-
-        {/* Security & Account */}
-        <View style={styles.sectionCard}>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        {/* Account & Security */}
+        <View style={styles.card}>
           <Text style={styles.sectionTitle}>Account & Security</Text>
 
-          <TouchableOpacity
-            style={styles.actionRow}
-            onPress={() => (router as any).push("/forgot-password")}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Change password"
+            onPress={() => setPasswordSheetVisible(true)}
+            style={styles.row}
           >
-            <Ionicons name="key-outline" size={18} color={Colors.primary} />
-            <Text style={styles.actionRowText}>Change or Reset Password</Text>
-            <Ionicons name="chevron-forward" size={16} color={Colors.textSecondary} />
-          </TouchableOpacity>
+            <Feather name="key" size={18} color={Colors.forestGreen} />
+            <Text style={styles.rowText}>Change password</Text>
+            <Feather name="chevron-right" size={18} color={Colors.textMuted} />
+          </Pressable>
 
-          <View style={styles.divider} />
-
-          <TouchableOpacity
-            style={styles.actionRow}
-            onPress={() => (router as any).push("/profile")}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Edit profile"
+            onPress={() => (router as any).push("/edit-profile")}
+            style={styles.row}
           >
-            <Ionicons name="person-outline" size={18} color={Colors.primary} />
-            <Text style={styles.actionRowText}>Manage Profile Information</Text>
-            <Ionicons name="chevron-forward" size={16} color={Colors.textSecondary} />
-          </TouchableOpacity>
+            <Feather name="user" size={18} color={Colors.forestGreen} />
+            <Text style={styles.rowText}>Edit profile details</Text>
+            <Feather name="chevron-right" size={18} color={Colors.textMuted} />
+          </Pressable>
+
+          <View style={styles.switchRow}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.rowText}>Private account</Text>
+              <Text style={styles.subText}>Limit location visibility on new posts</Text>
+            </View>
+            <Switch
+              value={privateAccount}
+              onValueChange={setPrivateAccount}
+              trackColor={{ false: Colors.border, true: Colors.sageGreen }}
+              thumbColor={privateAccount ? Colors.forestGreen : Colors.surface}
+            />
+          </View>
         </View>
 
-        {/* FAQs Section */}
-        <View style={styles.sectionCard}>
-          <TouchableOpacity
-            style={styles.accordionHeader}
-            onPress={() => setShowFaqs(!showFaqs)}
-          >
-            <View style={styles.accordionHeaderLeft}>
-              <Ionicons name="help-circle-outline" size={18} color={Colors.primary} />
-              <Text style={styles.sectionTitle}>Frequently Asked Questions</Text>
+        {/* Notifications */}
+        <View style={styles.card}>
+          <Text style={styles.sectionTitle}>Preferences</Text>
+          <View style={styles.switchRow}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.rowText}>Push notifications</Text>
+              <Text style={styles.subText}>Likes, comments, new followers & replies</Text>
             </View>
-            <Ionicons
-              name={showFaqs ? "chevron-up" : "chevron-down"}
-              size={18}
-              color={Colors.textSecondary}
+            <Switch
+              value={pushNotifications}
+              onValueChange={setPushNotifications}
+              trackColor={{ false: Colors.border, true: Colors.sageGreen }}
+              thumbColor={pushNotifications ? Colors.forestGreen : Colors.surface}
             />
-          </TouchableOpacity>
+          </View>
+        </View>
 
-          {showFaqs && (
-            <View style={styles.accordionContent}>
+        {/* FAQs */}
+        <View style={styles.card}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Toggle FAQs"
+            onPress={() => setShowFaqs((v) => !v)}
+            style={styles.row}
+          >
+            <Feather name="help-circle" size={18} color={Colors.forestGreen} />
+            <Text style={styles.rowText}>Frequently Asked Questions</Text>
+            <Feather name={showFaqs ? "chevron-up" : "chevron-down"} size={18} color={Colors.textMuted} />
+          </Pressable>
+          {showFaqs ? (
+            <View style={styles.accordionBody}>
               {faqs.length === 0 ? (
-                <Text style={styles.emptyText}>Loading FAQs...</Text>
+                <Text style={styles.subText}>No FAQs available right now.</Text>
               ) : (
-                faqs.map((faq, i) => (
-                  <View key={i} style={styles.faqItem}>
-                    <Text style={styles.faqQuestion}>Q: {faq.question}</Text>
-                    <Text style={styles.faqAnswer}>{faq.answer}</Text>
+                faqs.map((faq, idx) => (
+                  <View key={idx} style={styles.faqItem}>
+                    <Text style={styles.faqQ}>{faq.question}</Text>
+                    <Text style={styles.subText}>{faq.answer}</Text>
                   </View>
                 ))
               )}
             </View>
-          )}
-        </View>
+          ) : null}
 
-        {/* Community Policies Section */}
-        <View style={styles.sectionCard}>
-          <TouchableOpacity
-            style={styles.accordionHeader}
-            onPress={() => setShowPolicies(!showPolicies)}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Toggle Policies"
+            onPress={() => setShowPolicies((v) => !v)}
+            style={styles.row}
           >
-            <View style={styles.accordionHeaderLeft}>
-              <Ionicons name="document-text-outline" size={18} color={Colors.primary} />
-              <Text style={styles.sectionTitle}>Community Policies & Standards</Text>
-            </View>
-            <Ionicons
+            <Feather name="file-text" size={18} color={Colors.forestGreen} />
+            <Text style={styles.rowText}>Privacy & Legal Policies</Text>
+            <Feather
               name={showPolicies ? "chevron-up" : "chevron-down"}
               size={18}
-              color={Colors.textSecondary}
+              color={Colors.textMuted}
             />
-          </TouchableOpacity>
-
-          {showPolicies && (
-            <View style={styles.accordionContent}>
+          </Pressable>
+          {showPolicies ? (
+            <View style={styles.accordionBody}>
               {policies.length === 0 ? (
-                <Text style={styles.emptyText}>Loading policies...</Text>
+                <Text style={styles.subText}>Standard privacy and community terms apply.</Text>
               ) : (
-                policies.map((pol, i) => (
-                  <View key={i} style={styles.policyItem}>
-                    <Text style={styles.policyTitle}>{pol.title}</Text>
-                    <Text style={styles.policyContent}>{pol.content}</Text>
+                policies.map((pol, idx) => (
+                  <View key={idx} style={styles.faqItem}>
+                    <Text style={styles.faqQ}>{pol.title}</Text>
+                    <Text style={styles.subText}>{pol.content}</Text>
                   </View>
                 ))
               )}
             </View>
-          )}
+          ) : null}
         </View>
 
-        {/* App Version Info */}
-        <View style={styles.appInfoCard}>
-          <Text style={styles.appInfoText}>AVERRA Platform • Version 1.0.0</Text>
-          <Text style={styles.appInfoSub}>
-            Curated Heritage & Local Insider Discovery • India
-          </Text>
+        {/* Danger Zone */}
+        <View style={styles.dangerActions}>
+          <AppButton label="Log out" variant="secondary" onPress={handleLogout} />
+          <AppButton label="Deactivate Account" variant="danger" onPress={handleDeleteAccount} />
         </View>
-
-        {/* Logout */}
-        <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
-          <Ionicons name="log-out-outline" size={18} color={Colors.error} />
-          <Text style={styles.logoutBtnText}>Sign Out of {user?.email}</Text>
-        </TouchableOpacity>
       </ScrollView>
-    </View>
+
+      <BottomSheet
+        visible={passwordSheetVisible}
+        onClose={() => setPasswordSheetVisible(false)}
+        title="Change Password"
+      >
+        <View style={styles.sheetBody}>
+          <AppInput
+            label="Current password"
+            secureTextEntry
+            value={currentPassword}
+            onChangeText={setCurrentPassword}
+          />
+          <AppInput
+            label="New password"
+            secureTextEntry
+            value={newPassword}
+            onChangeText={setNewPassword}
+          />
+          <AppInput
+            label="Confirm new password"
+            secureTextEntry
+            value={confirmPassword}
+            onChangeText={setConfirmPassword}
+          />
+          {pwError ? <Text style={styles.errorText}>{pwError}</Text> : null}
+          <AppButton label="Update Password" loading={changingPw} onPress={handleChangePassword} />
+        </View>
+      </BottomSheet>
+
+      <Toast
+        visible={toast.visible}
+        message={toast.message}
+        variant={toast.type}
+        onDismiss={() => setToast((prev) => ({ ...prev, visible: false }))}
+      />
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  screenWrapper: {
+  screen: {
     flex: 1,
     backgroundColor: Colors.background,
   },
-  header: {
-    backgroundColor: Colors.surface,
-    paddingTop: 48,
-    paddingBottom: Spacing.three,
-    paddingHorizontal: Spacing.four,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  backBtn: {
-    padding: Spacing.one,
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: "800",
-    color: Colors.text,
-  },
-  container: {
-    flex: 1,
-  },
   content: {
-    paddingHorizontal: Spacing.four,
-    paddingTop: Spacing.four,
-    paddingBottom: Spacing.six,
-    maxWidth: 540,
-    width: "100%",
-    alignSelf: "center",
-  },
-  brandCard: {
-    backgroundColor: Colors.deepForest,
-    borderRadius: BorderRadius.large,
-    padding: Spacing.four,
-    marginBottom: Spacing.three,
-  },
-  brandCardHeader: {
-    flexDirection: "row",
-    alignItems: "center",
+    padding: Spacing.three,
     gap: Spacing.three,
-    marginBottom: Spacing.two,
+    paddingBottom: Spacing.six,
   },
-  brandMascot: {
-    width: 48,
-    height: 50,
-  },
-  brandTitle: {
-    fontSize: 22,
-    fontWeight: "800",
-    color: Colors.warmCream,
-    letterSpacing: 3,
-  },
-  brandTagline: {
-    fontSize: 12,
-    color: Colors.accent,
-    fontStyle: "italic",
-    marginTop: 2,
-  },
-  brandDesc: {
-    fontSize: 13,
-    color: Colors.warmCream,
-    lineHeight: 19,
-    opacity: 0.95,
-  },
-  sectionCard: {
+  card: {
     backgroundColor: Colors.surface,
-    borderRadius: BorderRadius.large,
-    padding: Spacing.four,
     borderWidth: 1,
     borderColor: Colors.border,
-    marginBottom: Spacing.three,
+    borderRadius: BorderRadius.card,
+    padding: Spacing.three,
+    gap: Spacing.one,
   },
   sectionTitle: {
-    fontSize: 15,
-    fontWeight: "700",
-    color: Colors.text,
+    ...Typography.h3,
+    color: Colors.textPrimary,
+    marginBottom: Spacing.half,
   },
-  actionRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: Spacing.two,
-    marginTop: Spacing.two,
-  },
-  actionRowText: {
-    flex: 1,
-    fontSize: 14,
-    color: Colors.text,
-    marginLeft: Spacing.two,
-    fontWeight: "500",
-  },
-  divider: {
-    height: 1,
-    backgroundColor: Colors.borderLight,
-    marginVertical: Spacing.one,
-  },
-  accordionHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  accordionHeaderLeft: {
+  row: {
     flexDirection: "row",
     alignItems: "center",
     gap: Spacing.two,
+    minHeight: 48,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.borderLight,
+  },
+  rowText: {
+    ...Typography.body,
+    color: Colors.textPrimary,
+    fontWeight: "600",
     flex: 1,
   },
-  accordionContent: {
-    marginTop: Spacing.three,
-    paddingTop: Spacing.two,
-    borderTopWidth: 1,
-    borderTopColor: Colors.borderLight,
+  subText: {
+    ...Typography.caption,
+    color: Colors.textSecondary,
+  },
+  switchRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    minHeight: 52,
+    gap: Spacing.two,
+  },
+  accordionBody: {
+    paddingVertical: Spacing.one,
+    gap: Spacing.two,
   },
   faqItem: {
-    marginBottom: Spacing.three,
+    gap: 2,
   },
-  faqQuestion: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: Colors.primary,
-    marginBottom: 4,
+  faqQ: {
+    ...Typography.label,
+    color: Colors.textPrimary,
   },
-  faqAnswer: {
-    fontSize: 13,
-    color: Colors.text,
-    lineHeight: 19,
-  },
-  policyItem: {
-    marginBottom: Spacing.three,
-  },
-  policyTitle: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: Colors.text,
-    marginBottom: 4,
-  },
-  policyContent: {
-    fontSize: 13,
-    color: Colors.textSecondary,
-    lineHeight: 19,
-  },
-  emptyText: {
-    fontSize: 12,
-    color: Colors.textSecondary,
-  },
-  appInfoCard: {
-    alignItems: "center",
-    paddingVertical: Spacing.three,
-  },
-  appInfoText: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: Colors.textSecondary,
-  },
-  appInfoSub: {
-    fontSize: 11,
-    color: Colors.textSecondary,
-    marginTop: 2,
-  },
-  logoutBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
+  dangerActions: {
     gap: Spacing.two,
-    backgroundColor: Colors.surface,
-    padding: Spacing.three,
-    borderRadius: BorderRadius.large,
-    borderWidth: 1,
-    borderColor: Colors.errorLight,
-    marginTop: Spacing.two,
   },
-  logoutBtnText: {
-    fontSize: 14,
-    fontWeight: "700",
+  sheetBody: {
+    paddingHorizontal: Spacing.four,
+    paddingBottom: Spacing.four,
+    gap: Spacing.two,
+  },
+  errorText: {
+    ...Typography.caption,
     color: Colors.error,
   },
 });
-

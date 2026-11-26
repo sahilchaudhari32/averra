@@ -3,8 +3,22 @@ import Guidebook from "../models/guidebook.model.js";
 export const guidebookController = {
   async getGuidebooks(req, res, next) {
     try {
-      const { destinationId } = req.query;
-      const filter = destinationId ? { destinationId } : {};
+      const { destinationId, place } = req.query;
+      const filter = {};
+      if (destinationId && place) {
+        filter.$or = [
+          { destinationId: new RegExp(`^${destinationId}$`, "i") },
+          { destinationId: new RegExp(place, "i") },
+          { title: new RegExp(place, "i") },
+        ];
+      } else if (destinationId) {
+        filter.destinationId = new RegExp(`^${destinationId}$`, "i");
+      } else if (place) {
+        filter.$or = [
+          { destinationId: new RegExp(place, "i") },
+          { title: new RegExp(place, "i") },
+        ];
+      }
       const guidebooks = await Guidebook.find(filter).sort({ title: 1 });
       return res.status(200).json({
         success: true,

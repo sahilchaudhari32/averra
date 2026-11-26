@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet, Platform } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Colors, Spacing } from "@/constants/theme";
 
 export type InsiderTab = "dashboard" | "listings" | "bookings" | "profile";
@@ -14,6 +15,7 @@ interface InsiderBottomNavProps {
 export const InsiderBottomNav: React.FC<InsiderBottomNavProps> = ({ activeTab, currentTab }) => {
   const current = activeTab || currentTab || "dashboard";
   const router = useRouter();
+  const insets = useSafeAreaInsets();
 
   const tabs: { key: InsiderTab; label: string; icon: keyof typeof Ionicons.glyphMap; iconOutline: keyof typeof Ionicons.glyphMap; route: string }[] = [
     { key: "dashboard", label: "Dashboard", icon: "grid", iconOutline: "grid-outline", route: "/host/dashboard" },
@@ -23,7 +25,7 @@ export const InsiderBottomNav: React.FC<InsiderBottomNavProps> = ({ activeTab, c
   ];
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingBottom: Math.max(insets.bottom, Platform.OS === "ios" ? 18 : 8) }]}>
       <View style={styles.inner}>
         {tabs.map((tab) => {
           const isActive = current === tab.key;

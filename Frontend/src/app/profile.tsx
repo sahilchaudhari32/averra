@@ -1,679 +1,693 @@
-import { useEffect, useState } from "react";
+import Feather from "@expo/vector-icons/Feather";
+import { Image } from "expo-image";
+import { useRouter } from "expo-router";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  Image,
-  ScrollView,
+  Alert,
+  FlatList,
+  Pressable,
+  RefreshControl,
+  Share,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
-  FlatList,
 } from "react-native";
-import { useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Button } from "@/components/Button";
-import { Input } from "@/components/Input";
-import { TouristBottomNav } from "@/components/TouristBottomNav";
 import { InsiderBottomNav } from "@/components/InsiderBottomNav";
+import { TouristBottomNav } from "@/components/TouristBottomNav";
+import {
+  AppButton,
+  Avatar,
+  BottomSheet,
+  EmptyState,
+  ErrorState,
+  Skeleton,
+  Toast,
+} from "@/components/ui";
+import { BorderRadius, Colors, Spacing, Typography } from "@/constants/theme";
 import { useAuth } from "@/context/AuthContext";
-import { BorderRadius, Colors, Shadow, Spacing } from "@/constants/theme";
+import { collectionService, type Collection } from "@/services/collectionService";
+import { followService } from "@/services/followService";
+import { postService, type Post } from "@/services/postService";
+
+type ProfileTab = "posts" | "gems" | "reviews" | "saved";
 
 export default function ProfileScreen() {
-  const { user, logout, updateProfile } = useAuth();
+  const { user, logout } = useAuth();
   const router = useRouter();
 
-  const [isEditing, setIsEditing] = useState(false);
-  const [name, setName] = useState("");
-  const [bio, setBio] = useState("");
-  const [homeCity, setHomeCity] = useState("");
-  const [phone, setPhone] = useState("");
-  const [saving, setSaving] = useState(false);
+  const [activeTab, setActiveTab] = useState<ProfileTab>("posts");
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [collections, setCollections] = useState<Collection[]>([]);
+  const [followersCount, setFollowersCount] = useState(0);
+  const [followingCount, setFollowingCount] = useState(0);
+
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalPosts, setTotalPosts] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
-  const [activeTab, setActiveTab] = useState("posts");
-  const [posts, setPosts] = useState<any[]>([]);
+
+  const [menuVisible, setMenuVisible] = useState(false);
+  const [postMenuTarget, setPostMenuTarget] = useState<Post | null>(null);
+  const [toast, setToast] = useState<{ visible: boolean; message: string; type: "success" | "error" | "info" }>({
+    visible: false,
+    message: "",
+    type: "info",
+  });
+
+  const showToast = useCallback((message: string, type: "success" | "error" | "info" = "info") => {
+    setToast({ visible: true, message, type });
+  }, []);
+
+  const loadProfileData = useCallback(
+    async (targetPage = 1, append = false) => {
+      if (!user?.userId) return;
+      try {
+        if (targetPage === 1 && !append) setLoading(true);
+        setError("");
+
+        if (targetPage === 1) {
+          const [postsRes, countsRes, colsRes] = await Promise.all([
+            postService.getPosts({ authorId: user.userId, page: 1, limit: 18 }),
+            followService.getCounts(user.userId).catch(() => ({ followersCount: 0, followingCount: 0 })),
+            collectionService.getCollections().catch(() => ({ collections: [] })),
+          ]);
+          setPosts(postsRes.posts || []);
+          setTotalPosts(postsRes.total || 0);
+          setPage(1);
+          setTotalPages(postsRes.totalPages || 1);
+          setFollowersCount(countsRes.followersCount || 0);
+          setFollowingCount(countsRes.followingCount || 0);
+          setCollections(colsRes.collections || []);
+        } else {
+          const postsRes = await postService.getPosts({
+            authorId: user.userId,
+            page: targetPage,
+            limit: 18,
+          });
+          setPosts((prev) => [...prev, ...(postsRes.posts || [])]);
+          setPage(targetPage);
+          setTotalPages(postsRes.totalPages || 1);
+        }
+      } catch (err: any) {
+        setError(err?.response?.data?.message || "Failed to load profile.");
+      } finally {
+        setLoading(false);
+        setRefreshing(false);
+      }
+    },
+    [user]
+  );
 
   useEffect(() => {
-    if (user) {
-      setName(user.name || "");
-      setBio(user.bio || "");
-      setHomeCity(user.homeCity || "");
-      setPhone(user.phone || "");
-    }
-  }, [user]);
+    loadProfileData(1, false);
+  }, [loadProfileData]);
 
-  const handleSave = async () => {
-    setError("");
-    setSaving(true);
+  const handleLogout = () => {
+    setMenuVisible(false);
+    Alert.alert("Log out", "Are you sure you want to log out of AVERRA?", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Log out",
+        style: "destructive",
+        onPress: async () => {
+          await logout();
+          (router as any).replace("/login");
+        },
+      },
+    ]);
+  };
+
+  const handleDeletePost = (target: Post) => {
+    setPostMenuTarget(null);
+    Alert.alert("Delete post", `Remove "${target.title}"?`, [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Delete",
+        style: "destructive",
+        onPress: async () => {
+          try {
+            await postService.deletePost(target._id);
+            showToast("Post deleted", "success");
+            loadProfileData(1, false);
+          } catch {
+            showToast("Failed to delete post.", "error");
+          }
+        },
+      },
+    ]);
+  };
+
+  const handleSharePost = async (target: Post) => {
+    setPostMenuTarget(null);
     try {
-      await updateProfile({
-        name: name.trim(),
-        bio: bio.trim(),
-        homeCity: homeCity.trim(),
-        phone: phone.trim(),
+      await Share.share({
+        message: `Check out ${target.title} on AVERRA!`,
       });
-      setIsEditing(false);
-    } catch (err: any) {
-      setError(err?.response?.data?.message || "Failed to update profile.");
-    } finally {
-      setSaving(false);
+    } catch {
+      // ignore
     }
   };
 
-  const handleLogout = async () => {
-    await logout();
-    (router as any).replace("/login");
-  };
+  const displayedPosts = useMemo(() => {
+    if (activeTab === "gems") {
+      return posts.filter((p) => p.isHiddenGem);
+    }
+    if (activeTab === "posts") {
+      return posts;
+    }
+    return [];
+  }, [activeTab, posts]);
 
   if (!user) return null;
 
-  const roleLabel =
-    user.role === "admin"
-      ? "Administrator"
-      : user.role === "insider"
-      ? "Local Insider & Guide"
-      : "Traveler / Explorer";
-
-  return (
-    <View style={styles.screenWrapper}>
-      <View style={styles.header}>
-        <Text style={styles.brandTitle}>AVERRA</Text>
-        <Text style={styles.screenTitle}>My Profile</Text>
+  const listHeader = (
+    <View style={styles.headerContent}>
+      {/* Profile Identity Row: Left name/username/bio, Right Avatar 88px */}
+      <View style={styles.identityRow}>
+        <View style={styles.identityText}>
+          <Text style={styles.name}>{user.name}</Text>
+          {user.username ? <Text style={styles.username}>@{user.username}</Text> : null}
+          {user.bio ? (
+            <Text numberOfLines={3} style={styles.bio}>
+              {user.bio}
+            </Text>
+          ) : (
+            <Text style={styles.bioMuted}>Explorer on AVERRA</Text>
+          )}
+        </View>
+        <Avatar imageUrl={user.avatarUrl} name={user.name} size={88} />
       </View>
 
-      <ScrollView
-        style={styles.container}
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* User Card */}
-        <View style={styles.userCard}>
-          <View style={styles.avatarCircle}>
-            {user.avatarUrl ? (
-              <Image source={{ uri: user.avatarUrl }} style={styles.avatarImg} />
-            ) : (
-              <Ionicons name="person" size={44} color={Colors.primary} />
-            )}
-          </View>
-
-          <Text style={styles.userName}>{user.name}</Text>
-          <Text style={styles.userEmail}>{user.email}</Text>
-          {user.username && (
-            <Text style={styles.userUsername}>@{user.username}</Text>
-          )}
-
-          <View style={styles.rolePill}>
-            <Ionicons
-              name={user.role === "insider" ? "sparkles" : user.role === "admin" ? "shield" : "compass"}
-              size={13}
-              color={Colors.primary}
-            />
-            <Text style={styles.rolePillText}>{roleLabel}</Text>
-          </View>
-
-          {user.verificationStatus === "verified" ? (
-            <View style={styles.verifiedRow}>
-              <Ionicons name="checkmark-circle" size={14} color={Colors.success} />
-              <Text style={styles.verifiedText}>Verified Identity</Text>
-            </View>
-          ) : null}
-
-          {/* Stats */}
-          <View style={styles.statsRow}>
-            <View style={styles.statItem}>
-              <Text style={styles.statNumber}>0</Text>
-              <Text style={styles.statLabel}>Posts</Text>
-            </View>
-            <View style={styles.statItem}>
-              <Text style={styles.statNumber}>0</Text>
-              <Text style={styles.statLabel}>Followers</Text>
-            </View>
-            <View style={styles.statItem}>
-              <Text style={styles.statNumber}>0</Text>
-              <Text style={styles.statLabel}>Following</Text>
-            </View>
-          </View>
-
-          {/* Action Buttons */}
-          <View style={styles.actionButtons}>
-            <TouchableOpacity style={styles.editProfileButton} onPress={() => setIsEditing(true)}>
-              <Ionicons name="create-outline" size={16} color={Colors.primary} />
-              <Text style={styles.editProfileText}>Edit Profile</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.messageButton}>
-              <Ionicons name="mail-outline" size={16} color={Colors.primary} />
-              <Text style={styles.messageButtonText}>Message</Text>
-            </TouchableOpacity>
-          </View>
+      {/* Stats Row */}
+      <View style={styles.statsRow}>
+        <View style={styles.statBox}>
+          <Text style={styles.statVal}>{totalPosts}</Text>
+          <Text style={styles.statLabel}>Posts</Text>
         </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Followers: ${followersCount}`}
+          onPress={() => (router as any).push(`/followers/${user.userId}?tab=followers`)}
+          style={styles.statBox}
+        >
+          <Text style={styles.statVal}>{followersCount}</Text>
+          <Text style={styles.statLabel}>Followers</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Following: ${followingCount}`}
+          onPress={() => (router as any).push(`/followers/${user.userId}?tab=following`)}
+          style={styles.statBox}
+        >
+          <Text style={styles.statVal}>{followingCount}</Text>
+          <Text style={styles.statLabel}>Following</Text>
+        </Pressable>
+      </View>
 
-        {/* Quick Menu Strip */}
-        <View style={styles.menuStrip}>
-          <TouchableOpacity
-            style={styles.menuItem}
-            onPress={() => (router as any).push("/notifications")}
-          >
-            <View style={styles.menuIconCircle}>
-              <Ionicons name="notifications-outline" size={18} color={Colors.primary} />
-            </View>
-            <Text style={styles.menuItemText}>Notifications</Text>
-            <Ionicons name="chevron-forward" size={16} color={Colors.textSecondary} />
-          </TouchableOpacity>
+      {/* Primary Action */}
+      <AppButton
+        label="Edit Profile"
+        variant="secondary"
+        onPress={() => (router as any).push("/edit-profile")}
+      />
 
-          <View style={styles.menuDivider} />
-
-          <TouchableOpacity
-            style={styles.menuItem}
-            onPress={() => (router as any).push("/messages")}
-          >
-            <View style={styles.menuIconCircle}>
-              <Ionicons name="mail-outline" size={18} color={Colors.primary} />
-            </View>
-            <Text style={styles.menuItemText}>Messages</Text>
-            <Ionicons name="chevron-forward" size={16} color={Colors.textSecondary} />
-          </TouchableOpacity>
-
-          <View style={styles.menuDivider} />
-
-          <TouchableOpacity
-            style={styles.menuItem}
-            onPress={() => (router as any).push("/settings")}
-          >
-            <View style={styles.menuIconCircle}>
-              <Ionicons name="settings-outline" size={18} color={Colors.primary} />
-            </View>
-            <Text style={styles.menuItemText}>Settings & Legal</Text>
-            <Ionicons name="chevron-forward" size={16} color={Colors.textSecondary} />
-          </TouchableOpacity>
-        </View>
-
-        {/* Edit or Details View */}
-        <View style={styles.detailsCard}>
-          <View style={styles.cardHeaderRow}>
-            <Text style={styles.detailsSectionTitle}>Account Details</Text>
-            {!isEditing && (
-              <TouchableOpacity onPress={() => setIsEditing(true)}>
-                <Text style={styles.editActionText}>Edit</Text>
-              </TouchableOpacity>
-            )}
-          </View>
-
-          {isEditing ? (
-            <View style={styles.editForm}>
-              <Input label="Full Name" value={name} onChangeText={setName} />
-              <Input
-                label="Username"
-                value={user.username || ""}
-                onChangeText={setName}
-              />
-              <Input
-                label="Home City"
-                value={homeCity}
-                onChangeText={setHomeCity}
-                placeholder="e.g. Ahmedabad, Jaipur"
-              />
-              <Input
-                label="Phone Number"
-                value={phone}
-                onChangeText={setPhone}
-                keyboardType="phone-pad"
-              />
-              <Input
-                label="Bio / About Me"
-                value={bio}
-                onChangeText={setBio}
-                multiline
-                numberOfLines={3}
-              />
-
-              {error ? <Text style={styles.errorText}>{error}</Text> : null}
-
-              <View style={styles.editButtonRow}>
-                <TouchableOpacity
-                  style={styles.cancelBtn}
-                  onPress={() => {
-                    setIsEditing(false);
-                    setError("");
-                  }}
-                >
-                  <Text style={styles.cancelBtnText}>Cancel</Text>
-                </TouchableOpacity>
-                <Button title="Save Changes" onPress={handleSave} loading={saving} />
-              </View>
-            </View>
-          ) : (
-            <View style={styles.infoList}>
-              <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>Home City</Text>
-                <Text style={styles.infoValue}>{user.homeCity || "Not set"}</Text>
-              </View>
-
-              <View style={styles.infoRow}>
-                <Text style={styles.infoLabel}>Phone</Text>
-                <Text style={styles.infoValue}>{user.phone || "Not set"}</Text>
-              </View>
-
-              {user.languages && user.languages.length > 0 && (
-                <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>Languages</Text>
-                  <Text style={styles.infoValue}>{user.languages.join(", ")}</Text>
-                </View>
-              )}
-
-              {user.providerType && (
-                <View style={styles.infoRow}>
-                  <Text style={styles.infoLabel}>Host Type</Text>
-                  <Text style={styles.infoValue}>{user.providerType}</Text>
-                </View>
-              )}
-
-              {user.bio ? (
-                <View style={styles.bioContainer}>
-                  <Text style={styles.infoLabel}>Bio</Text>
-                  <Text style={styles.bioContent}>{user.bio}</Text>
-                </View>
-              ) : null}
-            </View>
-          )}
-        </View>
-
-        {/* Post Grid Tabs */}
-        <View style={styles.tabsContainer}>
-          <TouchableOpacity
-            style={[styles.tabButton, activeTab === "posts" && styles.tabButtonActive]}
-            onPress={() => setActiveTab("posts")}
-          >
-            <Ionicons name="grid" size={22} color={activeTab === "posts" ? Colors.primary : Colors.textSecondary} />
-            <Text style={[styles.tabLabel, activeTab === "posts" && styles.tabLabelActive]}>Posts</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.tabButton, activeTab === "gems" && styles.tabButtonActive]}
-            onPress={() => setActiveTab("gems")}
-          >
-            <Ionicons name="diamond" size={22} color={activeTab === "gems" ? Colors.primary : Colors.textSecondary} />
-            <Text style={[styles.tabLabel, activeTab === "gems" && styles.tabLabelActive]}>Hidden Gems</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.tabButton, activeTab === "reviews" && styles.tabButtonActive]}
-            onPress={() => setActiveTab("reviews")}
-          >
-            <Ionicons name="star" size={22} color={activeTab === "reviews" ? Colors.primary : Colors.textSecondary} />
-            <Text style={[styles.tabLabel, activeTab === "reviews" && styles.tabLabelActive]}>Reviews</Text>
-          </TouchableOpacity>
-          {activeTab === "saved" || true && (
-            <TouchableOpacity
-              style={[styles.tabButton, activeTab === "saved" && styles.tabButtonActive]}
-              onPress={() => setActiveTab("saved")}
+      {/* Tabs */}
+      <View style={styles.tabsRow}>
+        {(
+          [
+            { key: "posts", label: "Posts", icon: "grid" },
+            { key: "gems", label: "Gems", icon: "award" },
+            { key: "reviews", label: "Reviews", icon: "star" },
+            { key: "saved", label: "Saved", icon: "bookmark" },
+          ] as Array<{ key: ProfileTab; label: string; icon: keyof typeof Feather.glyphMap }>
+        ).map((tab) => {
+          const selected = activeTab === tab.key;
+          return (
+            <Pressable
+              key={tab.key}
+              accessibilityRole="tab"
+              accessibilityLabel={tab.label}
+              accessibilityState={{ selected }}
+              onPress={() => setActiveTab(tab.key)}
+              style={[styles.tabBtn, selected && styles.tabBtnActive]}
             >
-              <Ionicons name="bookmark" size={22} color={activeTab === "saved" ? Colors.primary : Colors.textSecondary} />
-              <Text style={[styles.tabLabel, activeTab === "saved" && styles.tabLabelActive]}>Saved</Text>
-            </TouchableOpacity>
-          )}
-        </View>
+              <Feather
+                name={tab.icon}
+                size={18}
+                color={selected ? Colors.forestGreen : Colors.textMuted}
+              />
+              <Text style={[styles.tabText, selected && styles.tabTextActive]}>{tab.label}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
 
-        {/* Posts Grid */}
-        <View style={styles.gridContainer}>
-          {posts.length === 0 ? (
-            <View style={styles.emptyGrid}>
-              <Ionicons name="image-outline" size={48} color={Colors.textSecondary} />
-              <Text style={styles.emptyGridText}>No posts yet</Text>
-              <Text style={styles.emptyGridSub}>Share your first discovery!</Text>
-            </View>
-          ) : (
-            <FlatList
-              data={posts}
-              numColumns={3}
-              renderItem={({ item }) => (
-                <TouchableOpacity style={styles.gridItem}>
-                  <Image
-                    source={{ uri: item.images?.[0]?.url || "https://images.unsplash.com/photo-1599661046289-e31897846e41?w=400" }}
-                    style={styles.gridImage}
-                  />
-                </TouchableOpacity>
-              )}
-              keyExtractor={(item) => item._id || item.id}
-              contentContainerStyle={styles.gridContent}
-            />
-          )}
+  return (
+    <SafeAreaView style={styles.screen} edges={["top"]}>
+      {/* Top Bar: Logo left, 3-dot menu right */}
+      <View style={styles.topBar}>
+        <Image
+          source={require("../../assets/images/averra-mascot.png")}
+          style={styles.logo}
+          contentFit="contain"
+          accessibilityLabel="AVERRA logo"
+        />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Profile menu"
+          onPress={() => setMenuVisible(true)}
+          style={({ pressed }) => [styles.menuBtn, pressed && styles.pressed]}
+        >
+          <Feather name="more-vertical" size={22} color={Colors.textPrimary} />
+        </Pressable>
+      </View>
+
+      {loading ? (
+        <View style={styles.skeletonWrap}>
+          <Skeleton height={110} borderRadius={BorderRadius.card} />
+          <Skeleton height={44} borderRadius={BorderRadius.card} />
+          <View style={styles.skeletonGridRow}>
+            <Skeleton height={110} style={{ flex: 1 }} />
+            <Skeleton height={110} style={{ flex: 1 }} />
+            <Skeleton height={110} style={{ flex: 1 }} />
+          </View>
         </View>
-      </ScrollView>
+      ) : error ? (
+        <View style={styles.center}>
+          <ErrorState
+            title="Could not load profile"
+            message={error}
+            onAction={() => loadProfileData(1, false)}
+          />
+        </View>
+      ) : activeTab === "saved" ? (
+        <FlatList
+          data={collections}
+          numColumns={2}
+          key="saved-grid"
+          keyExtractor={(item) => item._id}
+          ListHeaderComponent={listHeader}
+          columnWrapperStyle={styles.savedRow}
+          contentContainerStyle={styles.listContent}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={() => {
+                setRefreshing(true);
+                loadProfileData(1, false);
+              }}
+              tintColor={Colors.forestGreen}
+            />
+          }
+          ListEmptyComponent={
+            <EmptyState
+              title="No saved collections"
+              message="Save places you love into collections."
+              actionLabel="Browse Saved"
+              onAction={() => (router as any).push("/saved")}
+            />
+          }
+          renderItem={({ item }) => (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={item.name}
+              onPress={() => (router as any).push(`/collections/${item._id}`)}
+              style={styles.savedCard}
+            >
+              <Feather name="folder" size={22} color={Colors.forestGreen} />
+              <Text numberOfLines={1} style={styles.savedName}>
+                {item.name}
+              </Text>
+              <Text style={styles.savedCount}>{item.itemCount} items</Text>
+            </Pressable>
+          )}
+        />
+      ) : (
+        <FlatList
+          data={displayedPosts}
+          numColumns={3}
+          key="posts-grid"
+          keyExtractor={(item) => item._id}
+          ListHeaderComponent={listHeader}
+          columnWrapperStyle={styles.gridRow}
+          contentContainerStyle={styles.listContent}
+          onEndReached={() => {
+            if (activeTab === "posts" && page < totalPages) {
+              loadProfileData(page + 1, true);
+            }
+          }}
+          onEndReachedThreshold={0.4}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={() => {
+                setRefreshing(true);
+                loadProfileData(1, false);
+              }}
+              tintColor={Colors.forestGreen}
+            />
+          }
+          ListEmptyComponent={
+            <EmptyState
+              title={
+                activeTab === "gems"
+                  ? "No hidden gems yet"
+                  : activeTab === "reviews"
+                  ? "No reviews yet"
+                  : "No posts yet"
+              }
+              message={
+                activeTab === "reviews"
+                  ? "Reviews you write on travel spots will appear here."
+                  : "Share your first travel discovery with the community."
+              }
+              actionLabel={activeTab === "reviews" ? undefined : "Create Post"}
+              onAction={activeTab === "reviews" ? undefined : () => (router as any).push("/create")}
+            />
+          }
+          renderItem={({ item }) => {
+            const img = item.images?.[0]?.thumbnailUrl || item.images?.[0]?.url;
+            return (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={item.title}
+                onPress={() => (router as any).push(`/post/${item._id}`)}
+                onLongPress={() => setPostMenuTarget(item)}
+                style={styles.gridTile}
+              >
+                {img ? (
+                  <Image
+                    source={img}
+                    style={styles.gridImage}
+                    contentFit="cover"
+                    cachePolicy="memory-disk"
+                  />
+                ) : (
+                  <View style={styles.gridFallback}>
+                    <Feather name="image" size={20} color={Colors.icon} />
+                  </View>
+                )}
+                {item.isHiddenGem ? (
+                  <View style={styles.gemDot}>
+                    <Feather name="award" size={11} color={Colors.textOnDark} />
+                  </View>
+                ) : null}
+              </Pressable>
+            );
+          }}
+        />
+      )}
+
+      {/* 3-dot Menu BottomSheet */}
+      <BottomSheet visible={menuVisible} onClose={() => setMenuVisible(false)} title="Menu">
+        <View style={styles.menuList}>
+          {[
+            { label: "Edit Profile", icon: "edit-2", route: "/edit-profile" },
+            { label: "Settings & Legal", icon: "settings", route: "/settings" },
+            { label: "Notifications", icon: "bell", route: "/notifications" },
+            { label: "Saved Collections", icon: "bookmark", route: "/saved" },
+            { label: "Messages", icon: "message-circle", route: "/messages" },
+          ].map((item) => (
+            <Pressable
+              key={item.route}
+              accessibilityRole="button"
+              accessibilityLabel={item.label}
+              onPress={() => {
+                setMenuVisible(false);
+                (router as any).push(item.route);
+              }}
+              style={({ pressed }) => [styles.menuRow, pressed && styles.pressed]}
+            >
+              <Feather name={item.icon as any} size={18} color={Colors.textPrimary} />
+              <Text style={styles.menuRowText}>{item.label}</Text>
+              <Feather name="chevron-right" size={18} color={Colors.textMuted} />
+            </Pressable>
+          ))}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Log out"
+            onPress={handleLogout}
+            style={({ pressed }) => [styles.menuRow, pressed && styles.pressed]}
+          >
+            <Feather name="log-out" size={18} color={Colors.error} />
+            <Text style={[styles.menuRowText, { color: Colors.error }]}>Log out</Text>
+          </Pressable>
+        </View>
+      </BottomSheet>
+
+      {/* Post Tile Options */}
+      <BottomSheet
+        visible={Boolean(postMenuTarget)}
+        onClose={() => setPostMenuTarget(null)}
+        title={postMenuTarget?.title || "Post options"}
+      >
+        <View style={styles.menuList}>
+          {postMenuTarget ? (
+            <>
+              <AppButton
+                label="View post"
+                variant="secondary"
+                onPress={() => {
+                  const id = postMenuTarget._id;
+                  setPostMenuTarget(null);
+                  (router as any).push(`/post/${id}`);
+                }}
+              />
+              <AppButton
+                label="Share"
+                variant="secondary"
+                onPress={() => handleSharePost(postMenuTarget)}
+              />
+              <AppButton
+                label="Delete post"
+                variant="danger"
+                onPress={() => handleDeletePost(postMenuTarget)}
+              />
+            </>
+          ) : null}
+        </View>
+      </BottomSheet>
+
+      <Toast
+        visible={toast.visible}
+        message={toast.message}
+        variant={toast.type}
+        onDismiss={() => setToast((prev) => ({ ...prev, visible: false }))}
+      />
 
       {user.role === "insider" ? (
         <InsiderBottomNav currentTab="profile" />
       ) : (
-        <TouristBottomNav currentTab="profile" />
+        <TouristBottomNav activeTab="profile" />
       )}
-    </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  screenWrapper: {
+  screen: {
     flex: 1,
     backgroundColor: Colors.background,
   },
-  header: {
+  topBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.one,
     backgroundColor: Colors.surface,
-    paddingTop: 48,
-    paddingBottom: Spacing.three,
-    paddingHorizontal: Spacing.four,
     borderBottomWidth: 1,
     borderBottomColor: Colors.border,
   },
-  brandTitle: {
-    fontSize: 14,
-    fontWeight: "800",
-    letterSpacing: 2,
-    color: Colors.primary,
+  logo: {
+    width: 34,
+    height: 34,
   },
-  screenTitle: {
-    fontSize: 22,
-    fontWeight: "800",
-    color: Colors.text,
-    marginTop: 2,
-  },
-  container: {
-    flex: 1,
-  },
-  content: {
-    paddingHorizontal: Spacing.four,
-    paddingTop: Spacing.four,
-    paddingBottom: 100,
-    maxWidth: 540,
-    width: "100%",
-    alignSelf: "center",
-  },
-  userCard: {
-    backgroundColor: Colors.surface,
-    padding: Spacing.four,
-    borderRadius: BorderRadius.large,
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: Colors.border,
-    marginBottom: Spacing.three,
-    ...Shadow.light,
-  },
-  avatarCircle: {
-    width: 90,
-    height: 90,
-    borderRadius: 45,
-    backgroundColor: Colors.background,
+  menuBtn: {
+    minWidth: 44,
+    minHeight: 44,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: Spacing.two,
-    borderWidth: 1,
-    borderColor: Colors.border,
   },
-  avatarImg: {
-    width: 90,
-    height: 90,
-    borderRadius: 45,
+  skeletonWrap: {
+    padding: Spacing.three,
+    gap: Spacing.three,
   },
-  userName: {
-    fontSize: 22,
-    fontWeight: "800",
-    color: Colors.text,
+  skeletonGridRow: {
+    flexDirection: "row",
+    gap: Spacing.half,
   },
-  userEmail: {
-    fontSize: 13,
+  center: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  listContent: {
+    paddingBottom: Spacing.six,
+  },
+  headerContent: {
+    padding: Spacing.three,
+    gap: Spacing.three,
+  },
+  identityRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: Spacing.three,
+  },
+  identityText: {
+    flex: 1,
+    gap: 2,
+  },
+  name: {
+    ...Typography.h1,
+    color: Colors.textPrimary,
+  },
+  username: {
+    ...Typography.label,
+    color: Colors.forestGreen,
+  },
+  bio: {
+    ...Typography.body,
     color: Colors.textSecondary,
-    marginTop: 2,
+    marginTop: 4,
   },
-  userUsername: {
-    fontSize: 13,
-    color: Colors.forestGreen,
-    fontWeight: "600",
-    marginTop: 2,
-  },
-  rolePill: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    backgroundColor: Colors.surfaceMuted,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: 4,
-    borderRadius: BorderRadius.small,
-    marginTop: Spacing.two,
-  },
-  rolePillText: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: Colors.forestGreen,
-  },
-  verifiedRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    marginTop: Spacing.one,
-  },
-  verifiedText: {
-    fontSize: 11,
-    color: Colors.success,
-    fontWeight: "600",
+  bioMuted: {
+    ...Typography.caption,
+    color: Colors.textMuted,
+    marginTop: 4,
   },
   statsRow: {
     flexDirection: "row",
-    justifyContent: "space-around",
-    marginTop: Spacing.four,
-    width: "100%",
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: BorderRadius.card,
+    paddingVertical: Spacing.two,
   },
-  statItem: {
+  statBox: {
+    flex: 1,
     alignItems: "center",
+    justifyContent: "center",
+    minHeight: 44,
   },
-  statNumber: {
-    fontSize: 18,
-    fontWeight: "800",
+  statVal: {
+    ...Typography.h2,
     color: Colors.textPrimary,
   },
   statLabel: {
-    fontSize: 11,
-    color: Colors.textSecondary,
-    marginTop: Spacing.half,
-  },
-  actionButtons: {
-    flexDirection: "row",
-    gap: Spacing.two,
-    marginTop: Spacing.three,
-    width: "100%",
-  },
-  editProfileButton: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: BorderRadius.medium,
-    paddingVertical: Spacing.two,
-    gap: Spacing.one,
-  },
-  editProfileText: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: Colors.primary,
-  },
-  messageButton: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: Colors.primary,
-    borderRadius: BorderRadius.medium,
-    paddingVertical: Spacing.two,
-    gap: Spacing.one,
-  },
-  messageButtonText: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: Colors.textOnPrimary,
-  },
-  menuStrip: {
-    backgroundColor: Colors.surface,
-    borderRadius: BorderRadius.large,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    marginBottom: Spacing.three,
-  },
-  menuItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    padding: Spacing.three,
-  },
-  menuIconCircle: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: Colors.background,
-    alignItems: "center",
-    justifyContent: "center",
-    marginRight: Spacing.three,
-  },
-  menuItemText: {
-    flex: 1,
-    fontSize: 14,
-    fontWeight: "600",
-    color: Colors.text,
-  },
-  menuDivider: {
-    height: 1,
-    backgroundColor: Colors.borderLight,
-    marginLeft: 56,
-  },
-  detailsCard: {
-    backgroundColor: Colors.surface,
-    padding: Spacing.four,
-    borderRadius: BorderRadius.large,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    marginBottom: Spacing.three,
-  },
-  cardHeaderRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: Spacing.three,
-  },
-  detailsSectionTitle: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: Colors.text,
-  },
-  editActionText: {
-    fontSize: 13,
-    fontWeight: "600",
-    color: Colors.primary,
-  },
-  infoList: {
-    gap: Spacing.two,
-  },
-  infoRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingVertical: Spacing.one,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.borderLight,
-  },
-  infoLabel: {
-    fontSize: 13,
+    ...Typography.caption,
     color: Colors.textSecondary,
   },
-  infoValue: {
-    fontSize: 13,
-    fontWeight: "600",
-    color: Colors.text,
-  },
-  bioContainer: {
-    paddingTop: Spacing.two,
-  },
-  bioContent: {
-    fontSize: 13,
-    color: Colors.text,
-    lineHeight: 19,
-    marginTop: 4,
-  },
-  editForm: {
-    gap: Spacing.two,
-  },
-  errorText: {
-    fontSize: 12,
-    color: Colors.error,
-    marginBottom: Spacing.one,
-  },
-  editButtonRow: {
+  tabsRow: {
     flexDirection: "row",
-    justifyContent: "flex-end",
-    alignItems: "center",
-    gap: Spacing.two,
-    marginTop: Spacing.two,
-  },
-  cancelBtn: {
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
-  },
-  cancelBtnText: {
-    fontSize: 14,
-    color: Colors.textSecondary,
-    fontWeight: "600",
-  },
-  tabsContainer: {
-    flexDirection: "row",
-    marginBottom: Spacing.three,
     borderBottomWidth: 1,
     borderBottomColor: Colors.border,
-    paddingBottom: Spacing.one,
   },
-  tabButton: {
+  tabBtn: {
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
-    gap: Spacing.one,
-    paddingVertical: Spacing.two,
-    marginRight: Spacing.four,
-  },
-  tabButtonActive: {
+    justifyContent: "center",
+    gap: 4,
+    minHeight: 44,
     borderBottomWidth: 2,
-    borderBottomColor: Colors.primary,
+    borderBottomColor: "transparent",
   },
-  tabLabel: {
-    fontSize: 13,
+  tabBtnActive: {
+    borderBottomColor: Colors.forestGreen,
+  },
+  tabText: {
+    ...Typography.caption,
+    color: Colors.textMuted,
     fontWeight: "600",
-    color: Colors.textSecondary,
   },
-  tabLabelActive: {
-    color: Colors.primary,
+  tabTextActive: {
+    color: Colors.forestGreen,
+    fontWeight: "700",
   },
-  gridContainer: {
-    width: "100%",
+  gridRow: {
+    paddingHorizontal: Spacing.three,
+    gap: Spacing.half,
+    marginBottom: Spacing.half,
   },
-  gridContent: {
-    paddingHorizontal: Spacing.two,
-  },
-  gridItem: {
-    width: (330 - 12) / 3,
+  gridTile: {
+    flex: 1,
     aspectRatio: 1,
-    margin: 2,
-    backgroundColor: Colors.surfaceMuted,
-    overflow: "hidden",
+    maxWidth: "33%",
     borderRadius: BorderRadius.small,
+    overflow: "hidden",
+    backgroundColor: Colors.surfaceMuted,
+    position: "relative",
   },
   gridImage: {
     width: "100%",
     height: "100%",
   },
-  emptyGrid: {
+  gridFallback: {
+    flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: Spacing.six,
   },
-  emptyGridText: {
-    fontSize: 16,
-    fontWeight: "700",
+  gemDot: {
+    position: "absolute",
+    top: 6,
+    right: 6,
+    width: 22,
+    height: 22,
+    borderRadius: BorderRadius.round,
+    backgroundColor: Colors.deepForest,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  savedRow: {
+    paddingHorizontal: Spacing.three,
+    gap: Spacing.two,
+    marginBottom: Spacing.two,
+  },
+  savedCard: {
+    flex: 1,
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: BorderRadius.card,
+    padding: Spacing.three,
+    gap: 6,
+  },
+  savedName: {
+    ...Typography.label,
     color: Colors.textPrimary,
-    marginTop: Spacing.three,
   },
-  emptyGridSub: {
-    fontSize: 13,
+  savedCount: {
+    ...Typography.caption,
     color: Colors.textSecondary,
+  },
+  menuList: {
+    paddingHorizontal: Spacing.four,
+    paddingBottom: Spacing.four,
+    gap: Spacing.two,
+  },
+  menuRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.two,
+    minHeight: 48,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.borderLight,
+  },
+  menuRowText: {
+    ...Typography.body,
+    color: Colors.textPrimary,
+    flex: 1,
+    fontWeight: "600",
+  },
+  pressed: {
+    opacity: 0.85,
   },
 });

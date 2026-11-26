@@ -12,8 +12,10 @@ import {
 } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useAuth } from "@/context/AuthContext";
+import { TouristBottomNav } from "@/components/TouristBottomNav";
 import { conversationService } from "@/services/conversationService";
 import { Colors, Spacing, BorderRadius, Shadow } from "@/constants/theme";
 
@@ -64,7 +66,7 @@ export default function MessagesScreen() {
   }
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: Colors.surface }]} edges={["top"]}>
       <View style={styles.header}>
         <Text style={styles.screenTitle}>Messages</Text>
         <TouchableOpacity
@@ -75,7 +77,7 @@ export default function MessagesScreen() {
         </TouchableOpacity>
       </View>
 
-      <ScrollView contentContainerStyle={styles.contentContainer}>
+      <ScrollView style={{ flex: 1, backgroundColor: Colors.background }} contentContainerStyle={styles.contentContainer}>
         <View style={styles.searchContainer}>
           <View style={styles.searchBar}>
             <Ionicons name="search-outline" size={20} color={Colors.textSecondary} />
@@ -133,37 +135,8 @@ export default function MessagesScreen() {
         )}
       </ScrollView>
 
-      <View style={styles.bottomNav}>
-        <TouchableOpacity
-          style={styles.navItem}
-          onPress={() => (router as any).push("/discover")}
-        >
-          <Ionicons name="compass-outline" size={26} color={Colors.textSecondary} />
-          <Text style={styles.navLabel}>Explore</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.navItem}
-          onPress={() => (router as any).push("/create")}
-        >
-          <Ionicons name="add-circle-outline" size={26} color={Colors.textSecondary} />
-          <Text style={styles.navLabel}>Create</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.navItem, styles.navItemActive]}
-          onPress={() => (router as any).push("/messages")}
-        >
-          <Ionicons name="mail-outline" size={26} color={Colors.primary} />
-          <Text style={[styles.navLabel, styles.navLabelActive]}>Messages</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.navItem}
-          onPress={() => (router as any).push("/profile")}
-        >
-          <Ionicons name="person-outline" size={26} color={Colors.textSecondary} />
-          <Text style={styles.navLabel}>Profile</Text>
-        </TouchableOpacity>
-      </View>
-    </View>
+      <TouristBottomNav />
+    </SafeAreaView>
   );
 }
 
@@ -187,8 +160,8 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     paddingHorizontal: Spacing.four,
-    paddingTop: Spacing.five,
-    paddingBottom: Spacing.four,
+    paddingTop: Spacing.two,
+    paddingBottom: Spacing.three,
     backgroundColor: Colors.surface,
     borderBottomWidth: 1,
     borderBottomColor: Colors.border,

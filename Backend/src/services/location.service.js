@@ -1,5 +1,7 @@
 import Location from "../models/location.model.js";
+import Destination from "../models/destination.model.js";
 import VerificationRequest from "../models/verificationRequest.model.js";
+import mongoose from "mongoose";
 import ModerationLog from "../models/moderationLog.model.js";
 import Post from "../models/post.model.js";
 
@@ -139,7 +141,44 @@ export const locationService = {
   },
 
   async getLocationById(locationId, viewerId = null) {
-    const location = await Location.findById(locationId).populate("submittedBy", "name username role");
+    const isObjectId = mongoose.Types.ObjectId.isValid(locationId);
+    let location = null;
+
+    if (isObjectId) {
+      location = await Location.findById(locationId).populate("submittedBy", "name username role");
+    }
+    if (!location) {
+      location = await Location.findOne({ id: locationId }).populate("submittedBy", "name username role");
+    }
+
+    // Fallback to Destination slug or ObjectId (e.g. "ahmedabad", "jaipur", "tokyo")
+    if (!location) {
+      const destQuery = isObjectId
+        ? { $or: [{ _id: locationId }, { id: locationId }] }
+        : { id: new RegExp(`^${locationId}$`, "i") };
+      const dest = await Destination.findOne(destQuery).lean();
+      if (dest) {
+        return {
+          _id: dest._id,
+          id: dest.id,
+          name: dest.name,
+          countryName: dest.countryName,
+          countryCode: dest.countryCode,
+          admin1Code: dest.state || "",
+          latitude: dest.latitude ?? null,
+          longitude: dest.longitude ?? null,
+          category: "Destination",
+          description: dest.fullDescription || dest.shortDescription || "",
+          isUserSubmitted: false,
+          verificationStatus: "verified",
+          coordinatesPrivacy: "public_exact",
+          images: dest.heroImage ? [{ url: dest.heroImage, publicId: "", caption: dest.name }] : [],
+          bestTimeToVisit: dest.bestTimeToVisit || "",
+          destinationSlug: dest.id,
+        };
+      }
+    }
+
     if (!location) {
       const error = new Error("Location not found");
       error.statusCode = 404;

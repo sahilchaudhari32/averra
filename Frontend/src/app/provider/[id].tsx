@@ -1,347 +1,412 @@
-import { useEffect, useState } from "react";
-import {
-  Image,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
-import { useRouter, useLocalSearchParams } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
+import { Image } from "expo-image";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import React, { useCallback, useEffect, useState } from "react";
+import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
+import {
+  AppChip,
+  Avatar,
+  EmptyState,
+  ErrorState,
+  FollowButton,
+  HeaderBar,
+  Skeleton,
+} from "@/components/ui";
+import { BorderRadius, Colors, Spacing, Typography } from "@/constants/theme";
+import { useAuth } from "@/context/AuthContext";
 import api from "@/services/api";
-import { Loading } from "@/components/Loading";
-import { ErrorMessage } from "@/components/ErrorMessage";
-import { ExperienceCard } from "@/components/ExperienceCard";
-import { BorderRadius, Colors, Shadow, Spacing } from "@/constants/theme";
+import { followService } from "@/services/followService";
 
 export default function ProviderProfileScreen() {
   const router = useRouter();
   const params = useLocalSearchParams();
   const providerId = (params.id as string) || "";
+  const { user: currentUser } = useAuth();
 
   const [provider, setProvider] = useState<any>(null);
+  const [posts, setPosts] = useState<any[]>([]);
   const [experiences, setExperiences] = useState<any[]>([]);
+  const [followersCount, setFollowersCount] = useState(0);
+  const [followingCount, setFollowingCount] = useState(0);
+  const [isFollowing, setIsFollowing] = useState(false);
+
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    if (providerId) {
-      loadProviderProfile();
-    }
-  }, [providerId]);
-
-  const loadProviderProfile = async () => {
+  const loadProviderProfile = useCallback(async () => {
+    if (!providerId) return;
     try {
-      setLoading(true);
-      const res = await api.get(`/providers/${providerId}`);
+      setError("");
+      const [res, countsRes, followRes] = await Promise.all([
+        api.get(`/providers/${providerId}`),
+        followService.getCounts(providerId).catch(() => ({ followersCount: 0, followingCount: 0 })),
+        currentUser && currentUser.userId !== providerId
+          ? followService.isFollowing(providerId).catch(() => ({ isFollowing: false }))
+          : Promise.resolve({ isFollowing: false }),
+      ]);
+
       setProvider(res.data.data.provider);
       setExperiences(res.data.data.experiences || []);
+      setPosts(res.data.data.posts || []);
+      setFollowersCount(countsRes.followersCount || 0);
+      setFollowingCount(countsRes.followingCount || 0);
+      setIsFollowing(Boolean(followRes.isFollowing));
     } catch (err: any) {
-      setError(err?.response?.data?.message || "Failed to load insider profile.");
+      setError(err?.response?.data?.message || "Failed to load user profile.");
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
+  }, [providerId, currentUser]);
+
+  useEffect(() => {
+    loadProviderProfile();
+  }, [loadProviderProfile]);
+
+  const handleFollowChange = async (next: boolean) => {
+    if (next) {
+      const res = await followService.followUser(providerId);
+      setIsFollowing(res.followed);
+      if (res.followed) setFollowersCount((c) => c + 1);
+      return res.followed;
+    }
+    const res = await followService.unfollowUser(providerId);
+    setIsFollowing(!res.unfollowed);
+    if (res.unfollowed) setFollowersCount((c) => Math.max(0, c - 1));
+    return !res.unfollowed;
   };
 
-  if (loading) return <Loading />;
-  if (error) return <ErrorMessage message={error} />;
-  if (!provider) return null;
+  if (loading) {
+    return (
+      <SafeAreaView style={styles.screen} edges={["top", "bottom"]}>
+        <HeaderBar title="Profile" onBack={() => router.back()} />
+        <View style={styles.skeletonWrap}>
+          <Skeleton height={120} borderRadius={BorderRadius.card} />
+          <Skeleton height={44} borderRadius={BorderRadius.card} />
+          <View style={styles.skeletonRow}>
+            <Skeleton height={110} style={{ flex: 1 }} />
+            <Skeleton height={110} style={{ flex: 1 }} />
+            <Skeleton height={110} style={{ flex: 1 }} />
+          </View>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
-  return (
-    <View style={styles.screenWrapper}>
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
-          <Ionicons name="arrow-back" size={20} color={Colors.primary} />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Local Insider Profile</Text>
-        <View style={{ width: 32 }} />
+  if (error || !provider) {
+    return (
+      <SafeAreaView style={styles.screen} edges={["top", "bottom"]}>
+        <HeaderBar title="Profile" onBack={() => router.back()} />
+        <View style={styles.center}>
+          <ErrorState
+            title="Could not load profile"
+            message={error || "User not found."}
+            onAction={loadProviderProfile}
+          />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  const isSelf = currentUser?.userId === providerId;
+
+  const listHeader = (
+    <View style={styles.headerBlock}>
+      <View style={styles.identityRow}>
+        <View style={styles.identityText}>
+          <Text style={styles.name}>{provider.name}</Text>
+          {provider.username ? (
+            <Text style={styles.username}>@{provider.username}</Text>
+          ) : null}
+          <View style={styles.badgesRow}>
+            {provider.role === "insider" ? (
+              <AppChip label="Local Insider" />
+            ) : (
+              <AppChip label="Explorer" />
+            )}
+            {provider.homeCity ? <AppChip label={provider.homeCity} /> : null}
+          </View>
+          {provider.bio ? <Text style={styles.bio}>{provider.bio}</Text> : null}
+        </View>
+        <Avatar imageUrl={provider.avatarUrl} name={provider.name} size={82} />
       </View>
 
-      <ScrollView
-        style={styles.container}
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Profile Card */}
-        <View style={styles.profileCard}>
-          <View style={styles.avatarCircle}>
-            {provider.avatarUrl ? (
-              <Image source={{ uri: provider.avatarUrl }} style={styles.avatarImg} />
-            ) : (
-              <Ionicons name="person" size={40} color={Colors.primary} />
-            )}
-          </View>
-
-          <Text style={styles.name}>{provider.name}</Text>
-
-          <View style={styles.metaRow}>
-            {provider.homeCity ? (
-              <View style={styles.metaPill}>
-                <Ionicons name="location-outline" size={12} color={Colors.primary} />
-                <Text style={styles.metaPillText}>{provider.homeCity}</Text>
-              </View>
-            ) : null}
-
-            {provider.verificationStatus === "verified" ? (
-              <View style={styles.verifiedPill}>
-                <Ionicons name="checkmark-circle" size={12} color={Colors.success} />
-                <Text style={styles.verifiedText}>Verified Insider</Text>
-              </View>
-            ) : null}
-          </View>
-
-          {provider.providerType ? (
-            <Text style={styles.providerType}>{provider.providerType}</Text>
-          ) : null}
-
-          {provider.bio ? (
-            <Text style={styles.bio}>{provider.bio}</Text>
-          ) : null}
-
-          {/* Languages & Areas */}
-          {provider.languages && provider.languages.length > 0 && (
-            <View style={styles.infoRow}>
-              <Ionicons name="language-outline" size={15} color={Colors.textSecondary} />
-              <Text style={styles.infoText}>
-                Speaks: {provider.languages.join(", ")}
-              </Text>
-            </View>
-          )}
-
-          {/* Contact Details (only if consent granted) */}
-          {provider.phonePublic || provider.emailPublic || provider.website ? (
-            <View style={styles.contactBox}>
-              <Text style={styles.contactTitle}>Verified Contact Channels</Text>
-              {provider.phonePublic ? (
-                <View style={styles.contactItem}>
-                  <Ionicons name="call-outline" size={14} color={Colors.primary} />
-                  <Text style={styles.contactText}>{provider.phonePublic}</Text>
-                </View>
-              ) : null}
-              {provider.emailPublic ? (
-                <View style={styles.contactItem}>
-                  <Ionicons name="mail-outline" size={14} color={Colors.primary} />
-                  <Text style={styles.contactText}>{provider.emailPublic}</Text>
-                </View>
-              ) : null}
-              {provider.website ? (
-                <View style={styles.contactItem}>
-                  <Ionicons name="globe-outline" size={14} color={Colors.primary} />
-                  <Text style={styles.contactText}>{provider.website}</Text>
-                </View>
-              ) : null}
-            </View>
-          ) : null}
+      {/* Stats */}
+      <View style={styles.statsRow}>
+        <View style={styles.statBox}>
+          <Text style={styles.statVal}>{posts.length}</Text>
+          <Text style={styles.statLabel}>Posts</Text>
         </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Followers: ${followersCount}`}
+          onPress={() => (router as any).push(`/followers/${providerId}?tab=followers`)}
+          style={styles.statBox}
+        >
+          <Text style={styles.statVal}>{followersCount}</Text>
+          <Text style={styles.statLabel}>Followers</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Following: ${followingCount}`}
+          onPress={() => (router as any).push(`/followers/${providerId}?tab=following`)}
+          style={styles.statBox}
+        >
+          <Text style={styles.statVal}>{followingCount}</Text>
+          <Text style={styles.statLabel}>Following</Text>
+        </Pressable>
+      </View>
 
-        {/* Listings by this insider */}
-        <View style={styles.listingsSection}>
-          <Text style={styles.listingsHeading}>
-            Experiences by {provider.name} ({experiences.length})
-          </Text>
+      {!isSelf && currentUser ? (
+        <View style={styles.followRow}>
+          <FollowButton isFollowing={isFollowing} onChange={handleFollowChange} />
+        </View>
+      ) : null}
 
-          {experiences.length === 0 ? (
-            <Text style={styles.emptyListingsText}>
-              No active listings available from this insider at the moment.
-            </Text>
-          ) : (
-            experiences.map((exp) => (
-              <View key={exp._id} style={styles.cardContainer}>
-                <ExperienceCard
-                  id={exp._id}
-                  title={exp.title}
-                  category={exp.category}
-                  price={exp.price}
-                  currency={exp.currency}
-                  priceUnit={exp.priceUnit}
-                  durationMinutes={exp.durationMinutes}
-                  neighbourhood={exp.neighbourhood}
-                  city={exp.city}
-                  image={exp.media?.[0]?.url || exp.images?.[0] || ""}
-                  hostName={provider.name}
-                  ratingAverage={exp.ratingAverage}
-                  ratingCount={exp.ratingCount}
-                  isDemo={exp.isDemo}
-                  onPress={(id) => (router as any).push(`/experience/${id}`)}
+      {experiences.length > 0 ? (
+        <View style={styles.expSection}>
+          <Text style={styles.sectionHeading}>Hosted Experiences ({experiences.length})</Text>
+          <FlatList
+            horizontal
+            data={experiences}
+            keyExtractor={(item) => item._id}
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.expList}
+            renderItem={({ item }) => (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={item.title}
+                onPress={() => (router as any).push(`/experience/${item._id}`)}
+                style={styles.expCard}
+              >
+                <Image
+                  source={item.images?.[0] || item.media?.[0]?.imageUrl}
+                  style={styles.expImg}
+                  contentFit="cover"
+                  cachePolicy="memory-disk"
                 />
-              </View>
-            ))
-          )}
+                <View style={styles.expBody}>
+                  <Text numberOfLines={1} style={styles.expTitle}>
+                    {item.title}
+                  </Text>
+                  <Text style={styles.expMeta}>
+                    {item.city || "Experience"}
+                  </Text>
+                </View>
+              </Pressable>
+            )}
+          />
         </View>
-      </ScrollView>
+      ) : null}
+
+      <Text style={styles.sectionHeading}>Shared Places ({posts.length})</Text>
     </View>
+  );
+
+  return (
+    <SafeAreaView style={styles.screen} edges={["top", "bottom"]}>
+      <HeaderBar title={provider.name} onBack={() => router.back()} />
+
+      <FlatList
+        data={posts}
+        numColumns={3}
+        keyExtractor={(item) => item._id}
+        ListHeaderComponent={listHeader}
+        columnWrapperStyle={styles.gridRow}
+        contentContainerStyle={styles.listContent}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => {
+              setRefreshing(true);
+              loadProviderProfile();
+            }}
+            tintColor={Colors.forestGreen}
+          />
+        }
+        ListEmptyComponent={
+          <EmptyState
+            title="No posts shared yet"
+            message="Discoveries shared by this explorer will appear here."
+          />
+        }
+        renderItem={({ item }) => {
+          const img = item.images?.[0]?.thumbnailUrl || item.images?.[0]?.url;
+          return (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={item.title}
+              onPress={() => (router as any).push(`/post/${item._id}`)}
+              style={styles.tile}
+            >
+              {img ? (
+                <Image source={img} style={styles.tileImg} contentFit="cover" cachePolicy="memory-disk" />
+              ) : (
+                <View style={styles.tileFallback}>
+                  <Feather name="image" size={20} color={Colors.icon} />
+                </View>
+              )}
+              {item.isHiddenGem ? (
+                <View style={styles.gemDot}>
+                  <Feather name="award" size={11} color={Colors.textOnDark} />
+                </View>
+              ) : null}
+            </Pressable>
+          );
+        }}
+      />
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  screenWrapper: {
+  screen: {
     flex: 1,
     backgroundColor: Colors.background,
   },
-  header: {
-    backgroundColor: Colors.surface,
-    paddingTop: 48,
-    paddingBottom: Spacing.three,
-    paddingHorizontal: Spacing.four,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+  skeletonWrap: {
+    padding: Spacing.three,
+    gap: Spacing.three,
+  },
+  skeletonRow: {
+    flexDirection: "row",
+    gap: Spacing.half,
+  },
+  center: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  listContent: {
+    paddingBottom: Spacing.six,
+  },
+  headerBlock: {
+    padding: Spacing.three,
+    gap: Spacing.three,
+  },
+  identityRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: Spacing.two,
   },
-  backBtn: {
-    padding: Spacing.one,
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: "800",
-    color: Colors.text,
-  },
-  container: {
+  identityText: {
     flex: 1,
-  },
-  content: {
-    paddingHorizontal: Spacing.four,
-    paddingTop: Spacing.four,
-    paddingBottom: Spacing.six,
-    maxWidth: 580,
-    width: "100%",
-    alignSelf: "center",
-  },
-  profileCard: {
-    backgroundColor: Colors.surface,
-    padding: Spacing.four,
-    borderRadius: BorderRadius.large,
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: Colors.border,
-    marginBottom: Spacing.four,
-    ...Shadow.light,
-  },
-  avatarCircle: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: Colors.background,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: Spacing.two,
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  avatarImg: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
+    gap: 4,
   },
   name: {
-    fontSize: 22,
-    fontWeight: "800",
-    color: Colors.text,
-  },
-  metaRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: Spacing.two,
-    marginTop: Spacing.one,
-  },
-  metaPill: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 3,
-    backgroundColor: Colors.surfaceMuted,
-    paddingHorizontal: Spacing.two,
-    paddingVertical: 3,
-    borderRadius: BorderRadius.small,
-  },
-  metaPillText: {
-    fontSize: 12,
-    fontWeight: "600",
+    ...Typography.h1,
     color: Colors.textPrimary,
   },
-  verifiedPill: {
+  username: {
+    ...Typography.label,
+    color: Colors.forestGreen,
+  },
+  badgesRow: {
     flexDirection: "row",
-    alignItems: "center",
-    gap: 3,
-    backgroundColor: Colors.successLight,
-    paddingHorizontal: Spacing.two,
-    paddingVertical: 3,
-    borderRadius: BorderRadius.small,
-  },
-  verifiedText: {
-    fontSize: 11,
-    fontWeight: "600",
-    color: Colors.forestGreen,
-  },
-  providerType: {
-    fontSize: 13,
-    fontWeight: "700",
-    color: Colors.forestGreen,
-    marginTop: Spacing.one,
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
+    flexWrap: "wrap",
+    gap: Spacing.one,
+    marginTop: 2,
   },
   bio: {
-    fontSize: 14,
-    color: Colors.textPrimary,
-    lineHeight: 21,
-    textAlign: "center",
-    marginTop: Spacing.three,
-  },
-  infoRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: Spacing.one,
-    marginTop: Spacing.three,
-  },
-  infoText: {
-    fontSize: 13,
+    ...Typography.body,
     color: Colors.textSecondary,
+    marginTop: 4,
   },
-  contactBox: {
-    width: "100%",
-    backgroundColor: Colors.surfaceMuted,
-    padding: Spacing.three,
-    borderRadius: BorderRadius.medium,
-    marginTop: Spacing.four,
+  statsRow: {
+    flexDirection: "row",
+    backgroundColor: Colors.surface,
     borderWidth: 1,
     borderColor: Colors.border,
+    borderRadius: BorderRadius.card,
+    paddingVertical: Spacing.two,
   },
-  contactTitle: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: Colors.primary,
-    marginBottom: Spacing.two,
-    textTransform: "uppercase",
-  },
-  contactItem: {
-    flexDirection: "row",
+  statBox: {
+    flex: 1,
     alignItems: "center",
-    gap: Spacing.two,
-    marginBottom: 4,
+    justifyContent: "center",
+    minHeight: 44,
   },
-  contactText: {
-    fontSize: 13,
-    color: Colors.text,
+  statVal: {
+    ...Typography.h2,
+    color: Colors.textPrimary,
   },
-  listingsSection: {
-    marginTop: Spacing.two,
-  },
-  listingsHeading: {
-    fontSize: 18,
-    fontWeight: "800",
-    color: Colors.text,
-    marginBottom: Spacing.three,
-  },
-  emptyListingsText: {
-    fontSize: 13,
+  statLabel: {
+    ...Typography.caption,
     color: Colors.textSecondary,
-    fontStyle: "italic",
   },
-  cardContainer: {
-    marginBottom: Spacing.three,
+  followRow: {
+    alignItems: "flex-start",
+  },
+  sectionHeading: {
+    ...Typography.h3,
+    color: Colors.textPrimary,
+  },
+  expSection: {
+    gap: Spacing.two,
+  },
+  expList: {
+    gap: Spacing.two,
+  },
+  expCard: {
+    width: 180,
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: BorderRadius.card,
+    overflow: "hidden",
+  },
+  expImg: {
+    width: "100%",
+    height: 100,
+    backgroundColor: Colors.surfaceMuted,
+  },
+  expBody: {
+    padding: Spacing.two,
+  },
+  expTitle: {
+    ...Typography.label,
+    color: Colors.textPrimary,
+  },
+  expMeta: {
+    ...Typography.caption,
+    color: Colors.textSecondary,
+  },
+  gridRow: {
+    paddingHorizontal: Spacing.three,
+    gap: Spacing.half,
+    marginBottom: Spacing.half,
+  },
+  tile: {
+    flex: 1,
+    aspectRatio: 1,
+    maxWidth: "33%",
+    borderRadius: BorderRadius.small,
+    overflow: "hidden",
+    backgroundColor: Colors.surfaceMuted,
+    position: "relative",
+  },
+  tileImg: {
+    width: "100%",
+    height: "100%",
+  },
+  tileFallback: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  gemDot: {
+    position: "absolute",
+    top: 6,
+    right: 6,
+    width: 22,
+    height: 22,
+    borderRadius: BorderRadius.round,
+    backgroundColor: Colors.deepForest,
+    alignItems: "center",
+    justifyContent: "center",
   },
 });
-

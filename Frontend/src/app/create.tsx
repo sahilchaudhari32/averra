@@ -1,28 +1,32 @@
-import { useState } from "react";
+import Feather from "@expo/vector-icons/Feather";
+import { Image } from "expo-image";
+import * as ImagePicker from "expo-image-picker";
+import * as Location from "expo-location";
+import { useRouter } from "expo-router";
+import React, { useMemo, useRef, useState } from "react";
 import {
-  View,
-  Text,
-  ScrollView,
-  StyleSheet,
-  TouchableOpacity,
-  Image,
-  TextInput,
-  Platform,
-  Alert,
   ActivityIndicator,
   KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  TextInput,
+  View,
 } from "react-native";
-import { useRouter } from "expo-router";
-import * as ImagePicker from "expo-image-picker";
-import { Ionicons } from "@expo/vector-icons";
+import MapView, { Marker } from "react-native-maps";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Button } from "@/components/Button";
-import { Input } from "@/components/Input";
-import { useAuth } from "@/context/AuthContext";
+import { TouristBottomNav } from "@/components/TouristBottomNav";
+import { AppButton, AppChip, AppInput, HeaderBar, Toast } from "@/components/ui";
+import { BorderRadius, Colors, Spacing, Typography } from "@/constants/theme";
+import { useSelectedCountry } from "@/hooks/useSelectedCountry";
+import { locationService, type Location as AverraLocation } from "@/services/locationService";
 import { postService } from "@/services/postService";
-import { Colors, Spacing, BorderRadius, Shadow } from "@/constants/theme";
 
-const POST_CATEGORIES = [
+const CATEGORIES = [
   { id: "nature", label: "Nature" },
   { id: "waterfalls", label: "Waterfalls" },
   { id: "mountains", label: "Mountains" },
@@ -31,438 +35,770 @@ const POST_CATEGORIES = [
   { id: "adventure", label: "Adventure" },
   { id: "historical", label: "Historical" },
   { id: "cultural", label: "Cultural" },
-  { id: "architecture", label: "Architecture" },
   { id: "food", label: "Food" },
   { id: "photography", label: "Photography" },
-  { id: "local_experiences", label: "Local Experiences" },
+  { id: "wildlife", label: "Wildlife" },
+  { id: "spiritual", label: "Spiritual" },
 ];
+
+const LOCATION_PRIVACY_OPTIONS = [
+  { id: "public_exact", label: "Exact" },
+  { id: "public_approximate", label: "Approximate" },
+  { id: "private", label: "Hidden" },
+];
+
+interface PhotoItem {
+  localUri: string;
+  uploadedUrl?: string;
+  publicId?: string;
+  status: "uploading" | "done" | "error";
+}
+
+function generateIdempotencyKey(): string {
+  return `post_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+}
 
 export default function CreatePostScreen() {
   const router = useRouter();
-  const { user } = useAuth();
+  const { country } = useSelectedCountry();
 
+  const idempotencyKeyRef = useRef<string>(generateIdempotencyKey());
+  const submittingRef = useRef<boolean>(false);
+
+  const [photos, setPhotos] = useState<PhotoItem[]>([]);
   const [title, setTitle] = useState("");
   const [caption, setCaption] = useState("");
-  const [destinationName, setDestinationName] = useState("");
-  const [category, setCategory] = useState(POST_CATEGORIES[0].id);
+  const [locationName, setLocationName] = useState("");
+  const [locationResults, setLocationResults] = useState<AverraLocation[]>([]);
+  const [coords, setCoords] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [showMapPicker, setShowMapPicker] = useState(false);
+
+  const [category, setCategory] = useState(CATEGORIES[0].id);
+  const [tagInput, setTagInput] = useState("");
+  const [tags, setTags] = useState<string[]>([]);
+
+  const [includedText, setIncludedText] = useState("");
+  const [notIncludedText, setNotIncludedText] = useState("");
+  const [safetyText, setSafetyText] = useState("");
+  const [bestTime, setBestTime] = useState("");
+
+  const [isHiddenGem, setIsHiddenGem] = useState(false);
+  const [isPublicPost, setIsPublicPost] = useState(true);
   const [locationPrivacy, setLocationPrivacy] = useState("public_exact");
 
-  const [images, setImages] = useState<Array<{ uri: string }>>([]);
-  const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState("");
+  const [toast, setToast] = useState<{ visible: boolean; message: string; type: "success" | "error" | "info" }>({
+    visible: false,
+    message: "",
+    type: "info",
+  });
 
-  const pickImages = async () => {
+  const showToast = (message: string, type: "success" | "error" | "info" = "info") => {
+    setToast({ visible: true, message, type });
+  };
+
+  const uploadSinglePhoto = async (localUri: string) => {
     try {
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
-        allowsMultipleSelection: true,
-        selectionLimit: 10,
+      const uploaded = await postService.uploadImage(localUri);
+      setPhotos((prev) =>
+        prev.map((p) =>
+          p.localUri === localUri
+            ? { ...p, uploadedUrl: uploaded.url, publicId: uploaded.publicId, status: "done" }
+            : p
+        )
+      );
+    } catch {
+      setPhotos((prev) =>
+        prev.map((p) => (p.localUri === localUri ? { ...p, status: "error" } : p))
+      );
+    }
+  };
+
+  const addAssetsAndUpload = (uris: string[]) => {
+    const remainingSlots = Math.max(0, 10 - photos.length);
+    const selected = uris.slice(0, remainingSlots);
+    if (selected.length === 0) {
+      showToast("Maximum 10 photos allowed.", "info");
+      return;
+    }
+    const newItems: PhotoItem[] = selected.map((uri) => ({
+      localUri: uri,
+      status: "uploading",
+    }));
+    setPhotos((prev) => [...prev, ...newItems]);
+    selected.forEach((uri) => {
+      uploadSinglePhoto(uri);
+    });
+  };
+
+  const handleTakePhoto = async () => {
+    try {
+      const perm = await ImagePicker.requestCameraPermissionsAsync();
+      if (perm.status !== "granted") {
+        showToast("Camera permission is required to take a photo.", "error");
+        return;
+      }
+      const res = await ImagePicker.launchCameraAsync({
+        mediaTypes: ["images"],
         quality: 0.8,
       });
-
-      if (!result.canceled && result.assets) {
-        const newImages = result.assets.map((asset) => ({
-          uri: asset.uri,
-        }));
-        setImages((prev) => [...prev, ...newImages]);
+      if (!res.canceled && res.assets?.[0]) {
+        addAssetsAndUpload([res.assets[0].uri]);
       }
-    } catch (err) {
-      Alert.alert("Error", "Failed to pick images");
+    } catch {
+      showToast("Could not open camera.", "error");
     }
   };
 
-  const removeImage = (index: number) => {
-    setImages(images.filter((_, i) => i !== index));
+  const handleChooseFromGallery = async () => {
+    try {
+      const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (perm.status !== "granted") {
+        showToast("Gallery permission is required to choose photos.", "error");
+        return;
+      }
+      const res = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsMultipleSelection: true,
+        selectionLimit: Math.max(1, 10 - photos.length),
+        quality: 0.8,
+      });
+      if (!res.canceled && res.assets?.length) {
+        addAssetsAndUpload(res.assets.map((a) => a.uri));
+      }
+    } catch {
+      showToast("Could not open photo library.", "error");
+    }
   };
 
-  const handleSubmit = async () => {
-    if (!title.trim() || !caption.trim()) {
-      setError("Please enter a title and caption.");
+  const removePhoto = (index: number) => {
+    setPhotos((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const movePhotoLeft = (index: number) => {
+    if (index <= 0) return;
+    setPhotos((prev) => {
+      const copy = [...prev];
+      const temp = copy[index - 1];
+      copy[index - 1] = copy[index];
+      copy[index] = temp;
+      return copy;
+    });
+  };
+
+  const handleLocationSearch = async (text: string) => {
+    setLocationName(text);
+    if (text.trim().length < 2) {
+      setLocationResults([]);
+      return;
+    }
+    try {
+      const res = await locationService.searchLocations({ query: text.trim(), limit: 5 });
+      setLocationResults(res.locations || []);
+    } catch {
+      setLocationResults([]);
+    }
+  };
+
+  const handleUseCurrentLocation = async () => {
+    try {
+      const perm = await Location.requestForegroundPermissionsAsync();
+      if (perm.status !== "granted") {
+        showToast("Location permission denied.", "error");
+        return;
+      }
+      const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+      const next = { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
+      setCoords(next);
+      setShowMapPicker(true);
+      const geo = await Location.reverseGeocodeAsync(next).catch(() => []);
+      if (geo?.[0]) {
+        const place = [geo[0].name, geo[0].city, geo[0].country].filter(Boolean).join(", ");
+        if (place) setLocationName(place);
+      }
+      showToast("Current location selected", "success");
+    } catch {
+      showToast("Could not fetch current location.", "error");
+    }
+  };
+
+  const addTag = () => {
+    const cleaned = tagInput.trim().replace(/^#/, "");
+    if (!cleaned || tags.length >= 10) return;
+    if (!tags.includes(cleaned)) {
+      setTags((prev) => [...prev, cleaned]);
+    }
+    setTagInput("");
+  };
+
+  const isUploadingAny = photos.some((p) => p.status === "uploading");
+  const uploadedPhotos = photos.filter((p) => p.status === "done" && p.uploadedUrl);
+
+  const isFormValid = useMemo(() => {
+    return (
+      title.trim().length >= 3 &&
+      caption.trim().length >= 10 &&
+      uploadedPhotos.length > 0 &&
+      !isUploadingAny
+    );
+  }, [title, caption, uploadedPhotos.length, isUploadingAny]);
+
+  const submitPost = async (asDraft: boolean) => {
+    if (submittingRef.current) return;
+    if (!asDraft && !isFormValid) {
+      showToast("Add at least 1 photo, a title, and a description.", "error");
       return;
     }
 
-    if (images.length === 0) {
-      setError("At least one photo is required.");
-      return;
-    }
-
+    submittingRef.current = true;
     setSubmitting(true);
-    setError("");
 
     try {
-      const uploadedImages = images.map((img, index) => ({
-        url: img.uri,
-        publicId: `averra_post_${Date.now()}_${index}`,
-        caption: "",
-        order: index,
-      }));
+      const splitLines = (raw: string) =>
+        raw
+          .split("\n")
+          .map((s) => s.trim())
+          .filter(Boolean);
 
       await postService.createPost({
-        title: title.trim(),
-        caption: caption.trim(),
-        destinationName: destinationName.trim() || undefined,
+        title: title.trim() || "Untitled Draft",
+        caption: caption.trim() || "Draft description",
+        locationName: locationName.trim() || undefined,
+        destinationName: locationName.trim() || country.name,
+        countryName: country.name,
+        countryCode: country.code,
+        coordinates: coords || undefined,
+        locationPrivacy: isPublicPost ? locationPrivacy : "private",
         category,
-        images: uploadedImages,
-        locationPrivacy,
-        status: "published",
-        isDraft: false,
+        images: uploadedPhotos.map((p, idx) => ({
+          url: p.uploadedUrl!,
+          thumbnailUrl: p.uploadedUrl!,
+          publicId: p.publicId,
+          order: idx,
+        })),
+        hashtags: tags,
+        included: splitLines(includedText),
+        notIncluded: splitLines(notIncludedText),
+        safetyDetails: splitLines(safetyText),
+        travelInfo: bestTime.trim() ? { bestTimeToVisit: bestTime.trim() } : undefined,
+        isHiddenGem,
+        status: asDraft ? "draft" : isPublicPost ? "published" : "private",
+        isDraft: asDraft,
+        idempotencyKey: idempotencyKeyRef.current,
       });
 
-      Alert.alert("Success", "Your post has been published.");
-      router.replace("/discover");
+      showToast(asDraft ? "Draft saved" : "Post published!", "success");
+      setTimeout(() => {
+        (router as any).replace("/profile");
+      }, 500);
     } catch (err: any) {
-      setError(err?.response?.data?.message || "Failed to create post. Please try again.");
+      showToast(err?.response?.data?.message || "Failed to publish post.", "error");
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   };
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      style={styles.container}
-    >
-      <ScrollView
-        contentContainerStyle={styles.contentContainer}
-        showsVerticalScrollIndicator={false}
+    <SafeAreaView style={styles.screen} edges={["top"]}>
+      <HeaderBar title="Share Discovery" onBack={() => router.back()} />
+
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        style={styles.flex}
       >
-        <View style={styles.header}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => router.back()}
-          >
-            <Ionicons name="chevron-back-outline" size={24} color={Colors.primary} />
-          </TouchableOpacity>
-          <Text style={styles.screenTitle}>Create Post</Text>
-        </View>
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          {/* Photos */}
+          <View style={styles.card}>
+            <Text style={styles.sectionTitle}>Photos ({photos.length}/10)</Text>
+            <View style={styles.photoActionRow}>
+              <View style={{ flex: 1 }}>
+                <AppButton
+                  label="Take photo"
+                  variant="secondary"
+                  size="small"
+                  onPress={handleTakePhoto}
+                />
+              </View>
+              <View style={{ flex: 1 }}>
+                <AppButton
+                  label="Choose gallery"
+                  variant="secondary"
+                  size="small"
+                  onPress={handleChooseFromGallery}
+                />
+              </View>
+            </View>
 
-        {error ? (
-          <View style={styles.errorContainer}>
-            <Text style={styles.errorText}>{error}</Text>
+            {photos.length > 0 ? (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.thumbRow}>
+                {photos.map((photo, idx) => (
+                  <View key={`${photo.localUri}-${idx}`} style={styles.thumbWrap}>
+                    <Image source={photo.localUri} style={styles.thumbImg} contentFit="cover" />
+                    {photo.status === "uploading" ? (
+                      <View style={styles.thumbOverlay}>
+                        <ActivityIndicator color={Colors.warmCream} />
+                      </View>
+                    ) : null}
+                    {photo.status === "error" ? (
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel="Retry upload"
+                        onPress={() => {
+                          setPhotos((prev) =>
+                            prev.map((p, i) => (i === idx ? { ...p, status: "uploading" } : p))
+                          );
+                          uploadSinglePhoto(photo.localUri);
+                        }}
+                        style={styles.thumbOverlay}
+                      >
+                        <Feather name="refresh-cw" size={18} color={Colors.warmCream} />
+                        <Text style={styles.retryText}>Retry</Text>
+                      </Pressable>
+                    ) : null}
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Remove photo"
+                      onPress={() => removePhoto(idx)}
+                      style={styles.removeBtn}
+                    >
+                      <Feather name="x" size={14} color={Colors.textOnDark} />
+                    </Pressable>
+                    {idx > 0 ? (
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel="Move photo earlier"
+                        onPress={() => movePhotoLeft(idx)}
+                        style={styles.reorderBtn}
+                      >
+                        <Feather name="chevron-left" size={14} color={Colors.textOnDark} />
+                      </Pressable>
+                    ) : null}
+                  </View>
+                ))}
+              </ScrollView>
+            ) : null}
           </View>
-        ) : null}
 
-        {/* Media Section */}
-        <View style={styles.section}>
-          <View style={styles.sectionHeaderRow}>
-            <Text style={styles.sectionTitle}>Photos</Text>
-            <TouchableOpacity
-              style={styles.uploadButton}
-              onPress={pickImages}
-            >
-              <Ionicons name="image-outline" size={20} color={Colors.primary} />
-              <Text style={styles.uploadButtonText}>Add Photos</Text>
-            </TouchableOpacity>
+          {/* Title & Description */}
+          <View style={styles.card}>
+            <AppInput
+              label="Title *"
+              placeholder="e.g. Secret Bamboo Waterfall"
+              value={title}
+              onChangeText={setTitle}
+            />
+            <View>
+              <View style={styles.counterRow}>
+                <Text style={styles.fieldLabel}>Description *</Text>
+                <Text style={styles.counterText}>{caption.length}/500</Text>
+              </View>
+              <TextInput
+                style={styles.textArea}
+                placeholder="Describe the route, atmosphere, and what makes it special..."
+                placeholderTextColor={Colors.textMuted}
+                multiline
+                maxLength={500}
+                value={caption}
+                onChangeText={setCaption}
+              />
+            </View>
           </View>
 
-          {images.length > 0 ? (
-            <View style={styles.imagesGrid}>
-              {images.map((img, index) => (
-                <View key={index} style={styles.imageItem}>
-                  <Image
-                    source={{ uri: img.uri }}
-                    style={styles.imagePreview}
-                  />
-                  <TouchableOpacity
-                    style={styles.removeImageBtn}
-                    onPress={() => removeImage(index)}
+          {/* Location */}
+          <View style={styles.card}>
+            <Text style={styles.sectionTitle}>Location</Text>
+            <AppInput
+              label="Place or city"
+              placeholder="Search or enter location name"
+              value={locationName}
+              onChangeText={handleLocationSearch}
+            />
+            {locationResults.length > 0 ? (
+              <View style={styles.locResults}>
+                {locationResults.map((loc) => (
+                  <Pressable
+                    key={loc._id || loc.id}
+                    onPress={() => {
+                      setLocationName(`${loc.name}, ${loc.countryName}`);
+                      setLocationResults([]);
+                      if (loc.coordinates?.coordinates?.length === 2) {
+                        setCoords({
+                          longitude: loc.coordinates.coordinates[0],
+                          latitude: loc.coordinates.coordinates[1],
+                        });
+                      }
+                    }}
+                    style={styles.locResultRow}
                   >
-                    <Ionicons name="trash-outline" size={16} color={Colors.error} />
-                  </TouchableOpacity>
-                </View>
+                    <Feather name="map-pin" size={14} color={Colors.forestGreen} />
+                    <Text style={styles.locResultText}>
+                      {loc.name}, {loc.countryName}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+            ) : null}
+
+            <View style={styles.photoActionRow}>
+              <View style={{ flex: 1 }}>
+                <AppButton
+                  label="Use current location"
+                  variant="secondary"
+                  size="small"
+                  onPress={handleUseCurrentLocation}
+                />
+              </View>
+              <View style={{ flex: 1 }}>
+                <AppButton
+                  label={showMapPicker ? "Hide map" : "Pick on map"}
+                  variant="secondary"
+                  size="small"
+                  onPress={() => {
+                    if (!coords) {
+                      setCoords({ latitude: 20.5937, longitude: 78.9629 });
+                    }
+                    setShowMapPicker((v) => !v);
+                  }}
+                />
+              </View>
+            </View>
+
+            {showMapPicker && coords ? (
+              <View style={styles.mapWrap}>
+                <MapView
+                  style={styles.map}
+                  initialRegion={{
+                    latitude: coords.latitude,
+                    longitude: coords.longitude,
+                    latitudeDelta: 0.05,
+                    longitudeDelta: 0.05,
+                  }}
+                >
+                  <Marker
+                    draggable
+                    coordinate={coords}
+                    onDragEnd={(e) => setCoords(e.nativeEvent.coordinate)}
+                  />
+                </MapView>
+                <Text style={styles.mapHint}>Drag the pin to fine-tune coordinates.</Text>
+              </View>
+            ) : null}
+          </View>
+
+          {/* Category & Tags */}
+          <View style={styles.card}>
+            <Text style={styles.sectionTitle}>Category</Text>
+            <View style={styles.chipGrid}>
+              {CATEGORIES.map((cat) => (
+                <AppChip
+                  key={cat.id}
+                  label={cat.label}
+                  selected={category === cat.id}
+                  onPress={() => setCategory(cat.id)}
+                />
               ))}
             </View>
-          ) : (
-            <View style={styles.emptyImages}>
-              <Ionicons name="camera-outline" size={48} color={Colors.textSecondary} />
-              <Text style={styles.emptyImagesText}>No photos added yet</Text>
+
+            <Text style={styles.sectionTitle}>Tags ({tags.length}/10)</Text>
+            <View style={styles.tagInputRow}>
+              <View style={{ flex: 1 }}>
+                <AppInput
+                  label="Add tag"
+                  placeholder="e.g. sunrise, trek"
+                  value={tagInput}
+                  onChangeText={setTagInput}
+                  onSubmitEditing={addTag}
+                />
+              </View>
+              <AppButton fullWidth={false} size="medium" label="Add" onPress={addTag} />
             </View>
-          )}
-        </View>
+            {tags.length > 0 ? (
+              <View style={styles.chipGrid}>
+                {tags.map((t) => (
+                  <AppChip
+                    key={t}
+                    label={`#${t} ×`}
+                    selected
+                    onPress={() => setTags((prev) => prev.filter((item) => item !== t))}
+                  />
+                ))}
+              </View>
+            ) : null}
+          </View>
 
-        {/* Title Section */}
-        <View style={styles.section}>
-          <Input
-            label="Title *"
-            value={title}
-            onChangeText={setTitle}
-            placeholder="What did you discover?"
-          />
-        </View>
+          {/* Optional Details */}
+          <View style={styles.card}>
+            <Text style={styles.sectionTitle}>Helpful Details (Optional)</Text>
+            <AppInput
+              label="Best time to visit"
+              placeholder="e.g. October to February, early morning"
+              value={bestTime}
+              onChangeText={setBestTime}
+            />
+            <AppInput
+              label="What's included (one per line)"
+              placeholder="Local guide, drinking water..."
+              value={includedText}
+              onChangeText={setIncludedText}
+              multiline
+            />
+            <AppInput
+              label="What's not included (one per line)"
+              placeholder="Transport, entry tickets..."
+              value={notIncludedText}
+              onChangeText={setNotIncludedText}
+              multiline
+            />
+            <AppInput
+              label="Safety info (one per line)"
+              placeholder="Slippery rocks after rain..."
+              value={safetyText}
+              onChangeText={setSafetyText}
+              multiline
+            />
+          </View>
 
-        {/* Caption Section */}
-        <View style={styles.section}>
-          <Text style={styles.fieldLabel}>Caption</Text>
-          <TextInput
-            style={styles.captionInput}
-            value={caption}
-            onChangeText={setCaption}
-            placeholder="Share your travel story..."
-            multiline
-            numberOfLines={5}
-          />
-        </View>
-
-        {/* Destination Section */}
-        <View style={styles.section}>
-          <Input
-            label="Destination (Optional)"
-            value={destinationName}
-            onChangeText={setDestinationName}
-            placeholder="Tag a location or hidden gem"
-          />
-        </View>
-
-        {/* Category Section */}
-        <View style={styles.section}>
-          <Text style={styles.fieldLabel}>Category</Text>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.categoryScroll}
-          >
-            {POST_CATEGORIES.map((cat) => (
-              <TouchableOpacity
-                key={cat.id}
-                style={[
-                  styles.categoryChip,
-                  category === cat.id && styles.categoryChipActive,
-                ]}
-                onPress={() => setCategory(cat.id)}
-              >
-                <Text style={[
-                  styles.categoryChipText,
-                  category === cat.id && styles.categoryChipTextActive,
-                ]}>
-                  {cat.label}
+          {/* Hidden Gem & Privacy */}
+          <View style={styles.card}>
+            <View style={styles.switchRow}>
+              <View style={{ flex: 1, paddingRight: Spacing.two }}>
+                <Text style={styles.switchTitle}>Hidden Gem</Text>
+                <Text style={styles.switchSub}>
+                  This place is not a well-known tourist spot
                 </Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
-        </View>
+              </View>
+              <Switch
+                value={isHiddenGem}
+                onValueChange={setIsHiddenGem}
+                trackColor={{ false: Colors.border, true: Colors.sageGreen }}
+                thumbColor={isHiddenGem ? Colors.forestGreen : Colors.surface}
+              />
+            </View>
 
-        {/* Privacy Section */}
-        <View style={styles.section}>
-          <Text style={styles.fieldLabel}>Location Privacy</Text>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.privacyScroll}
-          >
-            {[
-              { value: "public_exact", label: "Public" },
-              { value: "public_approximate", label: "Approximate" },
-              { value: "private", label: "Private" },
-            ].map((opt) => (
-              <TouchableOpacity
-                key={opt.value}
-                style={[
-                  styles.privacyChip,
-                  locationPrivacy === opt.value && styles.privacyChipActive,
-                ]}
-                onPress={() => setLocationPrivacy(opt.value)}
-              >
-                <Text style={[
-                  styles.privacyChipText,
-                  locationPrivacy === opt.value && styles.privacyChipTextActive,
-                ]}>
-                  {opt.label}
+            <View style={styles.switchRow}>
+              <View style={{ flex: 1, paddingRight: Spacing.two }}>
+                <Text style={styles.switchTitle}>Public Post</Text>
+                <Text style={styles.switchSub}>
+                  {isPublicPost ? "Visible to all explorers" : "Only visible on your profile"}
                 </Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
-        </View>
+              </View>
+              <Switch
+                value={isPublicPost}
+                onValueChange={setIsPublicPost}
+                trackColor={{ false: Colors.border, true: Colors.sageGreen }}
+                thumbColor={isPublicPost ? Colors.forestGreen : Colors.surface}
+              />
+            </View>
 
-        {/* Submit Button */}
-        <View style={styles.submitContainer}>
-          <Button
-            title="Publish Post"
-            onPress={handleSubmit}
-            loading={submitting}
-          />
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+            <Text style={styles.fieldLabel}>Location privacy</Text>
+            <View style={styles.chipGrid}>
+              {LOCATION_PRIVACY_OPTIONS.map((opt) => (
+                <AppChip
+                  key={opt.id}
+                  label={opt.label}
+                  selected={locationPrivacy === opt.id}
+                  onPress={() => setLocationPrivacy(opt.id)}
+                />
+              ))}
+            </View>
+          </View>
+
+          {/* Submit Buttons */}
+          <View style={styles.submitRow}>
+            <AppButton
+              label="Publish Post"
+              loading={submitting}
+              disabled={!isFormValid}
+              onPress={() => submitPost(false)}
+            />
+            <AppButton
+              label="Save Draft"
+              variant="secondary"
+              disabled={submitting || isUploadingAny}
+              onPress={() => submitPost(true)}
+            />
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+
+      <Toast
+        visible={toast.visible}
+        message={toast.message}
+        variant={toast.type}
+        onDismiss={() => setToast((prev) => ({ ...prev, visible: false }))}
+      />
+
+      <TouristBottomNav activeTab="create" />
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
     backgroundColor: Colors.background,
   },
-  contentContainer: {
-    paddingHorizontal: Spacing.four,
+  flex: {
+    flex: 1,
+  },
+  content: {
+    padding: Spacing.three,
+    gap: Spacing.three,
     paddingBottom: Spacing.six,
   },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingTop: Spacing.four,
-    marginBottom: Spacing.four,
-  },
-  backButton: {
-    padding: Spacing.one,
-    marginRight: Spacing.two,
-  },
-  screenTitle: {
-    fontSize: 20,
-    fontWeight: "800",
-    color: Colors.textPrimary,
-  },
-  section: {
-    marginBottom: Spacing.five,
-  },
-  sectionHeaderRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: Spacing.three,
+  card: {
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: BorderRadius.card,
+    padding: Spacing.three,
+    gap: Spacing.two,
   },
   sectionTitle: {
-    fontSize: 14,
-    fontWeight: "700",
+    ...Typography.h3,
     color: Colors.textPrimary,
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
   },
   fieldLabel: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: Colors.textSecondary,
-    marginBottom: Spacing.one,
+    ...Typography.label,
+    color: Colors.textPrimary,
   },
-  uploadButton: {
+  photoActionRow: {
     flexDirection: "row",
+    gap: Spacing.two,
+  },
+  thumbRow: {
+    marginTop: Spacing.one,
+  },
+  thumbWrap: {
+    width: 96,
+    height: 96,
+    borderRadius: BorderRadius.small,
+    overflow: "hidden",
+    marginRight: Spacing.one,
+    position: "relative",
+    backgroundColor: Colors.surfaceMuted,
+  },
+  thumbImg: {
+    width: "100%",
+    height: "100%",
+  },
+  thumbOverlay: {
+    position: "absolute",
+    inset: 0,
+    backgroundColor: "rgba(18, 53, 36, 0.65)",
     alignItems: "center",
+    justifyContent: "center",
+    gap: 2,
+  },
+  retryText: {
+    ...Typography.caption,
+    color: Colors.warmCream,
+  },
+  removeBtn: {
+    position: "absolute",
+    top: 4,
+    right: 4,
+    width: 24,
+    height: 24,
+    borderRadius: BorderRadius.round,
+    backgroundColor: "rgba(18, 53, 36, 0.8)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  reorderBtn: {
+    position: "absolute",
+    bottom: 4,
+    left: 4,
+    width: 24,
+    height: 24,
+    borderRadius: BorderRadius.round,
+    backgroundColor: "rgba(18, 53, 36, 0.8)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  counterRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 4,
+  },
+  counterText: {
+    ...Typography.caption,
+    color: Colors.textSecondary,
+  },
+  textArea: {
     backgroundColor: Colors.surfaceMuted,
     borderWidth: 1,
     borderColor: Colors.border,
-    borderRadius: BorderRadius.medium,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
-    gap: Spacing.two,
-    alignSelf: "flex-start",
+    borderRadius: BorderRadius.card,
+    padding: Spacing.two,
+    minHeight: 96,
+    textAlignVertical: "top",
+    ...Typography.body,
+    color: Colors.textPrimary,
   },
-  uploadButtonText: {
-    fontSize: 13,
-    fontWeight: "600",
-    color: Colors.primary,
+  locResults: {
+    backgroundColor: Colors.surfaceMuted,
+    borderRadius: BorderRadius.small,
+    borderWidth: 1,
+    borderColor: Colors.border,
   },
-  imagesGrid: {
+  locResultRow: {
     flexDirection: "row",
-    flexWrap: "wrap",
-    gap: Spacing.two,
+    alignItems: "center",
+    gap: Spacing.one,
+    padding: Spacing.two,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.borderLight,
   },
-  imageItem: {
-    width: 110,
-    height: 110,
-    position: "relative",
-    borderRadius: BorderRadius.medium,
+  locResultText: {
+    ...Typography.body,
+    color: Colors.textPrimary,
+  },
+  mapWrap: {
+    borderRadius: BorderRadius.card,
     overflow: "hidden",
     borderWidth: 1,
     borderColor: Colors.border,
   },
-  imagePreview: {
+  map: {
     width: "100%",
-    height: "100%",
+    height: 180,
   },
-  removeImageBtn: {
-    position: "absolute",
-    top: 4,
-    right: 4,
-    backgroundColor: "rgba(0,0,0,0.6)",
-    borderRadius: 12,
-    padding: 4,
+  mapHint: {
+    ...Typography.caption,
+    color: Colors.textSecondary,
+    padding: Spacing.one,
   },
-  emptyImages: {
+  chipGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: Spacing.one,
+  },
+  tagInputRow: {
+    flexDirection: "row",
+    alignItems: "flex-end",
+    gap: Spacing.two,
+  },
+  switchRow: {
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    padding: Spacing.six,
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: BorderRadius.medium,
-    borderStyle: "dashed",
+    justifyContent: "space-between",
+    paddingVertical: Spacing.half,
   },
-  emptyImagesText: {
-    marginTop: Spacing.two,
-    fontSize: 13,
+  switchTitle: {
+    ...Typography.label,
+    color: Colors.textPrimary,
+  },
+  switchSub: {
+    ...Typography.caption,
     color: Colors.textSecondary,
   },
-  captionInput: {
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: BorderRadius.medium,
-    padding: Spacing.three,
-    textAlignVertical: "top",
-    color: Colors.textPrimary,
-    minHeight: 120,
-  },
-  categoryScroll: {
+  submitRow: {
     gap: Spacing.two,
-    paddingBottom: 4,
-  },
-  categoryChip: {
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.one,
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: BorderRadius.round,
-  },
-  categoryChipActive: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
-  },
-  categoryChipText: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: Colors.textPrimary,
-  },
-  categoryChipTextActive: {
-    color: Colors.textOnPrimary,
-  },
-  privacyScroll: {
-    gap: Spacing.two,
-    paddingBottom: 4,
-  },
-  privacyChip: {
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.one,
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: BorderRadius.round,
-  },
-  privacyChipActive: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
-  },
-  privacyChipText: {
-    fontSize: 11,
-    fontWeight: "600",
-    color: Colors.textPrimary,
-  },
-  privacyChipTextActive: {
-    color: Colors.textOnPrimary,
-  },
-  submitContainer: {
-    marginTop: Spacing.four,
-  },
-  errorContainer: {
-    backgroundColor: Colors.errorLight,
-    borderRadius: BorderRadius.small,
-    padding: Spacing.three,
-    marginBottom: Spacing.three,
-    borderWidth: 1,
-    borderColor: Colors.error,
-  },
-  errorText: {
-    fontSize: 13,
-    color: Colors.error,
-    textAlign: "center",
   },
 });

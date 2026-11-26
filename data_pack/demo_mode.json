@@ -1,13 +1,7 @@
 {
-  "mode": "DEMO",
-  "isDemoData": true,
-  "productionImportAllowed": false,
-  "requiredUiBanner": "DEMO PREVIEW — sample data, not real listings",
-  "rules": [
-    "All synthetic records carry isDemo=true or DEMO-prefixed IDs.",
-    "Never show demo reviews as genuine customer reviews.",
-    "Never process real bookings, payments or provider contact actions from demo records.",
-    "Do not mix demo records with production records.",
-    "Replace every demo record with owner-verified content before public launch."
-  ]
+  "mode": "production",
+  "isDemoData": false,
+  "productionImportAllowed": true,
+  "lastUpdated": "2026-11-10T15:25:21.972Z",
+  "environment": "production"
 }

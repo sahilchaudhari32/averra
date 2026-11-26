@@ -8,6 +8,7 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import { AdminHeaderNav } from "@/components/AdminHeaderNav";
 import { Button } from "@/components/Button";
@@ -75,7 +76,7 @@ export default function AdminReportsScreen() {
   };
 
   return (
-    <View style={styles.screenWrapper}>
+    <SafeAreaView style={[styles.screenWrapper, { backgroundColor: Colors.surface }]} edges={["top"]}>
       <AdminHeaderNav activeSection="reports" />
 
       <ScrollView
@@ -208,7 +209,7 @@ export default function AdminReportsScreen() {
           </View>
         </View>
       </Modal>
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -219,6 +220,7 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
+    backgroundColor: Colors.background,
   },
   content: {
     paddingHorizontal: Spacing.four,

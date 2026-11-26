@@ -31,6 +31,23 @@ const postSchema = new mongoose.Schema(
       trim: true,
       default: "",
     },
+    countryName: {
+      type: String,
+      trim: true,
+      default: "",
+      index: true,
+    },
+    countryCode: {
+      type: String,
+      trim: true,
+      default: "",
+      index: true,
+    },
+    isHiddenGem: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
     locationId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Location",
@@ -86,6 +103,19 @@ const postSchema = new mongoose.Schema(
       entryFee: { type: String, default: "" },
       accessibility: { type: String, default: "" },
       safetyInformation: { type: String, default: "" },
+    },
+    included: [{ type: String, trim: true }],
+    notIncluded: [{ type: String, trim: true }],
+    safetyDetails: [{ type: String, trim: true }],
+    ratingAverage: {
+      type: Number,
+      default: 4.8,
+      min: 0,
+      max: 5,
+    },
+    reviewCount: {
+      type: Number,
+      default: 0,
     },
     status: {
       type: String,

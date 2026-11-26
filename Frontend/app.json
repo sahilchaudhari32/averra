@@ -6,12 +6,20 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "frontend",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "ios": {
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "com.averra.travel",
+      "versionCode": 1,
       "usesCleartextTraffic": true,
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "CAMERA",
+        "READ_MEDIA_IMAGES"
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#123524",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -32,6 +40,19 @@
           "backgroundColor": "#123524",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 160
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "AVERRA uses your location to show nearby travel spots and hidden gems."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "AVERRA needs access to your photos to share travel discoveries.",
+          "cameraPermission": "AVERRA needs camera access to take photos of places you visit."
         }
       ],
       "expo-secure-store",

@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import Collection from "../models/collection.model.js";
 import Bookmark from "../models/bookmark.model.js";
 import Location from "../models/location.model.js";
@@ -7,7 +8,7 @@ export const collectionService = {
   async createCollection({ userId, name, description, coverImage, isPublic, isShareable }) {
     let shareToken = "";
     if (isShareable || isPublic) {
-      shareToken = require("crypto").randomBytes(16).toString("hex");
+      shareToken = crypto.randomBytes(16).toString("hex");
     }
 
     const collection = await Collection.create({
@@ -72,7 +73,7 @@ export const collectionService = {
 
     if (updates.isShareable || updates.isPublic) {
       if (!collection.shareToken) {
-        collection.shareToken = require("crypto").randomBytes(16).toString("hex");
+        collection.shareToken = crypto.randomBytes(16).toString("hex");
       }
     }
 

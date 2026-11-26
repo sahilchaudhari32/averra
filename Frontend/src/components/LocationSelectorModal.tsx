@@ -183,9 +183,9 @@ export const LocationSelectorModal: React.FC<LocationSelectorModalProps> = ({
                   >
                     <View style={styles.itemIcon}>
                       <Ionicons
-                        name={item.isDemo ? "flask-outline" : "business"}
+                        name="business"
                         size={18}
-                        color={item.isDemo ? Colors.warning : Colors.primary}
+                        color={Colors.primary}
                       />
                     </View>
                     <View style={{ flex: 1 }}>
@@ -193,11 +193,6 @@ export const LocationSelectorModal: React.FC<LocationSelectorModalProps> = ({
                         <Text style={[styles.itemName, isSelected && styles.itemNameSelected]}>
                           {item.name}
                         </Text>
-                        {item.isDemo && (
-                          <View style={styles.demoPill}>
-                            <Text style={styles.demoPillText}>Demo</Text>
-                          </View>
-                        )}
                       </View>
                       <Text style={styles.itemCountry}>
                         {item.countryName} • {item.shortDescription}

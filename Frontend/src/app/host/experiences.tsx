@@ -8,6 +8,7 @@ import {
 } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorMessage } from "@/components/ErrorMessage";
@@ -60,7 +61,7 @@ export default function HostExperiencesScreen() {
   });
 
   return (
-    <View style={styles.screenWrapper}>
+    <SafeAreaView style={[styles.screenWrapper, { backgroundColor: Colors.surface }]} edges={["top"]}>
       <View style={styles.header}>
         <View style={styles.headerTitleRow}>
           <View>
@@ -180,7 +181,7 @@ export default function HostExperiencesScreen() {
       </ScrollView>
 
       <InsiderBottomNav currentTab="listings" />
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -191,7 +192,7 @@ const styles = StyleSheet.create({
   },
   header: {
     backgroundColor: Colors.surface,
-    paddingTop: 48,
+    paddingTop: Spacing.two,
     paddingBottom: Spacing.three,
     paddingHorizontal: Spacing.four,
     borderBottomWidth: 1,
@@ -255,6 +256,7 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
+    backgroundColor: Colors.background,
   },
   content: {
     paddingHorizontal: Spacing.four,

@@ -12,9 +12,11 @@ import {
 } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Button } from "@/components/Button";
 import { Input } from "@/components/Input";
+import { TouristBottomNav } from "@/components/TouristBottomNav";
 import { useAuth } from "@/context/AuthContext";
 import { collectionService } from "@/services/collectionService";
 import { Colors, Spacing, BorderRadius, Shadow } from "@/constants/theme";
@@ -83,7 +85,7 @@ export default function CollectionsScreen() {
   }
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: Colors.surface }]} edges={["top"]}>
       <View style={styles.header}>
         <TouchableOpacity
           style={styles.backButton}
@@ -124,7 +126,7 @@ export default function CollectionsScreen() {
         </View>
       )}
 
-      <ScrollView contentContainerStyle={styles.contentContainer}>
+      <ScrollView style={{ flex: 1, backgroundColor: Colors.background }} contentContainerStyle={styles.contentContainer}>
         {collections.length === 0 ? (
           <View style={styles.emptyContainer}>
             <Ionicons name="folder-open-outline" size={64} color={Colors.textSecondary} />
@@ -179,37 +181,8 @@ export default function CollectionsScreen() {
         )}
       </ScrollView>
 
-      <View style={styles.bottomNav}>
-        <TouchableOpacity
-          style={styles.navItem}
-          onPress={() => (router as any).push("/discover")}
-        >
-          <Ionicons name="compass-outline" size={26} color={Colors.textSecondary} />
-          <Text style={styles.navLabel}>Explore</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.navItem}
-          onPress={() => (router as any).push("/create")}
-        >
-          <Ionicons name="add-circle-outline" size={26} color={Colors.textSecondary} />
-          <Text style={styles.navLabel}>Create</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.navItem, styles.navItemActive]}
-          onPress={() => (router as any).push("/saved")}
-        >
-          <Ionicons name="bookmark-outline" size={26} color={Colors.primary} />
-          <Text style={[styles.navLabel, styles.navLabelActive]}>Saved</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.navItem}
-          onPress={() => (router as any).push("/profile")}
-        >
-          <Ionicons name="person-outline" size={26} color={Colors.textSecondary} />
-          <Text style={styles.navLabel}>Profile</Text>
-        </TouchableOpacity>
-      </View>
-    </View>
+      <TouristBottomNav currentTab="saved" />
+    </SafeAreaView>
   );
 }
 
@@ -223,8 +196,8 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     paddingHorizontal: Spacing.four,
-    paddingTop: Spacing.five,
-    paddingBottom: Spacing.four,
+    paddingTop: Spacing.two,
+    paddingBottom: Spacing.three,
     backgroundColor: Colors.surface,
     borderBottomWidth: 1,
     borderBottomColor: Colors.border,

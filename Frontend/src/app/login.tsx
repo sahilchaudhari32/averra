@@ -3,418 +3,249 @@ import {
   Image,
   KeyboardAvoidingView,
   Platform,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
-  TouchableOpacity,
   View,
 } from "react-native";
 import { useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import { SafeAreaView } from "react-native-safe-area-context";
+import Animated, { FadeInDown, FadeInUp } from "react-native-reanimated";
 
-import { Button } from "@/components/Button";
-import { Input } from "@/components/Input";
+import { AppButton } from "@/components/ui/AppButton";
+import { AppInput } from "@/components/ui/AppInput";
 import { useAuth } from "@/context/AuthContext";
 import { authService } from "@/services/authService";
 import { formatApiError } from "@/services/api";
-import { resolveApiBaseUrl, setCustomApiBaseUrl } from "@/config/api";
-import { BorderRadius, Colors, Spacing } from "@/constants/theme";
+import { BorderRadius, Colors, Spacing, Typography } from "@/constants/theme";
+
+function validateEmail(email: string) {
+  return /^\S+@\S+\.\S+$/.test(email.trim());
+}
 
 export default function LoginScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [serverError, setServerError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [showServerConfig, setShowServerConfig] = useState(false);
-  const [serverUrl, setServerUrl] = useState(resolveApiBaseUrl());
-  const [serverSuccessMsg, setServerSuccessMsg] = useState("");
 
   const { login } = useAuth();
   const router = useRouter();
 
-  const handleLogin = async () => {
-    if (!email.trim() || !password) {
-      setError("Please enter both email/username and password.");
-      return;
+  const validate = () => {
+    let valid = true;
+    setEmailError("");
+    setPasswordError("");
+    setServerError("");
+
+    if (!email.trim()) {
+      setEmailError("Email or username is required.");
+      valid = false;
+    } else if (email.includes("@") && !validateEmail(email)) {
+      setEmailError("Please enter a valid email address.");
+      valid = false;
     }
-    setError("");
+
+    if (!password) {
+      setPasswordError("Password is required.");
+      valid = false;
+    }
+
+    return valid;
+  };
+
+  const handleLogin = async () => {
+    if (!validate()) return;
     setLoading(true);
     try {
       await login(email.trim(), password);
-      const currentUser = await authService.getMe();
-      if (currentUser?.role === "admin") {
+      const me = await authService.getMe();
+      if (me?.role === "admin") {
         (router as any).replace("/admin/dashboard");
-      } else if (currentUser?.role === "insider") {
+      } else if (me?.role === "insider") {
         (router as any).replace("/host/dashboard");
       } else {
-        (router as any).replace("/");
+        (router as any).replace("/discover");
       }
     } catch (err: any) {
-      setError(formatApiError(err, "Login failed. Please check your credentials."));
+      setServerError(formatApiError(err, "Incorrect email or password. Please try again."));
     } finally {
       setLoading(false);
     }
   };
 
-  const handleSaveServerUrl = () => {
-    setCustomApiBaseUrl(serverUrl.trim());
-    setServerSuccessMsg(`Updated API URL to: ${resolveApiBaseUrl()}`);
-    setTimeout(() => setServerSuccessMsg(""), 3000);
-  };
-
-  const fillDemoAccount = (demoEmail: string, demoPass: string) => {
-    setEmail(demoEmail);
-    setPassword(demoPass);
-    setError("");
-  };
-
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      style={styles.container}
-    >
-      <ScrollView contentContainerStyle={styles.contentContainer} showsVerticalScrollIndicator={false}>
-        <View style={styles.header}>
-          <Image
-            source={require("../../assets/images/averra-mascot.png")}
-            style={styles.mascotLogo}
-            resizeMode="contain"
-            accessibilityLabel="AVERRA mascot"
-          />
-          <Text style={styles.brandTitle}>AVERRA</Text>
-          <Text style={styles.brandTagline}>Discover Beyond the Ordinary</Text>
-        </View>
+    <SafeAreaView style={styles.safe} edges={["top", "bottom", "left", "right"]}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        style={styles.flex}
+      >
+        <ScrollView
+          contentContainerStyle={styles.scroll}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          {/* Logo */}
+          <Animated.View entering={FadeInDown.delay(0).duration(500)} style={styles.logoWrap}>
+            <Image
+              source={require("../../assets/images/averra-mascot.png")}
+              style={styles.logo}
+              resizeMode="contain"
+              accessibilityLabel="AVERRA logo"
+            />
+            <Text style={styles.wordmark}>AVERRA</Text>
+          </Animated.View>
 
-        <View style={styles.formContainer}>
-          <Text style={styles.sectionTitle}>Welcome Back</Text>
-          <Text style={styles.sectionSubtitle}>
-            Sign in to discover authentic local experiences across India
-          </Text>
+          {/* Form card */}
+          <Animated.View entering={FadeInUp.delay(200).duration(400)} style={styles.card}>
+            <Text style={styles.heading}>Welcome back</Text>
+            <Text style={styles.subheading}>Sign in to discover authentic local experiences</Text>
 
-          <Input
-            label="Email or Username"
-            value={email}
-            onChangeText={setEmail}
-            autoCapitalize="none"
-            keyboardType="email-address"
-            autoComplete="email"
-            placeholder="e.g. tourist@averra.com or username"
-          />
-          <Input
-            label="Password"
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-            autoComplete="current-password"
-            placeholder="••••••••"
-          />
-
-          <View style={styles.forgotPasswordRow}>
-            <TouchableOpacity onPress={() => (router as any).push("/forgot-password")}>
-              <Text style={styles.forgotPasswordText}>Forgot password?</Text>
-            </TouchableOpacity>
-          </View>
-
-          {error ? (
-            <View style={styles.errorContainer}>
-              <Ionicons name="alert-circle" size={16} color={Colors.error} style={{ marginRight: 6 }} />
-              <Text style={styles.errorText}>{error}</Text>
-            </View>
-          ) : null}
-
-          <Button
-            title="Sign in"
-            onPress={handleLogin}
-            loading={loading}
-          />
-
-          <View style={styles.divider}>
-            <View style={styles.dividerLine} />
-            <Text style={styles.dividerText}>or</Text>
-            <View style={styles.dividerLine} />
-          </View>
-
-          <Button
-            title="Create an account"
-            variant="outline"
-            onPress={() => (router as any).push("/signup")}
-          />
-
-          {/* Quick Demo Accounts */}
-          <View style={styles.demoSection}>
-            <Text style={styles.demoSectionTitle}>Demo Accounts (Tap to test):</Text>
-            <View style={styles.demoButtonsRow}>
-              <TouchableOpacity
-                style={styles.demoChip}
-                onPress={() => fillDemoAccount("tourist@averra.com", "Tourist123!")}
-              >
-                <Text style={styles.demoChipText}>Tourist</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.demoChip}
-                onPress={() => fillDemoAccount("aarav@averra.com", "Host123!")}
-              >
-                <Text style={styles.demoChipText}>Insider (Ahmedabad)</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.demoChip}
-                onPress={() => fillDemoAccount("admin@averra.com", "Admin123!")}
-              >
-                <Text style={styles.demoChipText}>Admin</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-
-          {/* Mobile Server Connection Helper */}
-          <View style={styles.serverHelperSection}>
-            <TouchableOpacity
-              style={styles.serverToggleRow}
-              onPress={() => setShowServerConfig(!showServerConfig)}
-            >
-              <Ionicons name="hardware-chip-outline" size={14} color={Colors.textSecondary} />
-              <Text style={styles.serverToggleText}>
-                Backend: {resolveApiBaseUrl()}
-              </Text>
-              <Ionicons
-                name={showServerConfig ? "chevron-up" : "chevron-down"}
-                size={14}
-                color={Colors.textSecondary}
+            <View style={styles.fields}>
+              <AppInput
+                label="Email or Username"
+                value={email}
+                onChangeText={(v) => { setEmail(v); setEmailError(""); setServerError(""); }}
+                placeholder="you@example.com"
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoComplete="email"
+                returnKeyType="next"
+                error={emailError}
+                required
               />
-            </TouchableOpacity>
 
-            {showServerConfig && (
-              <View style={styles.serverConfigBox}>
-                <Text style={styles.serverConfigHint}>
-                  Physical phone test tip: If your laptop IP changes, update the API address below:
-                </Text>
-                <TextInput
-                  value={serverUrl}
-                  onChangeText={setServerUrl}
-                  style={styles.serverInput}
-                  placeholder="http://10.71.37.32:5000/api/v1"
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                />
-                <TouchableOpacity style={styles.saveServerBtn} onPress={handleSaveServerUrl}>
-                  <Text style={styles.saveServerBtnText}>Apply Server Address</Text>
-                </TouchableOpacity>
-                {serverSuccessMsg ? (
-                  <Text style={styles.serverSuccessText}>{serverSuccessMsg}</Text>
-                ) : null}
-              </View>
-            )}
-          </View>
-        </View>
+              <AppInput
+                label="Password"
+                value={password}
+                onChangeText={(v) => { setPassword(v); setPasswordError(""); setServerError(""); }}
+                placeholder="••••••••"
+                secure
+                returnKeyType="done"
+                onSubmitEditing={handleLogin}
+                error={passwordError}
+                required
+              />
 
-        <View style={styles.footer}>
-          <Text style={styles.footerText}>
-            By signing in, you agree to AVERRA's terms & privacy policies.
-          </Text>
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+              {serverError ? (
+                <View style={styles.serverErrorWrap}>
+                  <Text accessibilityRole="alert" style={styles.serverError}>{serverError}</Text>
+                </View>
+              ) : null}
+
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Forgot password"
+                onPress={() => (router as any).push("/forgot-password")}
+                style={({ pressed }) => [styles.forgotWrap, pressed && styles.pressed]}
+              >
+                <Text style={styles.forgot}>Forgot password?</Text>
+              </Pressable>
+            </View>
+
+            <AppButton
+              label="Log In"
+              onPress={handleLogin}
+              loading={loading}
+              disabled={loading}
+              variant="primary"
+            />
+          </Animated.View>
+
+          {/* Sign up link */}
+          <Animated.View entering={FadeInUp.delay(350).duration(400)} style={styles.footer}>
+            <Text style={styles.footerText}>{"Don't have an account? "}</Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Create an account"
+              onPress={() => (router as any).push("/signup")}
+              style={({ pressed }) => pressed && styles.pressed}
+            >
+              <Text style={styles.signUpLink}>Sign Up</Text>
+            </Pressable>
+          </Animated.View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.background,
-  },
-  contentContainer: {
+  safe: { flex: 1, backgroundColor: Colors.background },
+  flex: { flex: 1 },
+  scroll: {
     flexGrow: 1,
+    alignItems: "center",
     paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.six,
+    paddingBottom: Spacing.six,
+    paddingTop: Spacing.five,
+  },
+  logoWrap: {
     alignItems: "center",
-    justifyContent: "center",
-    maxWidth: 440,
-    width: "100%",
-    alignSelf: "center",
+    marginBottom: Spacing.five,
   },
-  header: {
-    alignItems: "center",
-    marginBottom: Spacing.four,
+  logo: { width: 100, height: 104 },
+  wordmark: {
+    ...Typography.h1,
+    color: Colors.deepForest,
+    letterSpacing: 4,
+    marginTop: Spacing.one,
   },
-  mascotLogo: {
-    width: 90,
-    height: 95,
-    marginBottom: Spacing.one,
-  },
-  brandTitle: {
-    fontSize: 32,
-    fontWeight: "800",
-    letterSpacing: 3,
-    color: Colors.textPrimary,
-  },
-  brandTagline: {
-    fontSize: 13,
-    color: Colors.textSecondary,
-    textAlign: "center",
-    marginTop: Spacing.half,
-    fontStyle: "italic",
-    letterSpacing: 0.5,
-  },
-  formContainer: {
-    width: "100%",
+  card: {
     backgroundColor: Colors.surface,
-    padding: Spacing.five,
     borderRadius: BorderRadius.large,
     borderWidth: 1,
     borderColor: Colors.border,
+    padding: Spacing.five,
+    width: "100%",
+    maxWidth: 480,
+    gap: Spacing.three,
+    shadowColor: Colors.deepForest,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 3,
   },
-  sectionTitle: {
-    fontSize: 22,
-    fontWeight: "700",
-    color: Colors.textPrimary,
-    marginBottom: Spacing.half,
+  heading: {
+    ...Typography.h1,
+    color: Colors.deepForest,
   },
-  sectionSubtitle: {
-    fontSize: 13,
+  subheading: {
+    ...Typography.body,
     color: Colors.textSecondary,
-    marginBottom: Spacing.four,
-    lineHeight: 18,
+    marginTop: -Spacing.one,
   },
-  forgotPasswordRow: {
-    alignItems: "flex-end",
-    marginBottom: Spacing.three,
-  },
-  forgotPasswordText: {
-    fontSize: 13,
-    color: Colors.forestGreen,
-    fontWeight: "600",
-  },
-  errorContainer: {
-    flexDirection: "row",
-    alignItems: "center",
+  fields: { gap: Spacing.three },
+  serverErrorWrap: {
     backgroundColor: Colors.errorLight,
-    borderRadius: BorderRadius.small,
-    padding: Spacing.three,
-    marginBottom: Spacing.three,
-    borderWidth: 1,
     borderColor: Colors.error,
+    borderWidth: 1,
+    borderRadius: BorderRadius.small,
+    padding: Spacing.two,
   },
-  errorText: {
-    flex: 1,
-    fontSize: 13,
+  serverError: {
+    ...Typography.caption,
     color: Colors.error,
-    lineHeight: 18,
   },
-  divider: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginVertical: Spacing.four,
-    gap: Spacing.two,
+  forgotWrap: {
+    alignSelf: "flex-end",
+    paddingVertical: Spacing.half,
   },
-  dividerLine: {
-    flex: 1,
-    height: 1,
-    backgroundColor: Colors.border,
-  },
-  dividerText: {
-    fontSize: 12,
-    color: Colors.textSecondary,
-    textTransform: "uppercase",
-  },
-  demoSection: {
-    marginTop: Spacing.four,
-    paddingTop: Spacing.three,
-    borderTopWidth: 1,
-    borderTopColor: Colors.borderLight,
-  },
-  demoSectionTitle: {
-    fontSize: 11,
+  forgot: {
+    ...Typography.caption,
+    color: Colors.forestGreen,
     fontWeight: "700",
-    color: Colors.textSecondary,
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
-    marginBottom: Spacing.two,
-  },
-  demoButtonsRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: Spacing.two,
-  },
-  demoChip: {
-    paddingHorizontal: Spacing.two,
-    paddingVertical: Spacing.one,
-    backgroundColor: Colors.surfaceMuted,
-    borderRadius: BorderRadius.small,
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  demoChipText: {
-    fontSize: 11,
-    fontWeight: "600",
-    color: Colors.textPrimary,
-  },
-  serverHelperSection: {
-    marginTop: Spacing.four,
-    paddingTop: Spacing.two,
-    borderTopWidth: 1,
-    borderTopColor: Colors.borderLight,
-  },
-  serverToggleRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    paddingVertical: 4,
-  },
-  serverToggleText: {
-    fontSize: 11,
-    color: Colors.textSecondary,
-    fontFamily: Platform.OS === "ios" ? "Courier" : "monospace",
-  },
-  serverConfigBox: {
-    marginTop: Spacing.two,
-    backgroundColor: Colors.surfaceMuted,
-    borderRadius: BorderRadius.small,
-    padding: Spacing.three,
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  serverConfigHint: {
-    fontSize: 11,
-    color: Colors.textSecondary,
-    marginBottom: Spacing.two,
-    lineHeight: 15,
-  },
-  serverInput: {
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: BorderRadius.small,
-    paddingHorizontal: Spacing.two,
-    paddingVertical: 6,
-    fontSize: 12,
-    color: Colors.textPrimary,
-    fontFamily: Platform.OS === "ios" ? "Courier" : "monospace",
-    marginBottom: Spacing.two,
-  },
-  saveServerBtn: {
-    backgroundColor: Colors.primary,
-    borderRadius: BorderRadius.small,
-    paddingVertical: 6,
-    alignItems: "center",
-  },
-  saveServerBtnText: {
-    color: "#FFFFFF",
-    fontSize: 12,
-    fontWeight: "600",
-  },
-  serverSuccessText: {
-    fontSize: 11,
-    color: Colors.success,
-    marginTop: Spacing.one,
-    textAlign: "center",
   },
   footer: {
+    flexDirection: "row",
+    alignItems: "center",
     marginTop: Spacing.four,
+    justifyContent: "center",
   },
-  footerText: {
-    fontSize: 11,
-    color: Colors.textSecondary,
-    textAlign: "center",
-  },
+  footerText: { ...Typography.body, color: Colors.textSecondary },
+  signUpLink: { ...Typography.bodyStrong, color: Colors.forestGreen },
+  pressed: { opacity: 0.75 },
 });

@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Button } from "@/components/Button";
 import { EmptyState } from "@/components/EmptyState";
@@ -89,7 +90,7 @@ export default function HostBookingsScreen() {
   });
 
   return (
-    <View style={styles.screenWrapper}>
+    <SafeAreaView style={[styles.screenWrapper, { backgroundColor: Colors.surface }]} edges={["top"]}>
       <View style={styles.header}>
         <Text style={styles.brandTitle}>AVERRA INSIDER</Text>
         <Text style={styles.screenTitle}>Booking Requests</Text>
@@ -263,7 +264,7 @@ export default function HostBookingsScreen() {
       </Modal>
 
       <InsiderBottomNav currentTab="bookings" />
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -274,7 +275,7 @@ const styles = StyleSheet.create({
   },
   header: {
     backgroundColor: Colors.surface,
-    paddingTop: 48,
+    paddingTop: Spacing.two,
     paddingBottom: Spacing.three,
     paddingHorizontal: Spacing.four,
     borderBottomWidth: 1,
@@ -319,6 +320,7 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
+    backgroundColor: Colors.background,
   },
   content: {
     paddingHorizontal: Spacing.four,

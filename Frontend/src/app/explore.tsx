@@ -1,545 +1,817 @@
-import { useState, useEffect, useCallback } from "react";
-import {
-  View,
-  Text,
-  ScrollView,
-  StyleSheet,
-  TouchableOpacity,
-  TextInput,
-  FlatList,
-  ActivityIndicator,
-} from "react-native";
+import Feather from "@expo/vector-icons/Feather";
+import { Image } from "expo-image";
+import * as Location from "expo-location";
 import { useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import * as SecureStore from "expo-secure-store";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  FlatList,
+  Linking,
+  Pressable,
+  RefreshControl,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { useAuth } from "@/context/AuthContext";
-import { locationService, type Location as AverraLocation } from "@/services/locationService";
-import { Colors, Spacing, BorderRadius, Shadow } from "@/constants/theme";
+import { TouristBottomNav } from "@/components/TouristBottomNav";
+import {
+  AppButton,
+  AppChip,
+  Avatar,
+  EmptyState,
+  ErrorState,
+  SectionHeader,
+  Skeleton,
+} from "@/components/ui";
+import { BorderRadius, Colors, Shadow, Spacing, Typography } from "@/constants/theme";
+import { useSelectedCountry } from "@/hooks/useSelectedCountry";
+import { postService, type Post } from "@/services/postService";
 
-const FILTER_CATEGORIES = [
-  { id: "all", label: "All" },
-  { id: "nature", label: "Nature" },
-  { id: "waterfalls", label: "Waterfalls" },
-  { id: "mountains", label: "Mountains" },
-  { id: "beaches", label: "Beaches" },
-  { id: "lakes", label: "Lakes" },
-  { id: "adventure", label: "Adventure" },
-  { id: "historical", label: "Historical" },
-  { id: "cultural", label: "Cultural" },
-  { id: "food", label: "Food" },
-  { id: "photography", label: "Photography" },
-];
+const RECENT_SEARCHES_KEY = "averra_recent_searches";
+const PAGE_LIMIT = 16;
 
-const DISTANCE_FILTERS = [
-  { id: "5km", label: "5 km" },
-  { id: "10km", label: "10 km" },
-  { id: "25km", label: "25 km" },
-  { id: "50km", label: "50 km" },
-  { id: "100km", label: "100 km" },
-];
-
-const SORT_OPTIONS = [
-  { id: "newest", label: "Newly Discovered" },
-  { id: "likes", label: "Most Liked" },
-  { id: "saves", label: "Most Saved" },
-  { id: "reviews", label: "Most Reviewed" },
-  { id: "trending", label: "Trending" },
-];
+type SearchUser = {
+  _id: string;
+  name: string;
+  username?: string;
+  avatarUrl?: string;
+  role?: string;
+  bio?: string;
+};
 
 export default function ExploreScreen() {
   const router = useRouter();
-  const { user } = useAuth();
+  const { country } = useSelectedCountry();
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("all");
-  const [selectedDistance, setSelectedDistance] = useState("50km");
-  const [selectedSort, setSelectedSort] = useState("newest");
-  const [locations, setLocations] = useState<AverraLocation[]>([]);
+  const [recentSearches, setRecentSearches] = useState<string[]>([]);
+  const [searchFocused, setSearchFocused] = useState(false);
+
+  const [permissionState, setPermissionState] = useState<
+    "checking" | "granted" | "denied" | "blocked" | "gps_off"
+  >("checking");
+  const [coords, setCoords] = useState<{ latitude: number; longitude: number } | null>(null);
+
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [nearbyGems, setNearbyGems] = useState<Post[]>([]);
+  const [matchedUsers, setMatchedUsers] = useState<SearchUser[]>([]);
+
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState("");
 
-  const loadLocations = useCallback(async () => {
-    setLoading(true);
-    try {
-      const result = await locationService.getLocations({
-        page: 1,
-        limit: 30,
-        category: selectedCategory !== "all" ? selectedCategory : undefined,
-      });
-      setLocations(result.locations);
-    } catch (err) {
-      console.error("Failed to load locations:", err);
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  }, [selectedCategory]);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // Load recent searches
   useEffect(() => {
-    loadLocations();
-  }, [loadLocations]);
+    SecureStore.getItemAsync(RECENT_SEARCHES_KEY)
+      .then((raw) => {
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) setRecentSearches(parsed);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
-  const onRefresh = () => {
-    setRefreshing(true);
-    loadLocations();
-  };
+  const saveRecentSearch = useCallback(async (term: string) => {
+    const cleaned = term.trim();
+    if (!cleaned) return;
+    setRecentSearches((prev) => {
+      const next = [cleaned, ...prev.filter((item) => item.toLowerCase() !== cleaned.toLowerCase())].slice(0, 6);
+      SecureStore.setItemAsync(RECENT_SEARCHES_KEY, JSON.stringify(next)).catch(() => {});
+      return next;
+    });
+  }, []);
 
-  const handleSearch = async () => {
-    if (!searchQuery.trim()) {
-      loadLocations();
-      return;
-    }
-    setLoading(true);
-    try {
-      const result = await locationService.searchLocations({
-        query: searchQuery,
-        limit: 30,
-      });
-      setLocations(result.locations);
-    } catch (err) {
-      console.error("Search failed:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const renderItem = ({ item }: { item: AverraLocation }) => (
-    <TouchableOpacity
-      style={styles.locationCard}
-      onPress={() => (router as any).push(`/location/${item._id || item.id}`)}
-    >
-      <View style={styles.cardImage}>
-        {item.images && item.images.length > 0 ? (
-          <Image
-            source={{ uri: item.images[0].url }}
-            style={styles.cardImageItem}
-          />
-        ) : (
-          <View style={styles.cardImagePlaceholder}>
-            <Ionicons name="location-outline" size={24} color={Colors.textSecondary} />
-          </View>
-        )}
-        {item.verificationStatus === "verified" && (
-          <View style={styles.verifiedBadge}>
-            <Ionicons name="checkmark-circle" size={14} color="#FFFFFF" />
-            <Text style={styles.verifiedText}>Verified</Text>
-          </View>
-        )}
-      </View>
-      <View style={styles.cardContent}>
-        <Text style={styles.cardTitle}>{item.name}</Text>
-        <View style={styles.cardMeta}>
-          <Text style={styles.cardMetaItem}>{item.countryName}</Text>
-          <Text style={styles.cardMetaItem}>{item.category}</Text>
-        </View>
-        {item.description && (
-          <Text style={styles.cardDescription}>{item.description}</Text>
-        )}
-        <View style={styles.cardFooter}>
-          <Text style={styles.cardCount}>
-            <Ionicons name="pin-outline" size={14} color={Colors.textSecondary} />
-            {item.saveCount} saved
-          </Text>
-          <Text style={styles.cardCount}>
-            <Ionicons name="star-outline" size={14} color={Colors.accent} />
-            {item.ratingAverage?.toFixed(1) || "0.0"}
-          </Text>
-        </View>
-      </View>
-    </TouchableOpacity>
+  const fetchFallbackCountryFeed = useCallback(
+    async (targetPage = 1, append = false) => {
+      try {
+        if (targetPage === 1 && !append) setLoading(true);
+        setError("");
+        const res = await postService.getPosts({
+          country: country.name,
+          page: targetPage,
+          limit: PAGE_LIMIT,
+        });
+        setPosts((prev) => (append ? [...prev, ...(res.posts || [])] : res.posts || []));
+        setPage(targetPage);
+        setTotalPages(res.totalPages || 1);
+      } catch (err: any) {
+        setError(err?.response?.data?.message || "Failed to load places.");
+      } finally {
+        setLoading(false);
+        setLoadingMore(false);
+        setRefreshing(false);
+      }
+    },
+    [country.name]
   );
 
-  return (
-    <View style={styles.container}>
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.contentContainer}
-        refreshControl={
-          <ReactNativeRefreshControl
-            refreshing={refreshing}
-            onRefresh={onRefresh}
-            colors={[Colors.primary]}
-          />
+  const fetchNearbyFeed = useCallback(
+    async (lat: number, lon: number, targetPage = 1, append = false) => {
+      try {
+        if (targetPage === 1 && !append) setLoading(true);
+        setError("");
+        if (targetPage === 1 && !append) {
+          const [nearbyRes, gemsRes] = await Promise.all([
+            postService.getNearbyPosts({
+              latitude: lat,
+              longitude: lon,
+              maxDistance: 50000,
+              page: 1,
+              limit: PAGE_LIMIT,
+            }),
+            postService
+              .getNearbyPosts({
+                latitude: lat,
+                longitude: lon,
+                maxDistance: 50000,
+                isHiddenGem: true,
+                page: 1,
+                limit: 10,
+              })
+              .catch(() => ({ posts: [] })),
+          ]);
+          setPosts(nearbyRes.posts || []);
+          setNearbyGems(gemsRes.posts || []);
+          setPage(1);
+          setTotalPages(nearbyRes.totalPages || 1);
+        } else {
+          const nearbyRes = await postService.getNearbyPosts({
+            latitude: lat,
+            longitude: lon,
+            maxDistance: 50000,
+            page: targetPage,
+            limit: PAGE_LIMIT,
+          });
+          setPosts((prev) => [...prev, ...(nearbyRes.posts || [])]);
+          setPage(targetPage);
+          setTotalPages(nearbyRes.totalPages || 1);
         }
-      >
-        {/* Search Bar */}
-        <View style={styles.searchContainer}>
-          <View style={styles.searchBar}>
-            <Ionicons name="search-outline" size={20} color={Colors.textSecondary} />
-            <TextInput
-              style={styles.searchInput}
-              placeholder="Search destinations, hidden gems..."
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-              onSubmitEditing={handleSearch}
-            />
-            <TouchableOpacity
-              style={styles.searchButton}
-              onPress={handleSearch}
-            >
-              <Ionicons name="locate-outline" size={20} color={Colors.primary} />
-            </TouchableOpacity>
-          </View>
-        </View>
+      } catch (err: any) {
+        setError(err?.response?.data?.message || "Failed to load nearby locations.");
+      } finally {
+        setLoading(false);
+        setLoadingMore(false);
+        setRefreshing(false);
+      }
+    },
+    []
+  );
 
-        {/* Category Filter */}
-        <View style={styles.filterSection}>
-          <Text style={styles.filterTitle}>Category</Text>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.filterScroll}
-          >
-            {FILTER_CATEGORIES.map((cat) => (
-              <TouchableOpacity
-                key={cat.id}
-                style={[
-                  styles.filterChip,
-                  selectedCategory === cat.id && styles.filterChipActive,
-                ]}
-                onPress={() => setSelectedCategory(cat.id)}
-              >
-                <Text style={[
-                  styles.filterChipText,
-                  selectedCategory === cat.id && styles.filterChipTextActive,
-                ]}>
-                  {cat.label}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
-        </View>
+  const requestLocationAndLoad = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const servicesEnabled = await Location.hasServicesEnabledAsync();
+      if (!servicesEnabled) {
+        setPermissionState("gps_off");
+        await fetchFallbackCountryFeed(1, false);
+        return;
+      }
 
-        {/* Distance Filter */}
-        <View style={styles.filterSection}>
-          <Text style={styles.filterTitle}>Distance</Text>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.filterScroll}
-          >
-            {DISTANCE_FILTERS.map((dist) => (
-              <TouchableOpacity
-                key={dist.id}
-                style={[
-                  styles.filterChip,
-                  selectedDistance === dist.id && styles.filterChipActive,
-                ]}
-                onPress={() => setSelectedDistance(dist.id)}
-              >
-                <Text style={[
-                  styles.filterChipText,
-                  selectedDistance === dist.id && styles.filterChipTextActive,
-                ]}>
-                  {dist.label}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
-        </View>
+      const perm = await Location.requestForegroundPermissionsAsync();
+      if (perm.status !== "granted") {
+        setPermissionState(perm.canAskAgain === false ? "blocked" : "denied");
+        await fetchFallbackCountryFeed(1, false);
+        return;
+      }
 
-        {/* Sort Filter */}
-        <View style={styles.filterSection}>
-          <Text style={styles.filterTitle}>Sort By</Text>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.filterScroll}
-          >
-            {SORT_OPTIONS.map((opt) => (
-              <TouchableOpacity
-                key={opt.id}
-                style={[
-                  styles.filterChip,
-                  selectedSort === opt.id && styles.filterChipActive,
-                ]}
-                onPress={() => setSelectedSort(opt.id)}
-              >
-                <Text style={[
-                  styles.filterChipText,
-                  selectedSort === opt.id && styles.filterChipTextActive,
-                ]}>
-                  {opt.label}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
-        </View>
+      setPermissionState("granted");
+      const pos = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.Balanced,
+      });
+      const nextCoords = {
+        latitude: pos.coords.latitude,
+        longitude: pos.coords.longitude,
+      };
+      setCoords(nextCoords);
+      await fetchNearbyFeed(nextCoords.latitude, nextCoords.longitude, 1, false);
+    } catch {
+      setPermissionState("gps_off");
+      await fetchFallbackCountryFeed(1, false);
+    }
+  }, [fetchFallbackCountryFeed, fetchNearbyFeed]);
 
-        {/* Results */}
-        <View style={styles.resultsSection}>
-          <Text style={styles.resultsTitle}>
-            {locations.length} Discoveries
-          </Text>
+  useEffect(() => {
+    requestLocationAndLoad();
+  }, [requestLocationAndLoad]);
 
-          {loading ? (
-            <View style={styles.loadingContainer}>
-              <ActivityIndicator size="large" color={Colors.primary} />
+  const runSearch = useCallback(
+    async (queryText: string) => {
+      const trimmed = queryText.trim();
+      if (!trimmed) {
+        setMatchedUsers([]);
+        if (coords) {
+          fetchNearbyFeed(coords.latitude, coords.longitude, 1, false);
+        } else {
+          fetchFallbackCountryFeed(1, false);
+        }
+        return;
+      }
+
+      try {
+        setLoading(true);
+        setError("");
+        const res = await postService.searchPosts({ query: trimmed, page: 1, limit: 24 });
+        setPosts(res.posts || []);
+        setMatchedUsers(res.users || []);
+        setPage(1);
+        setTotalPages(res.totalPages || 1);
+        saveRecentSearch(trimmed);
+      } catch (err: any) {
+        setError(err?.response?.data?.message || "Search failed. Please try again.");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [coords, fetchFallbackCountryFeed, fetchNearbyFeed, saveRecentSearch]
+  );
+
+  const handleQueryChange = (text: string) => {
+    setSearchQuery(text);
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => {
+      runSearch(text);
+    }, 300);
+  };
+
+  const clearSearch = () => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    setSearchQuery("");
+    setMatchedUsers([]);
+    if (coords) {
+      fetchNearbyFeed(coords.latitude, coords.longitude, 1, false);
+    } else {
+      fetchFallbackCountryFeed(1, false);
+    }
+  };
+
+  const onRefresh = useCallback(() => {
+    setRefreshing(true);
+    if (searchQuery.trim()) {
+      runSearch(searchQuery);
+      setRefreshing(false);
+      return;
+    }
+    if (coords) {
+      fetchNearbyFeed(coords.latitude, coords.longitude, 1, false);
+    } else {
+      requestLocationAndLoad();
+    }
+  }, [searchQuery, coords, runSearch, fetchNearbyFeed, requestLocationAndLoad]);
+
+  const onEndReached = useCallback(() => {
+    if (loading || loadingMore || page >= totalPages || searchQuery.trim()) return;
+    setLoadingMore(true);
+    if (coords) {
+      fetchNearbyFeed(coords.latitude, coords.longitude, page + 1, true);
+    } else {
+      fetchFallbackCountryFeed(page + 1, true);
+    }
+  }, [loading, loadingMore, page, totalPages, searchQuery, coords, fetchNearbyFeed, fetchFallbackCountryFeed]);
+
+  const listHeader = useMemo(() => {
+    const isSearching = searchQuery.trim().length > 0;
+    return (
+      <View style={styles.headerBlock}>
+        {/* Recent searches */}
+        {!isSearching && searchFocused && recentSearches.length > 0 ? (
+          <View style={styles.recentSection}>
+            <SectionHeader title="Recent searches" />
+            <View style={styles.recentChips}>
+              {recentSearches.map((term) => (
+                <AppChip
+                  key={term}
+                  label={term}
+                  onPress={() => {
+                    setSearchQuery(term);
+                    runSearch(term);
+                  }}
+                />
+              ))}
             </View>
-          ) : locations.length === 0 ? (
-            <View style={styles.emptyContainer}>
-              <Ionicons name="location-outline" size={48} color={Colors.textSecondary} />
-              <Text style={styles.emptyTitle}>No discoveries found</Text>
-              <Text style={styles.emptySub}>
-                Try adjusting your filters or search terms.
+          </View>
+        ) : null}
+
+        {/* Location permission banner if not granted */}
+        {!isSearching && permissionState !== "granted" && permissionState !== "checking" ? (
+          <View style={styles.permissionBanner}>
+            <View style={styles.permissionTextWrap}>
+              <Text style={styles.permissionTitle}>
+                {permissionState === "gps_off"
+                  ? "Turn on GPS for nearby gems"
+                  : "Enable location for nearby discoveries"}
+              </Text>
+              <Text style={styles.permissionSub}>
+                Showing popular places in {country.name} instead.
               </Text>
             </View>
-          ) : (
-            <FlatList
-              data={locations}
-              renderItem={renderItem}
-              keyExtractor={(item) => item._id || item.id || item.name}
-              contentContainerStyle={styles.flatListContent}
+            <AppButton
+              fullWidth={false}
+              size="small"
+              variant="secondary"
+              label={permissionState === "denied" ? "Allow" : "Open settings"}
+              onPress={() => {
+                if (permissionState === "denied") {
+                  requestLocationAndLoad();
+                } else {
+                  Linking.openSettings().catch(() => {});
+                }
+              }}
             />
-          )}
-        </View>
-      </ScrollView>
+          </View>
+        ) : null}
 
-      <View style={styles.bottomNav}>
-        <TouchableOpacity
-          style={styles.navItem}
-          onPress={() => (router as any).push("/discover")}
-        >
-          <Ionicons name="compass-outline" size={26} color={Colors.textSecondary} />
-          <Text style={styles.navLabel}>Explore</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.navItem, styles.navItemActive]}
-          onPress={() => (router as any).push("/map")}
-        >
-          <Ionicons name="map-outline" size={26} color={Colors.primary} />
-          <Text style={[styles.navLabel, styles.navLabelActive]}>Map</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.navItem}
-          onPress={() => (router as any).push("/create")}
-        >
-          <Ionicons name="add-circle-outline" size={26} color={Colors.textSecondary} />
-          <Text style={styles.navLabel}>Create</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.navItem}
-          onPress={() => (router as any).push("/profile")}
-        >
-          <Ionicons name="person-outline" size={26} color={Colors.textSecondary} />
-          <Text style={styles.navLabel}>Profile</Text>
-        </TouchableOpacity>
+        {/* Matching Users during search */}
+        {isSearching && matchedUsers.length > 0 ? (
+          <View style={styles.usersSection}>
+            <SectionHeader title="Explorers & Guides" />
+            <FlatList
+              horizontal
+              data={matchedUsers}
+              keyExtractor={(u) => u._id}
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.usersList}
+              renderItem={({ item }) => (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`View profile of ${item.name}`}
+                  onPress={() => (router as any).push(`/provider/${item._id}`)}
+                  style={({ pressed }) => [styles.userCard, pressed && styles.pressed]}
+                >
+                  <Avatar imageUrl={item.avatarUrl} name={item.name} size={44} />
+                  <Text numberOfLines={1} style={styles.userName}>
+                    {item.name}
+                  </Text>
+                  {item.username ? (
+                    <Text numberOfLines={1} style={styles.userHandle}>
+                      @{item.username}
+                    </Text>
+                  ) : null}
+                </Pressable>
+              )}
+            />
+          </View>
+        ) : null}
+
+        {/* Nearby Hidden Gems */}
+        {!isSearching && nearbyGems.length > 0 ? (
+          <View style={styles.gemsSection}>
+            <SectionHeader title="Nearby Hidden Gems" />
+            <FlatList
+              horizontal
+              data={nearbyGems}
+              keyExtractor={(item) => item._id}
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.usersList}
+              renderItem={({ item }) => (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={item.title}
+                  onPress={() => (router as any).push(`/post/${item._id}`)}
+                  style={({ pressed }) => [styles.gemStripCard, pressed && styles.pressed]}
+                >
+                  <Image
+                    source={item.images?.[0]?.url || item.images?.[0]?.thumbnailUrl}
+                    style={styles.gemStripImg}
+                    contentFit="cover"
+                    cachePolicy="memory-disk"
+                  />
+                  <View style={styles.gemStripOverlay}>
+                    <AppChip label="Hidden Gem" />
+                    <Text numberOfLines={1} style={styles.gemStripTitle}>
+                      {item.title}
+                    </Text>
+                    {typeof item.distanceKm === "number" ? (
+                      <Text style={styles.gemStripDist}>{item.distanceKm.toFixed(1)} km away</Text>
+                    ) : null}
+                  </View>
+                </Pressable>
+              )}
+            />
+          </View>
+        ) : null}
+
+        <SectionHeader
+          title={
+            isSearching
+              ? `Search results (${posts.length})`
+              : coords
+              ? "Nearby Locations"
+              : `Popular in ${country.name}`
+          }
+        />
       </View>
-    </View>
+    );
+  }, [
+    searchQuery,
+    searchFocused,
+    recentSearches,
+    permissionState,
+    country.name,
+    matchedUsers,
+    nearbyGems,
+    posts.length,
+    coords,
+    runSearch,
+    requestLocationAndLoad,
+    router,
+  ]);
+
+  return (
+    <SafeAreaView style={styles.screen} edges={["top"]}>
+      {/* Top Bar: Search on left, Logo on right */}
+      <View style={styles.topBar}>
+        <View style={styles.searchBox}>
+          <Feather name="search" size={18} color={Colors.icon} />
+          <TextInput
+            accessibilityLabel="Search places, posts, or people"
+            style={styles.searchInput}
+            placeholder="Search places, posts, people..."
+            placeholderTextColor={Colors.textMuted}
+            value={searchQuery}
+            onChangeText={handleQueryChange}
+            onFocus={() => setSearchFocused(true)}
+            onBlur={() => setSearchFocused(false)}
+            onSubmitEditing={() => runSearch(searchQuery)}
+            returnKeyType="search"
+          />
+          {searchQuery.length > 0 ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Clear search"
+              onPress={clearSearch}
+              style={styles.clearBtn}
+            >
+              <Feather name="x" size={18} color={Colors.icon} />
+            </Pressable>
+          ) : null}
+        </View>
+        <Image
+          source={require("../../assets/images/averra-mascot.png")}
+          style={styles.logo}
+          contentFit="contain"
+          accessibilityLabel="AVERRA logo"
+        />
+      </View>
+
+      {loading ? (
+        <View style={styles.skeletonGrid}>
+          <View style={styles.skeletonRow}>
+            <Skeleton height={180} style={{ flex: 1 }} borderRadius={BorderRadius.card} />
+            <Skeleton height={180} style={{ flex: 1 }} borderRadius={BorderRadius.card} />
+          </View>
+          <View style={styles.skeletonRow}>
+            <Skeleton height={180} style={{ flex: 1 }} borderRadius={BorderRadius.card} />
+            <Skeleton height={180} style={{ flex: 1 }} borderRadius={BorderRadius.card} />
+          </View>
+        </View>
+      ) : error ? (
+        <View style={styles.centerState}>
+          <ErrorState title="Could not load Explore" message={error} onAction={onRefresh} />
+        </View>
+      ) : (
+        <FlatList
+          data={posts}
+          numColumns={2}
+          keyExtractor={(item) => item._id}
+          ListHeaderComponent={listHeader}
+          columnWrapperStyle={styles.gridRow}
+          contentContainerStyle={styles.gridContent}
+          onEndReached={onEndReached}
+          onEndReachedThreshold={0.4}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={Colors.forestGreen}
+              colors={[Colors.forestGreen]}
+            />
+          }
+          ListEmptyComponent={
+            <EmptyState
+              title="No results"
+              message={
+                searchQuery.trim()
+                  ? `No places or explorers matched "${searchQuery.trim()}".`
+                  : "No locations found nearby yet."
+              }
+              actionLabel={searchQuery.trim() ? "Clear search" : undefined}
+              onAction={searchQuery.trim() ? clearSearch : undefined}
+            />
+          }
+          ListFooterComponent={
+            loadingMore ? (
+              <View style={styles.footerLoader}>
+                <Skeleton height={140} borderRadius={BorderRadius.card} />
+              </View>
+            ) : undefined
+          }
+          renderItem={({ item, index }) => {
+            const tall = index % 3 === 0;
+            const imageUrl = item.images?.[0]?.url || item.images?.[0]?.thumbnailUrl;
+            const locationLabel =
+              item.locationName || item.destinationName || item.countryName || "Hidden spot";
+            return (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={item.title}
+                onPress={() => (router as any).push(`/post/${item._id}`)}
+                style={({ pressed }) => [styles.gridCard, pressed && styles.pressed]}
+              >
+                <View style={[styles.gridImageWrap, { height: tall ? 168 : 136 }]}>
+                  {imageUrl ? (
+                    <Image
+                      source={imageUrl}
+                      style={styles.gridImage}
+                      contentFit="cover"
+                      cachePolicy="memory-disk"
+                      transition={150}
+                    />
+                  ) : (
+                    <View style={styles.gridFallback}>
+                      <Feather name="image" size={24} color={Colors.icon} />
+                    </View>
+                  )}
+                  {item.isHiddenGem ? (
+                    <View style={styles.gemBadge}>
+                      <Feather name="award" size={11} color={Colors.textOnDark} />
+                      <Text style={styles.gemBadgeText}>Gem</Text>
+                    </View>
+                  ) : null}
+                  {typeof item.distanceKm === "number" ? (
+                    <View style={styles.distancePill}>
+                      <Text style={styles.distanceText}>{item.distanceKm.toFixed(1)} km</Text>
+                    </View>
+                  ) : null}
+                </View>
+                <View style={styles.gridBody}>
+                  <Text numberOfLines={2} style={styles.gridTitle}>
+                    {item.title}
+                  </Text>
+                  <View style={styles.gridMeta}>
+                    <Feather name="map-pin" size={12} color={Colors.icon} />
+                    <Text numberOfLines={1} style={styles.gridLocation}>
+                      {locationLabel}
+                    </Text>
+                  </View>
+                </View>
+              </Pressable>
+            );
+          }}
+        />
+      )}
+
+      <TouristBottomNav activeTab="explore" />
+    </SafeAreaView>
   );
 }
 
-import ReactNative, { RefreshControl as ReactNativeRefreshControl } from "react-native";
-import { Image } from "react-native";
-
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
     backgroundColor: Colors.background,
   },
-  scrollView: {
-    flex: 1,
-  },
-  contentContainer: {
-    paddingHorizontal: Spacing.four,
-    paddingBottom: Spacing.six,
-  },
-  searchContainer: {
-    marginBottom: Spacing.three,
-  },
-  searchBar: {
+  topBar: {
     flexDirection: "row",
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: BorderRadius.large,
-    overflow: "hidden",
-    ...Shadow.medium,
-  },
-  searchInput: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.three,
-    fontSize: 14,
-    color: Colors.textPrimary,
-  },
-  searchButton: {
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.three,
-    backgroundColor: Colors.primary,
-  },
-  filterSection: {
-    marginBottom: Spacing.three,
-  },
-  filterTitle: {
-    fontSize: 13,
-    fontWeight: "700",
-    color: Colors.textSecondary,
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
-    marginBottom: Spacing.two,
-    paddingLeft: 2,
-  },
-  filterScroll: {
+    alignItems: "center",
     gap: Spacing.two,
-    paddingBottom: 4,
-  },
-  filterChip: {
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.one,
     backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: BorderRadius.round,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border,
   },
-  filterChipActive: {
-    backgroundColor: Colors.primary,
-    borderColor: Colors.primary,
-  },
-  filterChipText: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: Colors.textPrimary,
-  },
-  filterChipTextActive: {
-    color: Colors.textOnPrimary,
-  },
-  resultsSection: {
-    marginTop: Spacing.three,
-  },
-  resultsTitle: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: Colors.textPrimary,
-    marginBottom: Spacing.three,
-  },
-  loadingContainer: {
-    alignItems: "center",
-    paddingVertical: Spacing.six,
-  },
-  emptyContainer: {
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: Spacing.eight,
-  },
-  emptyTitle: {
-    fontSize: 18,
-    fontWeight: "700",
-    color: Colors.textPrimary,
-    marginTop: Spacing.three,
-    marginBottom: Spacing.one,
-  },
-  emptySub: {
-    fontSize: 13,
-    color: Colors.textSecondary,
-    textAlign: "center",
-    paddingHorizontal: Spacing.six,
-  },
-  locationCard: {
+  searchBox: {
+    flex: 1,
     flexDirection: "row",
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: BorderRadius.large,
-    overflow: "hidden",
-    marginBottom: Spacing.three,
-    ...Shadow.light,
-  },
-  cardImage: {
-    width: 110,
-    height: 110,
-    position: "relative",
-  },
-  cardImageItem: {
-    width: "100%",
-    height: "100%",
-  },
-  cardImagePlaceholder: {
-    width: "100%",
-    height: "100%",
-    backgroundColor: Colors.surfaceMuted,
     alignItems: "center",
-    justifyContent: "center",
-  },
-  verifiedBadge: {
-    position: "absolute",
-    top: 6,
-    left: 6,
-    backgroundColor: Colors.forestGreen,
-    paddingHorizontal: Spacing.two,
-    paddingVertical: Spacing.one,
-    borderRadius: BorderRadius.round,
-    flexDirection: "row",
     gap: Spacing.one,
+    backgroundColor: Colors.surfaceMuted,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: BorderRadius.round,
+    paddingHorizontal: Spacing.two,
+    minHeight: 44,
+  },
+  searchInput: {
+    flex: 1,
+    ...Typography.body,
+    color: Colors.textPrimary,
+    paddingVertical: Spacing.one,
+  },
+  clearBtn: {
+    minWidth: 36,
+    minHeight: 36,
     alignItems: "center",
+    justifyContent: "center",
   },
-  verifiedText: {
-    fontSize: 10,
-    fontWeight: "700",
+  logo: {
+    width: 34,
+    height: 34,
   },
-  cardContent: {
+  skeletonGrid: {
     flex: 1,
     padding: Spacing.three,
-    justifyContent: "space-between",
+    gap: Spacing.two,
   },
-  cardTitle: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: Colors.textPrimary,
-    marginBottom: Spacing.one,
-  },
-  cardMeta: {
+  skeletonRow: {
     flexDirection: "row",
-    gap: Spacing.three,
-    marginBottom: Spacing.two,
+    gap: Spacing.two,
   },
-  cardMetaItem: {
-    fontSize: 11,
-    color: Colors.textSecondary,
-  },
-  cardDescription: {
-    fontSize: 12,
-    color: Colors.textSecondary,
-    lineHeight: 16,
-    marginBottom: Spacing.three,
-  },
-  cardFooter: {
-    flexDirection: "row",
-    gap: Spacing.four,
-  },
-  cardCount: {
-    fontSize: 11,
-    fontWeight: "600",
-    color: Colors.textSecondary,
-    flexDirection: "row",
+  centerState: {
+    flex: 1,
+    justifyContent: "center",
     alignItems: "center",
-    gap: Spacing.one,
   },
-  flatListContent: {
+  gridContent: {
+    paddingHorizontal: Spacing.three,
     paddingBottom: Spacing.six,
+    gap: Spacing.two,
   },
-  bottomNav: {
-    flexDirection: "row",
-    justifyContent: "space-around",
-    paddingVertical: Spacing.two,
-    backgroundColor: Colors.surface,
-    borderTopWidth: 1,
-    borderTopColor: Colors.border,
-    paddingBottom: 30,
+  headerBlock: {
+    paddingTop: Spacing.three,
+    gap: Spacing.three,
   },
-  navItem: {
-    alignItems: "center",
+  recentSection: {
     gap: Spacing.one,
+  },
+  recentChips: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: Spacing.one,
+  },
+  permissionBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: Spacing.two,
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: BorderRadius.card,
     padding: Spacing.two,
   },
-  navItemActive: {
+  permissionTextWrap: {
+    flex: 1,
+    gap: 2,
   },
-  navLabel: {
-    fontSize: 10,
-    fontWeight: "600",
+  permissionTitle: {
+    ...Typography.label,
+    color: Colors.textPrimary,
+  },
+  permissionSub: {
+    ...Typography.caption,
     color: Colors.textSecondary,
   },
-  navLabelActive: {
-    color: Colors.primary,
+  usersSection: {
+    gap: Spacing.one,
+  },
+  usersList: {
+    gap: Spacing.two,
+    paddingRight: Spacing.two,
+  },
+  userCard: {
+    width: 108,
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: BorderRadius.card,
+    padding: Spacing.two,
+  },
+  userName: {
+    ...Typography.caption,
+    color: Colors.textPrimary,
+    fontWeight: "700",
+  },
+  userHandle: {
+    ...Typography.caption,
+    fontSize: 11,
+    color: Colors.textSecondary,
+  },
+  gemsSection: {
+    gap: Spacing.one,
+  },
+  gemStripCard: {
+    width: 210,
+    height: 132,
+    borderRadius: BorderRadius.card,
+    overflow: "hidden",
+    backgroundColor: Colors.deepForest,
+    ...Shadow.light,
+  },
+  gemStripImg: {
+    width: "100%",
+    height: "100%",
+  },
+  gemStripOverlay: {
+    position: "absolute",
+    inset: 0,
+    justifyContent: "flex-end",
+    padding: Spacing.two,
+    backgroundColor: "rgba(18, 53, 36, 0.45)",
+    gap: 4,
+  },
+  gemStripTitle: {
+    ...Typography.label,
+    color: Colors.textOnDark,
+  },
+  gemStripDist: {
+    ...Typography.caption,
+    color: Colors.warmCream,
+  },
+  gridRow: {
+    gap: Spacing.two,
+  },
+  gridCard: {
+    flex: 1,
+    backgroundColor: Colors.surface,
+    borderRadius: BorderRadius.card,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    overflow: "hidden",
+    ...Shadow.light,
+  },
+  gridImageWrap: {
+    width: "100%",
+    position: "relative",
+    backgroundColor: Colors.surfaceMuted,
+  },
+  gridImage: {
+    width: "100%",
+    height: "100%",
+  },
+  gridFallback: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  gemBadge: {
+    position: "absolute",
+    top: Spacing.one,
+    left: Spacing.one,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3,
+    backgroundColor: Colors.deepForest,
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    borderRadius: BorderRadius.round,
+  },
+  gemBadgeText: {
+    ...Typography.caption,
+    fontSize: 10,
+    color: Colors.textOnDark,
+    fontWeight: "700",
+  },
+  distancePill: {
+    position: "absolute",
+    bottom: Spacing.one,
+    right: Spacing.one,
+    backgroundColor: Colors.surface,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: BorderRadius.round,
+  },
+  distanceText: {
+    ...Typography.caption,
+    fontSize: 10,
+    color: Colors.textPrimary,
+    fontWeight: "700",
+  },
+  gridBody: {
+    padding: Spacing.two,
+    gap: 4,
+  },
+  gridTitle: {
+    ...Typography.label,
+    color: Colors.textPrimary,
+  },
+  gridMeta: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+  },
+  gridLocation: {
+    ...Typography.caption,
+    color: Colors.textSecondary,
+    flex: 1,
+  },
+  footerLoader: {
+    paddingTop: Spacing.two,
+  },
+  pressed: {
+    opacity: 0.85,
+    transform: [{ scale: 0.98 }],
   },
 });

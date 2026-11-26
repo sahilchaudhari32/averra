@@ -1,8 +1,8 @@
 import { useEffect } from "react";
-import { useColorScheme } from "react-native";
 import * as SplashScreen from "expo-splash-screen";
 import { ThemeProvider, DefaultTheme } from "@react-navigation/native";
 import { Slot } from "expo-router";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { AuthProvider } from "@/context/AuthContext";
 import { Colors } from "@/constants/theme";
@@ -30,10 +30,12 @@ export default function RootLayout() {
   }, []);
 
   return (
-    <AuthProvider>
-      <ThemeProvider value={averraTheme}>
-        <Slot />
-      </ThemeProvider>
-    </AuthProvider>
+    <SafeAreaProvider>
+      <AuthProvider>
+        <ThemeProvider value={averraTheme}>
+          <Slot />
+        </ThemeProvider>
+      </AuthProvider>
+    </SafeAreaProvider>
   );
 }

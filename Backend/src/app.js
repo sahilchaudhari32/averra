@@ -48,6 +48,9 @@ app.use(cookieParser());
 // Request logging
 app.use(morgan("dev"));
 
+// Static local uploads fallback
+app.use("/uploads", express.static(path.resolve(__dirname, "../uploads")));
+
 // Rate limiting (generous limits for development & production stability)
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,

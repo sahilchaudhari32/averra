@@ -13,14 +13,17 @@ import { useRouter } from "expo-router";
 import * as Location from "expo-location";
 import MapView, { Marker, Callout } from "react-native-maps";
 import { Ionicons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAuth } from "@/context/AuthContext";
 import { locationService, type Location as AverraLocation } from "@/services/locationService";
+import { TouristBottomNav } from "@/components/TouristBottomNav";
 import { Colors, Spacing, BorderRadius, Shadow } from "@/constants/theme";
 
 export default function MapScreen() {
   const router = useRouter();
   const { user } = useAuth();
+  const insets = useSafeAreaInsets();
 
   const [region, setRegion] = useState({
     latitude: 23.0225,
@@ -143,7 +146,7 @@ export default function MapScreen() {
         ))}
       </MapView>
 
-      <View style={styles.searchContainer}>
+      <View style={[styles.searchContainer, { top: insets.top + Spacing.two }]}>
         <View style={styles.searchBar}>
           <Ionicons name="search-outline" size={20} color={Colors.textSecondary} />
           <TextInput
@@ -192,29 +195,7 @@ export default function MapScreen() {
         </TouchableOpacity>
       </View>
 
-      <View style={styles.bottomNav}>
-        <TouchableOpacity
-          style={styles.navItem}
-          onPress={() => (router as any).push("/discover")}
-        >
-          <Ionicons name="compass-outline" size={26} color={Colors.textSecondary} />
-          <Text style={styles.navLabel}>Explore</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.navItem, styles.navItemActive]}
-          onPress={() => (router as any).push("/map")}
-        >
-          <Ionicons name="map-outline" size={26} color={Colors.primary} />
-          <Text style={[styles.navLabel, styles.navLabelActive]}>Map</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.navItem}
-          onPress={() => (router as any).push("/create")}
-        >
-          <Ionicons name="add-circle-outline" size={26} color={Colors.textSecondary} />
-          <Text style={styles.navLabel}>Create</Text>
-        </TouchableOpacity>
-      </View>
+      <TouristBottomNav currentTab="explore" />
     </View>
   );
 }

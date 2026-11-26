@@ -33,9 +33,12 @@ export const resolveApiBaseUrl = (): string => {
     return customApiBaseUrl;
   }
 
-  // 1. Explicit environment variable
+  // 1. Explicit environment variable (supports both EXPO_PUBLIC_API_BASE_URL and EXPO_PUBLIC_API_URL)
   if (process.env.EXPO_PUBLIC_API_BASE_URL) {
     return process.env.EXPO_PUBLIC_API_BASE_URL;
+  }
+  if (process.env.EXPO_PUBLIC_API_URL) {
+    return process.env.EXPO_PUBLIC_API_URL;
   }
 
   // 2. Web browser: if accessed over local network, point to that host:5000

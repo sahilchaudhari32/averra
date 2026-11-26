@@ -12,6 +12,8 @@ export const postService = {
     destinationName,
     locationId,
     locationName,
+    countryName,
+    countryCode,
     coordinates,
     locationPrivacy,
     category,
@@ -19,6 +21,10 @@ export const postService = {
     hashtags,
     mentions,
     travelInfo,
+    included,
+    notIncluded,
+    safetyDetails,
+    isHiddenGem = false,
     status = "published",
     isDraft = false,
   }) {
@@ -30,32 +36,59 @@ export const postService = {
       destinationName: destinationName || "",
       locationId: locationId || null,
       locationName: locationName || "",
+      countryName: countryName || "",
+      countryCode: countryCode || "",
       locationPrivacy: locationPrivacy || "public_exact",
       category: category || "",
       images: images || [],
       hashtags: hashtags || [],
       mentions: mentions || [],
       travelInfo: travelInfo || {},
+      included: included || [],
+      notIncluded: notIncluded || [],
+      safetyDetails: safetyDetails || [],
+      isHiddenGem: Boolean(isHiddenGem),
       status: isDraft ? "draft" : status,
-      isDraft,
-      moderationStatus: status === "published" ? "pending" : "draft",
+      isDraft: Boolean(isDraft),
+      moderationStatus: status === "published" && !isDraft ? "approved" : "pending",
     };
 
-    if (coordinates && coordinates.latitude && coordinates.longitude) {
-      postData.coordinates = {
-        type: "Point",
-        coordinates: [coordinates.longitude, coordinates.latitude],
-      };
+    if (coordinates) {
+      if (typeof coordinates.latitude === "number" && typeof coordinates.longitude === "number") {
+        postData.coordinates = {
+          type: "Point",
+          coordinates: [coordinates.longitude, coordinates.latitude],
+        };
+      } else if (Array.isArray(coordinates.coordinates) && coordinates.coordinates.length === 2) {
+        postData.coordinates = {
+          type: "Point",
+          coordinates: [Number(coordinates.coordinates[0]), Number(coordinates.coordinates[1])],
+        };
+      }
     }
 
     const post = await Post.create(postData);
     return post;
   },
 
-  async getPosts({ page = 1, limit = 20, category, authorId, status = "published", moderationStatus = "approved", sort = "createdAt" }) {
-    const filter = { status, moderationStatus };
+  async getPosts({ page = 1, limit = 20, category, authorId, country, isHiddenGem, status = "published", moderationStatus, sort = "createdAt" }) {
+    const filter = { status };
+    if (moderationStatus) {
+      filter.moderationStatus = moderationStatus;
+    } else {
+      filter.moderationStatus = { $ne: "rejected" };
+    }
     if (category) filter.category = category;
     if (authorId) filter.authorId = authorId;
+    if (isHiddenGem !== undefined) filter.isHiddenGem = Boolean(isHiddenGem === "true" || isHiddenGem === true);
+    if (country) {
+      filter.$or = [
+        { countryName: new RegExp(country, "i") },
+        { countryCode: new RegExp(country, "i") },
+        { destinationName: new RegExp(country, "i") },
+        { locationName: new RegExp(country, "i") },
+      ];
+    }
 
     const skip = (Math.max(1, Number(page)) - 1) * Number(limit);
 
@@ -163,33 +196,51 @@ export const postService = {
     return { success: true, message: "Post deleted successfully" };
   },
 
-  async getNearbyPosts({ longitude, latitude, maxDistance = 50000, page = 1, limit = 20 }) {
+  async getNearbyPosts({ longitude, latitude, maxDistance = 50000, isHiddenGem, page = 1, limit = 20 }) {
     const skip = (Math.max(1, Number(page)) - 1) * Number(limit);
+    const lon = Number(longitude);
+    const lat = Number(latitude);
 
-    const [posts, total] = await Promise.all([
-      Post.find({
-        status: "published",
-        moderationStatus: "approved",
-        coordinates: {
-          $geoWithin: {
-            $centerSphere: [[Number(longitude), Number(latitude)], maxDistance / 6378100],
-          },
+    const geoFilter = {
+      status: "published",
+      locationPrivacy: { $ne: "private" },
+      coordinates: {
+        $geoWithin: {
+          $centerSphere: [[lon, lat], maxDistance / 6378100],
         },
-      })
+      },
+    };
+
+    if (isHiddenGem !== undefined) {
+      geoFilter.isHiddenGem = Boolean(isHiddenGem === "true" || isHiddenGem === true);
+    }
+
+    const [rawPosts, total] = await Promise.all([
+      Post.find(geoFilter)
         .populate("authorId", "name username avatarUrl role verificationStatus")
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(Number(limit)),
-      Post.countDocuments({
-        status: "published",
-        moderationStatus: "approved",
-        coordinates: {
-          $geoWithin: {
-            $centerSphere: [[Number(longitude), Number(latitude)], maxDistance / 6378100],
-          },
-        },
-      }),
+      Post.countDocuments(geoFilter),
     ]);
+
+    // Calculate distance in km
+    const posts = rawPosts.map((p) => {
+      const doc = p.toObject();
+      if (doc.coordinates && doc.coordinates.coordinates) {
+        const [pLon, pLat] = doc.coordinates.coordinates;
+        // Haversine formula
+        const dLat = ((pLat - lat) * Math.PI) / 180;
+        const dLon = ((pLon - lon) * Math.PI) / 180;
+        const a =
+          Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos((lat * Math.PI) / 180) * Math.cos((pLat * Math.PI) / 180) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        const distanceKm = Math.round(6371 * c * 10) / 10;
+        doc.distanceKm = distanceKm;
+      }
+      return doc;
+    });
 
     return {
       posts,
@@ -202,26 +253,33 @@ export const postService = {
 
   async searchPosts({ query, page = 1, limit = 20 }) {
     const skip = (Math.max(1, Number(page)) - 1) * Number(limit);
+    const regex = new RegExp(query, "i");
     const filter = {
       status: "published",
-      moderationStatus: "approved",
       $or: [
-        { title: new RegExp(query, "i") },
-        { caption: new RegExp(query, "i") },
-        { locationName: new RegExp(query, "i") },
-        { destinationName: new RegExp(query, "i") },
+        { title: regex },
+        { caption: regex },
+        { locationName: regex },
+        { destinationName: regex },
+        { category: regex },
+        { hashtags: regex },
       ],
     };
 
-    const [posts, total] = await Promise.all([
+    const [posts, total, matchingUsers] = await Promise.all([
       Post.find(filter)
-        .populate("authorId", "name username avatarUrl")
+        .populate("authorId", "name username avatarUrl role")
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(Number(limit)),
       Post.countDocuments(filter),
+      User.find({
+        $or: [{ name: regex }, { username: regex }],
+      })
+        .select("name username avatarUrl role bio")
+        .limit(10),
     ]);
 
-    return { posts, total, totalPages: Math.ceil(total / Number(limit)), page: Number(page), limit: Number(limit) };
+    return { posts, total, totalPages: Math.ceil(total / Number(limit)), page: Number(page), limit: Number(limit), users: matchingUsers };
   },
 };

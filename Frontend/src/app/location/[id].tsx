@@ -1,213 +1,211 @@
-import { useEffect, useState } from "react";
-import {
-  View,
-  Text,
-  ScrollView,
-  StyleSheet,
-  TouchableOpacity,
-  Image,
-  ActivityIndicator,
-  Alert,
-} from "react-native";
-import { useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import Feather from "@expo/vector-icons/Feather";
+import { Image } from "expo-image";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import React, { useCallback, useEffect, useState } from "react";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
+import MapView, { Circle, Marker } from "react-native-maps";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { useAuth } from "@/context/AuthContext";
+import { GuidebookSection } from "@/components/GuidebookSection";
+import { TouristBottomNav } from "@/components/TouristBottomNav";
+import {
+  AppChip,
+  ErrorState,
+  HeaderBar,
+  SectionHeader,
+  Skeleton,
+} from "@/components/ui";
+import { BorderRadius, Colors, Shadow, Spacing, Typography } from "@/constants/theme";
 import { locationService } from "@/services/locationService";
-import { Colors, Spacing, BorderRadius, Shadow } from "@/constants/theme";
 
 export default function LocationDetailScreen() {
   const router = useRouter();
-  const { user } = useAuth();
+  const params = useLocalSearchParams();
+  const locationId = (params.id as string) || "";
 
-  const route = (router as any).getCurrentRoute?.() || {};
-  const locationId = route.params?.id;
   const [location, setLocation] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState("");
 
-  useEffect(() => {
-    loadLocation();
-  }, [locationId]);
-
-  const loadLocation = async () => {
+  const loadLocation = useCallback(async () => {
+    if (!locationId) {
+      setError("Invalid location");
+      setLoading(false);
+      return;
+    }
     try {
+      setLoading(true);
+      setError("");
       const result = await locationService.getLocationById(locationId);
       setLocation(result.location);
-    } catch (err) {
-      console.error("Failed to load location:", err);
-      Alert.alert("Error", "Failed to load location details.");
+    } catch (err: any) {
+      setError(err?.response?.data?.message || "Failed to load location details.");
     } finally {
       setLoading(false);
     }
-  };
+  }, [locationId]);
 
-  const toggleSave = async () => {
-    try {
-      setSaved(!saved);
-    } catch (err) {
-      Alert.alert("Error", "Failed to save location.");
-      setSaved(saved);
-    }
-  };
+  useEffect(() => {
+    loadLocation();
+  }, [loadLocation]);
+
+  const lat =
+    location?.coordinates?.coordinates?.[1] ??
+    location?.latitude ??
+    null;
+  const lon =
+    location?.coordinates?.coordinates?.[0] ??
+    location?.longitude ??
+    null;
+  const hasCoords =
+    typeof lat === "number" &&
+    typeof lon === "number" &&
+    (lat !== 0 || lon !== 0);
+  const isApproximate = location?.coordinatesPrivacy === "public_approximate";
 
   if (loading) {
     return (
-      <View style={styles.container}>
-        <ActivityIndicator size="large" color={Colors.primary} />
-      </View>
+      <SafeAreaView style={styles.container} edges={["top"]}>
+        <HeaderBar title="Place Details" onBack={() => router.back()} />
+        <ScrollView contentContainerStyle={styles.scrollContent}>
+          <Skeleton height={220} borderRadius={BorderRadius.card} />
+          <Skeleton height={28} width="65%" style={{ marginTop: Spacing.four }} />
+          <Skeleton height={16} width="45%" style={{ marginTop: Spacing.two }} />
+          <Skeleton height={110} borderRadius={BorderRadius.card} style={{ marginTop: Spacing.four }} />
+          <Skeleton height={180} borderRadius={BorderRadius.card} style={{ marginTop: Spacing.four }} />
+        </ScrollView>
+      </SafeAreaView>
     );
   }
 
-  if (!location) {
+  if (error || !location) {
     return (
-      <View style={styles.container}>
-        <Text style={styles.errorText}>Location not found</Text>
-      </View>
+      <SafeAreaView style={styles.container} edges={["top"]}>
+        <HeaderBar title="Place Details" onBack={() => router.back()} />
+        <ErrorState
+          title="Unable to load place"
+          message={error || "Location not found"}
+          onAction={loadLocation}
+        />
+      </SafeAreaView>
     );
   }
+
+  const heroImageUrl = location.images?.[0]?.url;
 
   return (
-    <View style={styles.container}>
-      <ScrollView style={styles.scrollView}>
-        {/* Header Image */}
-        {location.images && location.images.length > 0 ? (
-          <View style={styles.heroImage}>
-            <Image
-              source={{ uri: location.images[0].url }}
-              style={styles.heroImageItem}
-            />
-          </View>
+    <SafeAreaView style={styles.container} edges={["top"]}>
+      <HeaderBar title={location.name} onBack={() => router.back()} />
+
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        {heroImageUrl ? (
+          <Image
+            source={heroImageUrl}
+            style={styles.heroImage}
+            contentFit="cover"
+            cachePolicy="memory-disk"
+            transition={200}
+          />
         ) : (
-          <View style={styles.heroImagePlaceholder}>
-            <Ionicons name="location-outline" size={48} color={Colors.textSecondary} />
+          <View style={[styles.heroImage, styles.heroFallback]}>
+            <Feather name="map-pin" size={40} color={Colors.warmCream} />
           </View>
         )}
 
-        {/* Content */}
-        <View style={styles.content}>
-          <View style={styles.headerRow}>
-            <Text style={styles.locationName}>{location.name}</Text>
-            <TouchableOpacity
-              style={styles.saveButton}
-              onPress={toggleSave}
-            >
-              <Ionicons name={saved ? "bookmark" : "bookmark-outline"} size={24} color={saved ? Colors.forestGreen : Colors.textSecondary} />
-            </TouchableOpacity>
-          </View>
-
-          <View style={styles.locationMeta}>
-            <Text style={styles.metaItem}>
-              <Ionicons name="location-outline" size={14} color={Colors.textSecondary} />
-              {location.countryName}
-            </Text>
-            {location.category && (
-              <Text style={styles.metaItem}>
-                <Ionicons name="pricetag-outline" size={14} color={Colors.textSecondary} />
-                {location.category}
-              </Text>
-            )}
-            {location.bestTimeToVisit && (
-              <Text style={styles.metaItem}>
-                <Ionicons name="calendar-outline" size={14} color={Colors.textSecondary} />
-                Best time: {location.bestTimeToVisit}
-              </Text>
-            )}
-          </View>
-
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Description</Text>
-            <Text style={styles.descriptionText}>
-              {location.description || "No description available."}
-            </Text>
-          </View>
-
-          {location.travelInfo || location.safetyInformation ? (
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Travel Information</Text>
-              {location.safetyInformation && (
-                <View style={styles.infoCard}>
-                  <Ionicons name="shield-outline" size={18} color={Colors.warning} />
-                  <Text style={styles.infoTitle}>Safety Information</Text>
-                  <Text style={styles.infoText}>{location.safetyInformation}</Text>
-                </View>
-              )}
-              {location.bestTimeToVisit && (
-                <View style={styles.infoCard}>
-                  <Ionicons name="sunny-outline" size={18} color={Colors.accent} />
-                  <Text style={styles.infoTitle}>Best Time to Visit</Text>
-                  <Text style={styles.infoText}>{location.bestTimeToVisit}</Text>
-                </View>
-              )}
-              {location.entryFee && (
-                <View style={styles.infoCard}>
-                  <Ionicons name="cash-outline" size={18} color={Colors.primary} />
-                  <Text style={styles.infoTitle}>Entry Fee</Text>
-                  <Text style={styles.infoText}>{location.entryFee}</Text>
-                </View>
-              )}
-              {location.accessibility && (
-                <View style={styles.infoCard}>
-                  <Ionicons name="accessibility-outline" size={18} color={Colors.forestGreen} />
-                  <Text style={styles.infoTitle}>Accessibility</Text>
-                  <Text style={styles.infoText}>{location.accessibility}</Text>
-                </View>
-              )}
-            </View>
+        <View style={styles.badgeRow}>
+          {location.category ? <AppChip label={location.category} /> : null}
+          {location.verificationStatus === "verified" ? (
+            <AppChip label="Verified Place" />
           ) : null}
-
-          {location.coordinates && (
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Location on Map</Text>
-              <TouchableOpacity
-                style={styles.mapPreview}
-              >
-                <Ionicons name="map-outline" size={32} color={Colors.textSecondary} />
-                <Text style={styles.mapText}>View on Map</Text>
-              </TouchableOpacity>
-            </View>
-          )}
-
-          <View style={styles.verificationBadge}>
-            {location.verificationStatus === "verified" && (
-              <View style={styles.verifiedRow}>
-                <Ionicons name="checkmark-circle" size={16} color={Colors.forestGreen} />
-                <Text style={styles.verifiedText}>Verified Location</Text>
-              </View>
-            )}
-            {location.isUserSubmitted && (
-              <Text style={styles.submittedText}>
-                Community-submitted discovery
-              </Text>
-            )}
-          </View>
         </View>
+
+        <Text style={styles.title}>{location.name}</Text>
+
+        <View style={styles.metaRow}>
+          <Feather name="map-pin" size={14} color={Colors.forestGreen} />
+          <Text style={styles.metaText}>
+            {[location.admin1Code, location.countryName].filter(Boolean).join(", ") || "Global"}
+          </Text>
+        </View>
+
+        {location.bestTimeToVisit ? (
+          <View style={styles.metaRow}>
+            <Feather name="calendar" size={14} color={Colors.forestGreen} />
+            <Text style={styles.metaText}>Best time: {location.bestTimeToVisit}</Text>
+          </View>
+        ) : null}
+
+        {location.description ? (
+          <View style={styles.sectionBlock}>
+            <SectionHeader title="Overview" />
+            <Text style={styles.description}>{location.description}</Text>
+          </View>
+        ) : null}
+
+        {/* Pocket Heritage & Insider Guidebook for this individual place */}
+        <GuidebookSection
+          destinationId={location.destinationSlug || location.id}
+          placeName={location.name}
+        />
+
+        {(location.safetyInformation || location.entryFee || location.accessibility) ? (
+          <View style={styles.infoCard}>
+            <Text style={styles.infoTitle}>Practical Travel Details</Text>
+            {location.entryFee ? (
+              <View style={styles.infoItem}>
+                <Feather name="tag" size={15} color={Colors.forestGreen} />
+                <Text style={styles.infoText}>Entry: {location.entryFee}</Text>
+              </View>
+            ) : null}
+            {location.accessibility ? (
+              <View style={styles.infoItem}>
+                <Feather name="navigation" size={15} color={Colors.forestGreen} />
+                <Text style={styles.infoText}>{location.accessibility}</Text>
+              </View>
+            ) : null}
+            {location.safetyInformation ? (
+              <View style={styles.infoItem}>
+                <Feather name="shield" size={15} color={Colors.warning} />
+                <Text style={styles.infoText}>{location.safetyInformation}</Text>
+              </View>
+            ) : null}
+          </View>
+        ) : null}
+
+        {hasCoords ? (
+          <View style={styles.sectionBlock}>
+            <SectionHeader title="Map Preview" />
+            <View style={styles.mapCard}>
+              <MapView
+                style={styles.map}
+                initialRegion={{
+                  latitude: lat,
+                  longitude: lon,
+                  latitudeDelta: isApproximate ? 0.08 : 0.04,
+                  longitudeDelta: isApproximate ? 0.08 : 0.04,
+                }}
+                scrollEnabled={false}
+                zoomEnabled={false}
+              >
+                {isApproximate ? (
+                  <Circle
+                    center={{ latitude: lat, longitude: lon }}
+                    radius={1500}
+                    fillColor="rgba(62, 123, 39, 0.22)"
+                    strokeColor={Colors.forestGreen}
+                    strokeWidth={2}
+                  />
+                ) : (
+                  <Marker coordinate={{ latitude: lat, longitude: lon }} title={location.name} />
+                )}
+              </MapView>
+            </View>
+          </View>
+        ) : null}
       </ScrollView>
 
-      <View style={styles.bottomNav}>
-        <TouchableOpacity
-          style={styles.navItem}
-          onPress={() => router.push("/discover")}
-        >
-          <Ionicons name="compass-outline" size={26} color={Colors.textSecondary} />
-          <Text style={styles.navLabel}>Explore</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.navItem}
-          onPress={() => (router as any).push("/map")}
-        >
-          <Ionicons name="map-outline" size={26} color={Colors.textSecondary} />
-          <Text style={styles.navLabel}>Map</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.navItem}
-          onPress={() => router.push("/profile")}
-        >
-          <Ionicons name="person-outline" size={26} color={Colors.textSecondary} />
-          <Text style={styles.navLabel}>Profile</Text>
-        </TouchableOpacity>
-      </View>
-    </View>
+      <TouristBottomNav currentTab="explore" />
+    </SafeAreaView>
   );
 }
 
@@ -216,148 +214,83 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.background,
   },
-  scrollView: {
-    flex: 1,
+  scrollContent: {
+    padding: Spacing.four,
+    paddingBottom: Spacing.eight,
   },
   heroImage: {
     width: "100%",
-    height: 240,
-    overflow: "hidden",
-  },
-  heroImageItem: {
-    width: "100%",
-    height: "100%",
-  },
-  heroImagePlaceholder: {
-    width: "100%",
-    height: 240,
+    height: 220,
+    borderRadius: BorderRadius.card,
     backgroundColor: Colors.surfaceMuted,
+  },
+  heroFallback: {
+    backgroundColor: Colors.deepForest,
     alignItems: "center",
     justifyContent: "center",
   },
-  content: {
-    padding: Spacing.four,
-  },
-  headerRow: {
+  badgeRow: {
     flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: Spacing.three,
+    flexWrap: "wrap",
+    gap: Spacing.two,
+    marginTop: Spacing.four,
   },
-  locationName: {
-    fontSize: 24,
-    fontWeight: "800",
+  title: {
+    ...Typography.h1,
     color: Colors.textPrimary,
+    marginTop: Spacing.two,
   },
-  saveButton: {
-    padding: Spacing.one,
-  },
-  locationMeta: {
-    gap: Spacing.one,
-    marginBottom: Spacing.four,
-  },
-  metaItem: {
+  metaRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: Spacing.one,
-    fontSize: 13,
+    gap: Spacing.two,
+    marginTop: Spacing.two,
+  },
+  metaText: {
+    ...Typography.body,
     color: Colors.textSecondary,
   },
-  section: {
-    marginBottom: Spacing.four,
+  sectionBlock: {
+    marginTop: Spacing.five,
   },
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: "700",
+  description: {
+    ...Typography.body,
     color: Colors.textPrimary,
-    marginBottom: Spacing.two,
-  },
-  descriptionText: {
-    fontSize: 14,
-    color: Colors.textSecondary,
-    lineHeight: 20,
+    lineHeight: 22,
   },
   infoCard: {
-    flexDirection: "row",
-    alignItems: "flex-start",
+    marginTop: Spacing.five,
     backgroundColor: Colors.surface,
+    borderRadius: BorderRadius.card,
+    padding: Spacing.four,
     borderWidth: 1,
     borderColor: Colors.border,
-    borderRadius: BorderRadius.medium,
-    padding: Spacing.three,
-    marginBottom: Spacing.two,
+    gap: Spacing.three,
     ...Shadow.light,
   },
   infoTitle: {
-    fontSize: 13,
-    fontWeight: "700",
+    ...Typography.h3,
     color: Colors.textPrimary,
-    marginBottom: Spacing.one,
+  },
+  infoItem: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: Spacing.two,
   },
   infoText: {
-    fontSize: 13,
+    ...Typography.body,
     color: Colors.textSecondary,
-    lineHeight: 18,
     flex: 1,
   },
-  mapPreview: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: Spacing.two,
-    backgroundColor: Colors.surfaceMuted,
+  mapCard: {
+    borderRadius: BorderRadius.card,
+    overflow: "hidden",
     borderWidth: 1,
     borderColor: Colors.border,
-    borderRadius: BorderRadius.medium,
-    padding: Spacing.four,
-    marginBottom: Spacing.four,
+    ...Shadow.light,
   },
-  mapText: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: Colors.primary,
-  },
-  verificationBadge: {
-    marginTop: Spacing.three,
-  },
-  verifiedRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: Spacing.one,
-  },
-  verifiedText: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: Colors.forestGreen,
-  },
-  submittedText: {
-    fontSize: 11,
-    color: Colors.textSecondary,
-    fontStyle: "italic",
-    marginTop: Spacing.one,
-  },
-  bottomNav: {
-    flexDirection: "row",
-    justifyContent: "space-around",
-    paddingVertical: Spacing.two,
-    backgroundColor: Colors.surface,
-    borderTopWidth: 1,
-    borderTopColor: Colors.border,
-    paddingBottom: 30,
-  },
-  navItem: {
-    alignItems: "center",
-    gap: Spacing.one,
-    padding: Spacing.two,
-  },
-  navLabel: {
-    fontSize: 10,
-    fontWeight: "600",
-    color: Colors.textSecondary,
-  },
-  errorText: {
-    fontSize: 16,
-    color: Colors.textPrimary,
-    marginTop: Spacing.three,
+  map: {
+    width: "100%",
+    height: 190,
   },
 });

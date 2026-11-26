@@ -106,6 +106,7 @@ export const postController = {
         longitude: Number(longitude),
         latitude: Number(latitude),
         maxDistance: maxDistance ? Number(maxDistance) : 50000,
+        isHiddenGem: req.query.isHiddenGem,
         page: req.query.page,
         limit: req.query.limit,
       });

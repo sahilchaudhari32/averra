@@ -81,7 +81,7 @@ export const authController = {
 
   async logout(req, res, next) {
     try {
-      await authService.logout(req.user.userId, req.body.refreshToken);
+      await authService.logout(req.user.userId, req.body?.refreshToken);
       return res.status(200).json({
         success: true,
         message: "Logged out successfully",

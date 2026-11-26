@@ -9,12 +9,12 @@ import {
 } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Loading } from "@/components/Loading";
 import { ErrorMessage } from "@/components/ErrorMessage";
 import { Button } from "@/components/Button";
 import { Chip } from "@/components/Chip";
-import { DemoBadge, DemoBanner } from "@/components/DemoBadge";
 import { experienceService, type Experience } from "@/services/experienceService";
 import { favouriteService } from "@/services/favouriteService";
 import { reviewService, type Review } from "@/services/reviewService";
@@ -22,6 +22,7 @@ import { BorderRadius, Colors, Shadow, Spacing } from "@/constants/theme";
 
 export default function ExperienceDetailScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const params = useLocalSearchParams();
   const experienceId = (params.id as string) ?? "";
 
@@ -124,14 +125,12 @@ export default function ExperienceDetailScreen() {
   return (
     <View style={styles.screenWrapper}>
       <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {experience.isDemo && <DemoBanner />}
-
         {/* Hero Image Section */}
         <View style={styles.imageContainer}>
           <Image source={{ uri: heroImage }} style={styles.heroImage} resizeMode="cover" />
 
           {/* Top Actions Floating Bar */}
-          <View style={styles.topBar}>
+          <View style={[styles.topBar, { top: Math.max(insets.top + 10, 44) }]}>
             <TouchableOpacity style={styles.iconCircle} onPress={() => router.back()}>
               <Ionicons name="arrow-back" size={20} color={Colors.primary} />
             </TouchableOpacity>
@@ -159,12 +158,6 @@ export default function ExperienceDetailScreen() {
               </Text>
             </View>
           ) : null}
-
-          {experience.isDemo && (
-            <View style={styles.demoBadgeOverlay}>
-              <DemoBadge />
-            </View>
-          )}
         </View>
 
         <View style={styles.content}>
@@ -360,7 +353,7 @@ export default function ExperienceDetailScreen() {
       </ScrollView>
 
       {/* Fixed Bottom Booking Bar */}
-      <View style={styles.bottomBar}>
+      <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom, Spacing.three) }]}>
         <View style={styles.bottomPriceCol}>
           <Text style={styles.bottomPriceLabel}>Price</Text>
           <Text style={styles.bottomPrice}>
@@ -435,11 +428,6 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontSize: 10,
     fontWeight: "500",
-  },
-  demoBadgeOverlay: {
-    position: "absolute",
-    bottom: Spacing.three,
-    right: Spacing.four,
   },
   content: {
     paddingHorizontal: Spacing.four,

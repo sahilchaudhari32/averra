@@ -1,12 +1,11 @@
 import { Router } from "express";
 import { authenticate } from "../middlewares/auth.middleware.js";
-import { upload } from "../config/cloudinary.js";
-import { deleteFromCloudinary } from "../config/cloudinary.js";
+import { upload, uploadMediaFile, deleteFromCloudinary } from "../config/cloudinary.js";
 
 const router = Router();
 
 // Single image upload
-router.post("/image", authenticate, upload.single("image"), (req, res) => {
+router.post("/image", authenticate, upload.single("image"), async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({
@@ -15,14 +14,12 @@ router.post("/image", authenticate, upload.single("image"), (req, res) => {
       });
     }
 
+    const uploaded = await uploadMediaFile(req.file, req);
+
     return res.status(200).json({
       success: true,
       message: "Image uploaded successfully",
-      data: {
-        url: req.file.path,
-        publicId: req.file.filename,
-        thumbnailUrl: req.file.path, // Cloudinary handles transformations on-the-fly
-      },
+      data: uploaded,
     });
   } catch (error) {
     return res.status(500).json({
@@ -33,7 +30,7 @@ router.post("/image", authenticate, upload.single("image"), (req, res) => {
 });
 
 // Multiple images upload
-router.post("/images", authenticate, upload.array("images", 10), (req, res) => {
+router.post("/images", authenticate, upload.array("images", 10), async (req, res) => {
   try {
     if (!req.files || req.files.length === 0) {
       return res.status(400).json({
@@ -42,11 +39,9 @@ router.post("/images", authenticate, upload.array("images", 10), (req, res) => {
       });
     }
 
-    const uploadedFiles = req.files.map((file) => ({
-      url: file.path,
-      publicId: file.filename,
-      thumbnailUrl: file.path,
-    }));
+    const uploadedFiles = await Promise.all(
+      req.files.map((file) => uploadMediaFile(file, req))
+    );
 
     return res.status(200).json({
       success: true,

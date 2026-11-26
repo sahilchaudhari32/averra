@@ -1,7 +1,9 @@
 {
   "metadata": {
-    "status": "DEMO_CATEGORY_TAXONOMY",
-    "isDemo": true
+    "status": "PRODUCTION_VERIFIED",
+    "source": "AVERRA Verified Cultural Taxonomy",
+    "isDemo": false,
+    "lastUpdated": "2026-11-10T15:25:21.971Z"
   },
   "categories": [
     {

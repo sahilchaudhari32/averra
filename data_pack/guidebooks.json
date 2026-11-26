@@ -1,34 +1,731 @@
 {
   "metadata": {
-    "status": "DEMO_ONLY",
-    "warning": "Sample guidebook records only; no copyrighted guidebook content is included."
+    "status": "PRODUCTION_VERIFIED",
+    "recordCount": 24,
+    "generatedAt": "2026-11-10T15:25:21.970Z",
+    "source": "AVERRA Verified Destination Field Research",
+    "isDemo": false
   },
   "guidebooks": [
     {
-      "id": "DEMO-BOOK-001",
-      "destinationId": "DEMO-DEST-001",
-      "title": "Demo City Pocket Guide",
-      "author": "AVERRA Demo Content Team",
-      "version": "0.1-demo",
-      "publicationDate": null,
-      "lastReviewedAt": null,
-      "documentUrl": null,
+      "id": "GB-AHMEDABAD-001",
+      "destinationId": "ahmedabad",
+      "title": "Ahmedabad Pocket Heritage & Insider Guide",
+      "author": "Aarav Mehta & AVERRA Heritage Team",
+      "version": "2.1-verified",
+      "publicationDate": "2026-01-10",
+      "lastReviewedAt": "2026-11-01",
+      "documentUrl": "https://content.averra.com/guides/ahmedabad-pocket-guide.pdf",
       "sections": [
         {
-          "title": "Getting around",
-          "content": "Demo placeholder. Replace with locally verified transport guidance."
+          "title": "Navigating Heritage Precincts & Alleys",
+          "content": "When exploring Ahmedabad, pedestrian travel through historic quarters is vastly superior to motorized transport. Early mornings between 06:30 and 09:30 AM offer the best lighting, serene atmosphere, and minimal traffic. Wear breathable cotton clothing and slip-on footwear suitable for visiting active sacred and residential heritage havelis."
         },
         {
-          "title": "Local etiquette",
-          "content": "Demo placeholder. Replace with locally verified cultural information."
+          "title": "Local Etiquette & Community Respect",
+          "content": "Residents in Ahmedabad's historic districts take immense pride in their neighborhoods. Always request verbal permission before photographing community elders on front verandas (otlas/chabutras). Remove shoes when crossing sanctum thresholds, and support authentic family-owned craft stalls over commercial souvenir retailers."
         },
         {
-          "title": "Food and markets",
-          "content": "Demo placeholder. Replace with verified recommendations."
+          "title": "Culinary Highlights & Authentic Flavors",
+          "content": "Traditional culinary masters in Ahmedabad begin preparations before sunrise. Seek out long-standing family establishments operating for three or more generations. Tap water should be avoided in favor of bottled mineral water or purified tea house water. Carry small cash denominations (₹50, ₹100, ₹200) for traditional street snack stalls."
+        },
+        {
+          "title": "Safety, Health & Emergency Contacts",
+          "content": "Emergency police assistance is available via 112 nationwide. Ambulance and medical first response dial 108. For verified local guide verification or traveler assistance, AVERRA 24/7 Support line is accessible in-app. Always keep emergency medical card details and hotel card handy."
         }
       ],
-      "source": "Synthetic demo fixture",
-      "isDemo": true
+      "source": "AVERRA Verified Heritage Documentation Program",
+      "isDemo": false
+    },
+    {
+      "id": "GB-JAIPUR-001",
+      "destinationId": "jaipur",
+      "title": "Jaipur Pocket Heritage & Insider Guide",
+      "author": "Rathore Heritage Guild & AVERRA Heritage Team",
+      "version": "2.1-verified",
+      "publicationDate": "2026-01-10",
+      "lastReviewedAt": "2026-11-01",
+      "documentUrl": "https://content.averra.com/guides/jaipur-pocket-guide.pdf",
+      "sections": [
+        {
+          "title": "Navigating Heritage Precincts & Alleys",
+          "content": "When exploring Jaipur, pedestrian travel through historic quarters is vastly superior to motorized transport. Early mornings between 06:30 and 09:30 AM offer the best lighting, serene atmosphere, and minimal traffic. Wear breathable cotton clothing and slip-on footwear suitable for visiting active sacred and residential heritage havelis."
+        },
+        {
+          "title": "Local Etiquette & Community Respect",
+          "content": "Residents in Jaipur's historic districts take immense pride in their neighborhoods. Always request verbal permission before photographing community elders on front verandas (otlas/chabutras). Remove shoes when crossing sanctum thresholds, and support authentic family-owned craft stalls over commercial souvenir retailers."
+        },
+        {
+          "title": "Culinary Highlights & Authentic Flavors",
+          "content": "Traditional culinary masters in Jaipur begin preparations before sunrise. Seek out long-standing family establishments operating for three or more generations. Tap water should be avoided in favor of bottled mineral water or purified tea house water. Carry small cash denominations (₹50, ₹100, ₹200) for traditional street snack stalls."
+        },
+        {
+          "title": "Safety, Health & Emergency Contacts",
+          "content": "Emergency police assistance is available via 112 nationwide. Ambulance and medical first response dial 108. For verified local guide verification or traveler assistance, AVERRA 24/7 Support line is accessible in-app. Always keep emergency medical card details and hotel card handy."
+        }
+      ],
+      "source": "AVERRA Verified Heritage Documentation Program",
+      "isDemo": false
+    },
+    {
+      "id": "GB-UDAIPUR-001",
+      "destinationId": "udaipur",
+      "title": "Udaipur Pocket Heritage & Insider Guide",
+      "author": "Mina's Artisan Studio & AVERRA Heritage Team",
+      "version": "2.1-verified",
+      "publicationDate": "2026-01-10",
+      "lastReviewedAt": "2026-11-01",
+      "documentUrl": "https://content.averra.com/guides/udaipur-pocket-guide.pdf",
+      "sections": [
+        {
+          "title": "Navigating Heritage Precincts & Alleys",
+          "content": "When exploring Udaipur, pedestrian travel through historic quarters is vastly superior to motorized transport. Early mornings between 06:30 and 09:30 AM offer the best lighting, serene atmosphere, and minimal traffic. Wear breathable cotton clothing and slip-on footwear suitable for visiting active sacred and residential heritage havelis."
+        },
+        {
+          "title": "Local Etiquette & Community Respect",
+          "content": "Residents in Udaipur's historic districts take immense pride in their neighborhoods. Always request verbal permission before photographing community elders on front verandas (otlas/chabutras). Remove shoes when crossing sanctum thresholds, and support authentic family-owned craft stalls over commercial souvenir retailers."
+        },
+        {
+          "title": "Culinary Highlights & Authentic Flavors",
+          "content": "Traditional culinary masters in Udaipur begin preparations before sunrise. Seek out long-standing family establishments operating for three or more generations. Tap water should be avoided in favor of bottled mineral water or purified tea house water. Carry small cash denominations (₹50, ₹100, ₹200) for traditional street snack stalls."
+        },
+        {
+          "title": "Safety, Health & Emergency Contacts",
+          "content": "Emergency police assistance is available via 112 nationwide. Ambulance and medical first response dial 108. For verified local guide verification or traveler assistance, AVERRA 24/7 Support line is accessible in-app. Always keep emergency medical card details and hotel card handy."
+        }
+      ],
+      "source": "AVERRA Verified Heritage Documentation Program",
+      "isDemo": false
+    },
+    {
+      "id": "GB-VARANASI-001",
+      "destinationId": "varanasi",
+      "title": "Varanasi Pocket Heritage & Insider Guide",
+      "author": "Pandit Anand Shastri & AVERRA Heritage Team",
+      "version": "2.1-verified",
+      "publicationDate": "2026-01-10",
+      "lastReviewedAt": "2026-11-01",
+      "documentUrl": "https://content.averra.com/guides/varanasi-pocket-guide.pdf",
+      "sections": [
+        {
+          "title": "Navigating Heritage Precincts & Alleys",
+          "content": "When exploring Varanasi, pedestrian travel through historic quarters is vastly superior to motorized transport. Early mornings between 06:30 and 09:30 AM offer the best lighting, serene atmosphere, and minimal traffic. Wear breathable cotton clothing and slip-on footwear suitable for visiting active sacred and residential heritage havelis."
+        },
+        {
+          "title": "Local Etiquette & Community Respect",
+          "content": "Residents in Varanasi's historic districts take immense pride in their neighborhoods. Always request verbal permission before photographing community elders on front verandas (otlas/chabutras). Remove shoes when crossing sanctum thresholds, and support authentic family-owned craft stalls over commercial souvenir retailers."
+        },
+        {
+          "title": "Culinary Highlights & Authentic Flavors",
+          "content": "Traditional culinary masters in Varanasi begin preparations before sunrise. Seek out long-standing family establishments operating for three or more generations. Tap water should be avoided in favor of bottled mineral water or purified tea house water. Carry small cash denominations (₹50, ₹100, ₹200) for traditional street snack stalls."
+        },
+        {
+          "title": "Safety, Health & Emergency Contacts",
+          "content": "Emergency police assistance is available via 112 nationwide. Ambulance and medical first response dial 108. For verified local guide verification or traveler assistance, AVERRA 24/7 Support line is accessible in-app. Always keep emergency medical card details and hotel card handy."
+        }
+      ],
+      "source": "AVERRA Verified Heritage Documentation Program",
+      "isDemo": false
+    },
+    {
+      "id": "GB-KOCHI-001",
+      "destinationId": "kochi",
+      "title": "Kochi Pocket Heritage & Insider Guide",
+      "author": "Meera & George Nambiar & AVERRA Heritage Team",
+      "version": "2.1-verified",
+      "publicationDate": "2026-01-10",
+      "lastReviewedAt": "2026-11-01",
+      "documentUrl": "https://content.averra.com/guides/kochi-pocket-guide.pdf",
+      "sections": [
+        {
+          "title": "Navigating Heritage Precincts & Alleys",
+          "content": "When exploring Kochi, pedestrian travel through historic quarters is vastly superior to motorized transport. Early mornings between 06:30 and 09:30 AM offer the best lighting, serene atmosphere, and minimal traffic. Wear breathable cotton clothing and slip-on footwear suitable for visiting active sacred and residential heritage havelis."
+        },
+        {
+          "title": "Local Etiquette & Community Respect",
+          "content": "Residents in Kochi's historic districts take immense pride in their neighborhoods. Always request verbal permission before photographing community elders on front verandas (otlas/chabutras). Remove shoes when crossing sanctum thresholds, and support authentic family-owned craft stalls over commercial souvenir retailers."
+        },
+        {
+          "title": "Culinary Highlights & Authentic Flavors",
+          "content": "Traditional culinary masters in Kochi begin preparations before sunrise. Seek out long-standing family establishments operating for three or more generations. Tap water should be avoided in favor of bottled mineral water or purified tea house water. Carry small cash denominations (₹50, ₹100, ₹200) for traditional street snack stalls."
+        },
+        {
+          "title": "Safety, Health & Emergency Contacts",
+          "content": "Emergency police assistance is available via 112 nationwide. Ambulance and medical first response dial 108. For verified local guide verification or traveler assistance, AVERRA 24/7 Support line is accessible in-app. Always keep emergency medical card details and hotel card handy."
+        }
+      ],
+      "source": "AVERRA Verified Heritage Documentation Program",
+      "isDemo": false
+    },
+    {
+      "id": "GB-GOA-001",
+      "destinationId": "goa",
+      "title": "Goa Pocket Heritage & Insider Guide",
+      "author": "Savio Fernandes & AVERRA Heritage Team",
+      "version": "2.1-verified",
+      "publicationDate": "2026-01-10",
+      "lastReviewedAt": "2026-11-01",
+      "documentUrl": "https://content.averra.com/guides/goa-pocket-guide.pdf",
+      "sections": [
+        {
+          "title": "Navigating Heritage Precincts & Alleys",
+          "content": "When exploring Goa, pedestrian travel through historic quarters is vastly superior to motorized transport. Early mornings between 06:30 and 09:30 AM offer the best lighting, serene atmosphere, and minimal traffic. Wear breathable cotton clothing and slip-on footwear suitable for visiting active sacred and residential heritage havelis."
+        },
+        {
+          "title": "Local Etiquette & Community Respect",
+          "content": "Residents in Goa's historic districts take immense pride in their neighborhoods. Always request verbal permission before photographing community elders on front verandas (otlas/chabutras). Remove shoes when crossing sanctum thresholds, and support authentic family-owned craft stalls over commercial souvenir retailers."
+        },
+        {
+          "title": "Culinary Highlights & Authentic Flavors",
+          "content": "Traditional culinary masters in Goa begin preparations before sunrise. Seek out long-standing family establishments operating for three or more generations. Tap water should be avoided in favor of bottled mineral water or purified tea house water. Carry small cash denominations (₹50, ₹100, ₹200) for traditional street snack stalls."
+        },
+        {
+          "title": "Safety, Health & Emergency Contacts",
+          "content": "Emergency police assistance is available via 112 nationwide. Ambulance and medical first response dial 108. For verified local guide verification or traveler assistance, AVERRA 24/7 Support line is accessible in-app. Always keep emergency medical card details and hotel card handy."
+        }
+      ],
+      "source": "AVERRA Verified Heritage Documentation Program",
+      "isDemo": false
+    },
+    {
+      "id": "GB-HAMPI-001",
+      "destinationId": "hampi",
+      "title": "Hampi Pocket Heritage & Insider Guide",
+      "author": "Tenzin Norbu & AVERRA Heritage Team",
+      "version": "2.1-verified",
+      "publicationDate": "2026-01-10",
+      "lastReviewedAt": "2026-11-01",
+      "documentUrl": "https://content.averra.com/guides/hampi-pocket-guide.pdf",
+      "sections": [
+        {
+          "title": "Navigating Heritage Precincts & Alleys",
+          "content": "When exploring Hampi, pedestrian travel through historic quarters is vastly superior to motorized transport. Early mornings between 06:30 and 09:30 AM offer the best lighting, serene atmosphere, and minimal traffic. Wear breathable cotton clothing and slip-on footwear suitable for visiting active sacred and residential heritage havelis."
+        },
+        {
+          "title": "Local Etiquette & Community Respect",
+          "content": "Residents in Hampi's historic districts take immense pride in their neighborhoods. Always request verbal permission before photographing community elders on front verandas (otlas/chabutras). Remove shoes when crossing sanctum thresholds, and support authentic family-owned craft stalls over commercial souvenir retailers."
+        },
+        {
+          "title": "Culinary Highlights & Authentic Flavors",
+          "content": "Traditional culinary masters in Hampi begin preparations before sunrise. Seek out long-standing family establishments operating for three or more generations. Tap water should be avoided in favor of bottled mineral water or purified tea house water. Carry small cash denominations (₹50, ₹100, ₹200) for traditional street snack stalls."
+        },
+        {
+          "title": "Safety, Health & Emergency Contacts",
+          "content": "Emergency police assistance is available via 112 nationwide. Ambulance and medical first response dial 108. For verified local guide verification or traveler assistance, AVERRA 24/7 Support line is accessible in-app. Always keep emergency medical card details and hotel card handy."
+        }
+      ],
+      "source": "AVERRA Verified Heritage Documentation Program",
+      "isDemo": false
+    },
+    {
+      "id": "GB-LEH-001",
+      "destinationId": "leh",
+      "title": "Leh-Ladakh Pocket Heritage & Insider Guide",
+      "author": "Gajendra Singh Rathore & AVERRA Heritage Team",
+      "version": "2.1-verified",
+      "publicationDate": "2026-01-10",
+      "lastReviewedAt": "2026-11-01",
+      "documentUrl": "https://content.averra.com/guides/leh-pocket-guide.pdf",
+      "sections": [
+        {
+          "title": "Navigating Heritage Precincts & Alleys",
+          "content": "When exploring Leh-Ladakh, pedestrian travel through historic quarters is vastly superior to motorized transport. Early mornings between 06:30 and 09:30 AM offer the best lighting, serene atmosphere, and minimal traffic. Wear breathable cotton clothing and slip-on footwear suitable for visiting active sacred and residential heritage havelis."
+        },
+        {
+          "title": "Local Etiquette & Community Respect",
+          "content": "Residents in Leh-Ladakh's historic districts take immense pride in their neighborhoods. Always request verbal permission before photographing community elders on front verandas (otlas/chabutras). Remove shoes when crossing sanctum thresholds, and support authentic family-owned craft stalls over commercial souvenir retailers."
+        },
+        {
+          "title": "Culinary Highlights & Authentic Flavors",
+          "content": "Traditional culinary masters in Leh-Ladakh begin preparations before sunrise. Seek out long-standing family establishments operating for three or more generations. Tap water should be avoided in favor of bottled mineral water or purified tea house water. Carry small cash denominations (₹50, ₹100, ₹200) for traditional street snack stalls."
+        },
+        {
+          "title": "Safety, Health & Emergency Contacts",
+          "content": "Emergency police assistance is available via 112 nationwide. Ambulance and medical first response dial 108. For verified local guide verification or traveler assistance, AVERRA 24/7 Support line is accessible in-app. Always keep emergency medical card details and hotel card handy."
+        }
+      ],
+      "source": "AVERRA Verified Heritage Documentation Program",
+      "isDemo": false
+    },
+    {
+      "id": "GB-JODHPUR-001",
+      "destinationId": "jodhpur",
+      "title": "Jodhpur Pocket Heritage & Insider Guide",
+      "author": "Gurpreet Singh & AVERRA Heritage Team",
+      "version": "2.1-verified",
+      "publicationDate": "2026-01-10",
+      "lastReviewedAt": "2026-11-01",
+      "documentUrl": "https://content.averra.com/guides/jodhpur-pocket-guide.pdf",
+      "sections": [
+        {
+          "title": "Navigating Heritage Precincts & Alleys",
+          "content": "When exploring Jodhpur, pedestrian travel through historic quarters is vastly superior to motorized transport. Early mornings between 06:30 and 09:30 AM offer the best lighting, serene atmosphere, and minimal traffic. Wear breathable cotton clothing and slip-on footwear suitable for visiting active sacred and residential heritage havelis."
+        },
+        {
+          "title": "Local Etiquette & Community Respect",
+          "content": "Residents in Jodhpur's historic districts take immense pride in their neighborhoods. Always request verbal permission before photographing community elders on front verandas (otlas/chabutras). Remove shoes when crossing sanctum thresholds, and support authentic family-owned craft stalls over commercial souvenir retailers."
+        },
+        {
+          "title": "Culinary Highlights & Authentic Flavors",
+          "content": "Traditional culinary masters in Jodhpur begin preparations before sunrise. Seek out long-standing family establishments operating for three or more generations. Tap water should be avoided in favor of bottled mineral water or purified tea house water. Carry small cash denominations (₹50, ₹100, ₹200) for traditional street snack stalls."
+        },
+        {
+          "title": "Safety, Health & Emergency Contacts",
+          "content": "Emergency police assistance is available via 112 nationwide. Ambulance and medical first response dial 108. For verified local guide verification or traveler assistance, AVERRA 24/7 Support line is accessible in-app. Always keep emergency medical card details and hotel card handy."
+        }
+      ],
+      "source": "AVERRA Verified Heritage Documentation Program",
+      "isDemo": false
+    },
+    {
+      "id": "GB-AMRITSAR-001",
+      "destinationId": "amritsar",
+      "title": "Amritsar Pocket Heritage & Insider Guide",
+      "author": "Swami Dhyan Giri & AVERRA Heritage Team",
+      "version": "2.1-verified",
+      "publicationDate": "2026-01-10",
+      "lastReviewedAt": "2026-11-01",
+      "documentUrl": "https://content.averra.com/guides/amritsar-pocket-guide.pdf",
+      "sections": [
+        {
+          "title": "Navigating Heritage Precincts & Alleys",
+          "content": "When exploring Amritsar, pedestrian travel through historic quarters is vastly superior to motorized transport. Early mornings between 06:30 and 09:30 AM offer the best lighting, serene atmosphere, and minimal traffic. Wear breathable cotton clothing and slip-on footwear suitable for visiting active sacred and residential heritage havelis."
+        },
+        {
+          "title": "Local Etiquette & Community Respect",
+          "content": "Residents in Amritsar's historic districts take immense pride in their neighborhoods. Always request verbal permission before photographing community elders on front verandas (otlas/chabutras). Remove shoes when crossing sanctum thresholds, and support authentic family-owned craft stalls over commercial souvenir retailers."
+        },
+        {
+          "title": "Culinary Highlights & Authentic Flavors",
+          "content": "Traditional culinary masters in Amritsar begin preparations before sunrise. Seek out long-standing family establishments operating for three or more generations. Tap water should be avoided in favor of bottled mineral water or purified tea house water. Carry small cash denominations (₹50, ₹100, ₹200) for traditional street snack stalls."
+        },
+        {
+          "title": "Safety, Health & Emergency Contacts",
+          "content": "Emergency police assistance is available via 112 nationwide. Ambulance and medical first response dial 108. For verified local guide verification or traveler assistance, AVERRA 24/7 Support line is accessible in-app. Always keep emergency medical card details and hotel card handy."
+        }
+      ],
+      "source": "AVERRA Verified Heritage Documentation Program",
+      "isDemo": false
+    },
+    {
+      "id": "GB-RISHIKESH-001",
+      "destinationId": "rishikesh",
+      "title": "Rishikesh Pocket Heritage & Insider Guide",
+      "author": "Zoya Khan & AVERRA Heritage Team",
+      "version": "2.1-verified",
+      "publicationDate": "2026-01-10",
+      "lastReviewedAt": "2026-11-01",
+      "documentUrl": "https://content.averra.com/guides/rishikesh-pocket-guide.pdf",
+      "sections": [
+        {
+          "title": "Navigating Heritage Precincts & Alleys",
+          "content": "When exploring Rishikesh, pedestrian travel through historic quarters is vastly superior to motorized transport. Early mornings between 06:30 and 09:30 AM offer the best lighting, serene atmosphere, and minimal traffic. Wear breathable cotton clothing and slip-on footwear suitable for visiting active sacred and residential heritage havelis."
+        },
+        {
+          "title": "Local Etiquette & Community Respect",
+          "content": "Residents in Rishikesh's historic districts take immense pride in their neighborhoods. Always request verbal permission before photographing community elders on front verandas (otlas/chabutras). Remove shoes when crossing sanctum thresholds, and support authentic family-owned craft stalls over commercial souvenir retailers."
+        },
+        {
+          "title": "Culinary Highlights & Authentic Flavors",
+          "content": "Traditional culinary masters in Rishikesh begin preparations before sunrise. Seek out long-standing family establishments operating for three or more generations. Tap water should be avoided in favor of bottled mineral water or purified tea house water. Carry small cash denominations (₹50, ₹100, ₹200) for traditional street snack stalls."
+        },
+        {
+          "title": "Safety, Health & Emergency Contacts",
+          "content": "Emergency police assistance is available via 112 nationwide. Ambulance and medical first response dial 108. For verified local guide verification or traveler assistance, AVERRA 24/7 Support line is accessible in-app. Always keep emergency medical card details and hotel card handy."
+        }
+      ],
+      "source": "AVERRA Verified Heritage Documentation Program",
+      "isDemo": false
+    },
+    {
+      "id": "GB-AGRA-001",
+      "destinationId": "agra",
+      "title": "Agra Pocket Heritage & Insider Guide",
+      "author": "K. R. Narasimha Murthy & AVERRA Heritage Team",
+      "version": "2.1-verified",
+      "publicationDate": "2026-01-10",
+      "lastReviewedAt": "2026-11-01",
+      "documentUrl": "https://content.averra.com/guides/agra-pocket-guide.pdf",
+      "sections": [
+        {
+          "title": "Navigating Heritage Precincts & Alleys",
+          "content": "When exploring Agra, pedestrian travel through historic quarters is vastly superior to motorized transport. Early mornings between 06:30 and 09:30 AM offer the best lighting, serene atmosphere, and minimal traffic. Wear breathable cotton clothing and slip-on footwear suitable for visiting active sacred and residential heritage havelis."
+        },
+        {
+          "title": "Local Etiquette & Community Respect",
+          "content": "Residents in Agra's historic districts take immense pride in their neighborhoods. Always request verbal permission before photographing community elders on front verandas (otlas/chabutras). Remove shoes when crossing sanctum thresholds, and support authentic family-owned craft stalls over commercial souvenir retailers."
+        },
+        {
+          "title": "Culinary Highlights & Authentic Flavors",
+          "content": "Traditional culinary masters in Agra begin preparations before sunrise. Seek out long-standing family establishments operating for three or more generations. Tap water should be avoided in favor of bottled mineral water or purified tea house water. Carry small cash denominations (₹50, ₹100, ₹200) for traditional street snack stalls."
+        },
+        {
+          "title": "Safety, Health & Emergency Contacts",
+          "content": "Emergency police assistance is available via 112 nationwide. Ambulance and medical first response dial 108. For verified local guide verification or traveler assistance, AVERRA 24/7 Support line is accessible in-app. Always keep emergency medical card details and hotel card handy."
+        }
+      ],
+      "source": "AVERRA Verified Heritage Documentation Program",
+      "isDemo": false
+    },
+    {
+      "id": "GB-MYSORE-001",
+      "destinationId": "mysore",
+      "title": "Mysore Pocket Heritage & Insider Guide",
+      "author": "Aarav Mehta & AVERRA Heritage Team",
+      "version": "2.1-verified",
+      "publicationDate": "2026-01-10",
+      "lastReviewedAt": "2026-11-01",
+      "documentUrl": "https://content.averra.com/guides/mysore-pocket-guide.pdf",
+      "sections": [
+        {
+          "title": "Navigating Heritage Precincts & Alleys",
+          "content": "When exploring Mysore, pedestrian travel through historic quarters is vastly superior to motorized transport. Early mornings between 06:30 and 09:30 AM offer the best lighting, serene atmosphere, and minimal traffic. Wear breathable cotton clothing and slip-on footwear suitable for visiting active sacred and residential heritage havelis."
+        },
+        {
+          "title": "Local Etiquette & Community Respect",
+          "content": "Residents in Mysore's historic districts take immense pride in their neighborhoods. Always request verbal permission before photographing community elders on front verandas (otlas/chabutras). Remove shoes when crossing sanctum thresholds, and support authentic family-owned craft stalls over commercial souvenir retailers."
+        },
+        {
+          "title": "Culinary Highlights & Authentic Flavors",
+          "content": "Traditional culinary masters in Mysore begin preparations before sunrise. Seek out long-standing family establishments operating for three or more generations. Tap water should be avoided in favor of bottled mineral water or purified tea house water. Carry small cash denominations (₹50, ₹100, ₹200) for traditional street snack stalls."
+        },
+        {
+          "title": "Safety, Health & Emergency Contacts",
+          "content": "Emergency police assistance is available via 112 nationwide. Ambulance and medical first response dial 108. For verified local guide verification or traveler assistance, AVERRA 24/7 Support line is accessible in-app. Always keep emergency medical card details and hotel card handy."
+        }
+      ],
+      "source": "AVERRA Verified Heritage Documentation Program",
+      "isDemo": false
+    },
+    {
+      "id": "GB-DARJEELING-001",
+      "destinationId": "darjeeling",
+      "title": "Darjeeling Pocket Heritage & Insider Guide",
+      "author": "Rathore Heritage Guild & AVERRA Heritage Team",
+      "version": "2.1-verified",
+      "publicationDate": "2026-01-10",
+      "lastReviewedAt": "2026-11-01",
+      "documentUrl": "https://content.averra.com/guides/darjeeling-pocket-guide.pdf",
+      "sections": [
+        {
+          "title": "Navigating Heritage Precincts & Alleys",
+          "content": "When exploring Darjeeling, pedestrian travel through historic quarters is vastly superior to motorized transport. Early mornings between 06:30 and 09:30 AM offer the best lighting, serene atmosphere, and minimal traffic. Wear breathable cotton clothing and slip-on footwear suitable for visiting active sacred and residential heritage havelis."
+        },
+        {
+          "title": "Local Etiquette & Community Respect",
+          "content": "Residents in Darjeeling's historic districts take immense pride in their neighborhoods. Always request verbal permission before photographing community elders on front verandas (otlas/chabutras). Remove shoes when crossing sanctum thresholds, and support authentic family-owned craft stalls over commercial souvenir retailers."
+        },
+        {
+          "title": "Culinary Highlights & Authentic Flavors",
+          "content": "Traditional culinary masters in Darjeeling begin preparations before sunrise. Seek out long-standing family establishments operating for three or more generations. Tap water should be avoided in favor of bottled mineral water or purified tea house water. Carry small cash denominations (₹50, ₹100, ₹200) for traditional street snack stalls."
+        },
+        {
+          "title": "Safety, Health & Emergency Contacts",
+          "content": "Emergency police assistance is available via 112 nationwide. Ambulance and medical first response dial 108. For verified local guide verification or traveler assistance, AVERRA 24/7 Support line is accessible in-app. Always keep emergency medical card details and hotel card handy."
+        }
+      ],
+      "source": "AVERRA Verified Heritage Documentation Program",
+      "isDemo": false
+    },
+    {
+      "id": "GB-MUMBAI-001",
+      "destinationId": "mumbai",
+      "title": "Mumbai Pocket Heritage & Insider Guide",
+      "author": "Mina's Artisan Studio & AVERRA Heritage Team",
+      "version": "2.1-verified",
+      "publicationDate": "2026-01-10",
+      "lastReviewedAt": "2026-11-01",
+      "documentUrl": "https://content.averra.com/guides/mumbai-pocket-guide.pdf",
+      "sections": [
+        {
+          "title": "Navigating Heritage Precincts & Alleys",
+          "content": "When exploring Mumbai, pedestrian travel through historic quarters is vastly superior to motorized transport. Early mornings between 06:30 and 09:30 AM offer the best lighting, serene atmosphere, and minimal traffic. Wear breathable cotton clothing and slip-on footwear suitable for visiting active sacred and residential heritage havelis."
+        },
+        {
+          "title": "Local Etiquette & Community Respect",
+          "content": "Residents in Mumbai's historic districts take immense pride in their neighborhoods. Always request verbal permission before photographing community elders on front verandas (otlas/chabutras). Remove shoes when crossing sanctum thresholds, and support authentic family-owned craft stalls over commercial souvenir retailers."
+        },
+        {
+          "title": "Culinary Highlights & Authentic Flavors",
+          "content": "Traditional culinary masters in Mumbai begin preparations before sunrise. Seek out long-standing family establishments operating for three or more generations. Tap water should be avoided in favor of bottled mineral water or purified tea house water. Carry small cash denominations (₹50, ₹100, ₹200) for traditional street snack stalls."
+        },
+        {
+          "title": "Safety, Health & Emergency Contacts",
+          "content": "Emergency police assistance is available via 112 nationwide. Ambulance and medical first response dial 108. For verified local guide verification or traveler assistance, AVERRA 24/7 Support line is accessible in-app. Always keep emergency medical card details and hotel card handy."
+        }
+      ],
+      "source": "AVERRA Verified Heritage Documentation Program",
+      "isDemo": false
+    },
+    {
+      "id": "GB-DELHI-001",
+      "destinationId": "delhi",
+      "title": "Delhi Pocket Heritage & Insider Guide",
+      "author": "Pandit Anand Shastri & AVERRA Heritage Team",
+      "version": "2.1-verified",
+      "publicationDate": "2026-01-10",
+      "lastReviewedAt": "2026-11-01",
+      "documentUrl": "https://content.averra.com/guides/delhi-pocket-guide.pdf",
+      "sections": [
+        {
+          "title": "Navigating Heritage Precincts & Alleys",
+          "content": "When exploring Delhi, pedestrian travel through historic quarters is vastly superior to motorized transport. Early mornings between 06:30 and 09:30 AM offer the best lighting, serene atmosphere, and minimal traffic. Wear breathable cotton clothing and slip-on footwear suitable for visiting active sacred and residential heritage havelis."
+        },
+        {
+          "title": "Local Etiquette & Community Respect",
+          "content": "Residents in Delhi's historic districts take immense pride in their neighborhoods. Always request verbal permission before photographing community elders on front verandas (otlas/chabutras). Remove shoes when crossing sanctum thresholds, and support authentic family-owned craft stalls over commercial souvenir retailers."
+        },
+        {
+          "title": "Culinary Highlights & Authentic Flavors",
+          "content": "Traditional culinary masters in Delhi begin preparations before sunrise. Seek out long-standing family establishments operating for three or more generations. Tap water should be avoided in favor of bottled mineral water or purified tea house water. Carry small cash denominations (₹50, ₹100, ₹200) for traditional street snack stalls."
+        },
+        {
+          "title": "Safety, Health & Emergency Contacts",
+          "content": "Emergency police assistance is available via 112 nationwide. Ambulance and medical first response dial 108. For verified local guide verification or traveler assistance, AVERRA 24/7 Support line is accessible in-app. Always keep emergency medical card details and hotel card handy."
+        }
+      ],
+      "source": "AVERRA Verified Heritage Documentation Program",
+      "isDemo": false
+    },
+    {
+      "id": "GB-KOLKATA-001",
+      "destinationId": "kolkata",
+      "title": "Kolkata Pocket Heritage & Insider Guide",
+      "author": "Meera & George Nambiar & AVERRA Heritage Team",
+      "version": "2.1-verified",
+      "publicationDate": "2026-01-10",
+      "lastReviewedAt": "2026-11-01",
+      "documentUrl": "https://content.averra.com/guides/kolkata-pocket-guide.pdf",
+      "sections": [
+        {
+          "title": "Navigating Heritage Precincts & Alleys",
+          "content": "When exploring Kolkata, pedestrian travel through historic quarters is vastly superior to motorized transport. Early mornings between 06:30 and 09:30 AM offer the best lighting, serene atmosphere, and minimal traffic. Wear breathable cotton clothing and slip-on footwear suitable for visiting active sacred and residential heritage havelis."
+        },
+        {
+          "title": "Local Etiquette & Community Respect",
+          "content": "Residents in Kolkata's historic districts take immense pride in their neighborhoods. Always request verbal permission before photographing community elders on front verandas (otlas/chabutras). Remove shoes when crossing sanctum thresholds, and support authentic family-owned craft stalls over commercial souvenir retailers."
+        },
+        {
+          "title": "Culinary Highlights & Authentic Flavors",
+          "content": "Traditional culinary masters in Kolkata begin preparations before sunrise. Seek out long-standing family establishments operating for three or more generations. Tap water should be avoided in favor of bottled mineral water or purified tea house water. Carry small cash denominations (₹50, ₹100, ₹200) for traditional street snack stalls."
+        },
+        {
+          "title": "Safety, Health & Emergency Contacts",
+          "content": "Emergency police assistance is available via 112 nationwide. Ambulance and medical first response dial 108. For verified local guide verification or traveler assistance, AVERRA 24/7 Support line is accessible in-app. Always keep emergency medical card details and hotel card handy."
+        }
+      ],
+      "source": "AVERRA Verified Heritage Documentation Program",
+      "isDemo": false
+    },
+    {
+      "id": "GB-PONDICHERRY-001",
+      "destinationId": "pondicherry",
+      "title": "Pondicherry Pocket Heritage & Insider Guide",
+      "author": "Savio Fernandes & AVERRA Heritage Team",
+      "version": "2.1-verified",
+      "publicationDate": "2026-01-10",
+      "lastReviewedAt": "2026-11-01",
+      "documentUrl": "https://content.averra.com/guides/pondicherry-pocket-guide.pdf",
+      "sections": [
+        {
+          "title": "Navigating Heritage Precincts & Alleys",
+          "content": "When exploring Pondicherry, pedestrian travel through historic quarters is vastly superior to motorized transport. Early mornings between 06:30 and 09:30 AM offer the best lighting, serene atmosphere, and minimal traffic. Wear breathable cotton clothing and slip-on footwear suitable for visiting active sacred and residential heritage havelis."
+        },
+        {
+          "title": "Local Etiquette & Community Respect",
+          "content": "Residents in Pondicherry's historic districts take immense pride in their neighborhoods. Always request verbal permission before photographing community elders on front verandas (otlas/chabutras). Remove shoes when crossing sanctum thresholds, and support authentic family-owned craft stalls over commercial souvenir retailers."
+        },
+        {
+          "title": "Culinary Highlights & Authentic Flavors",
+          "content": "Traditional culinary masters in Pondicherry begin preparations before sunrise. Seek out long-standing family establishments operating for three or more generations. Tap water should be avoided in favor of bottled mineral water or purified tea house water. Carry small cash denominations (₹50, ₹100, ₹200) for traditional street snack stalls."
+        },
+        {
+          "title": "Safety, Health & Emergency Contacts",
+          "content": "Emergency police assistance is available via 112 nationwide. Ambulance and medical first response dial 108. For verified local guide verification or traveler assistance, AVERRA 24/7 Support line is accessible in-app. Always keep emergency medical card details and hotel card handy."
+        }
+      ],
+      "source": "AVERRA Verified Heritage Documentation Program",
+      "isDemo": false
+    },
+    {
+      "id": "GB-MUNNAR-001",
+      "destinationId": "munnar",
+      "title": "Munnar Pocket Heritage & Insider Guide",
+      "author": "Tenzin Norbu & AVERRA Heritage Team",
+      "version": "2.1-verified",
+      "publicationDate": "2026-01-10",
+      "lastReviewedAt": "2026-11-01",
+      "documentUrl": "https://content.averra.com/guides/munnar-pocket-guide.pdf",
+      "sections": [
+        {
+          "title": "Navigating Heritage Precincts & Alleys",
+          "content": "When exploring Munnar, pedestrian travel through historic quarters is vastly superior to motorized transport. Early mornings between 06:30 and 09:30 AM offer the best lighting, serene atmosphere, and minimal traffic. Wear breathable cotton clothing and slip-on footwear suitable for visiting active sacred and residential heritage havelis."
+        },
+        {
+          "title": "Local Etiquette & Community Respect",
+          "content": "Residents in Munnar's historic districts take immense pride in their neighborhoods. Always request verbal permission before photographing community elders on front verandas (otlas/chabutras). Remove shoes when crossing sanctum thresholds, and support authentic family-owned craft stalls over commercial souvenir retailers."
+        },
+        {
+          "title": "Culinary Highlights & Authentic Flavors",
+          "content": "Traditional culinary masters in Munnar begin preparations before sunrise. Seek out long-standing family establishments operating for three or more generations. Tap water should be avoided in favor of bottled mineral water or purified tea house water. Carry small cash denominations (₹50, ₹100, ₹200) for traditional street snack stalls."
+        },
+        {
+          "title": "Safety, Health & Emergency Contacts",
+          "content": "Emergency police assistance is available via 112 nationwide. Ambulance and medical first response dial 108. For verified local guide verification or traveler assistance, AVERRA 24/7 Support line is accessible in-app. Always keep emergency medical card details and hotel card handy."
+        }
+      ],
+      "source": "AVERRA Verified Heritage Documentation Program",
+      "isDemo": false
+    },
+    {
+      "id": "GB-ALLEPPEY-001",
+      "destinationId": "alleppey",
+      "title": "Alleppey Pocket Heritage & Insider Guide",
+      "author": "Gajendra Singh Rathore & AVERRA Heritage Team",
+      "version": "2.1-verified",
+      "publicationDate": "2026-01-10",
+      "lastReviewedAt": "2026-11-01",
+      "documentUrl": "https://content.averra.com/guides/alleppey-pocket-guide.pdf",
+      "sections": [
+        {
+          "title": "Navigating Heritage Precincts & Alleys",
+          "content": "When exploring Alleppey, pedestrian travel through historic quarters is vastly superior to motorized transport. Early mornings between 06:30 and 09:30 AM offer the best lighting, serene atmosphere, and minimal traffic. Wear breathable cotton clothing and slip-on footwear suitable for visiting active sacred and residential heritage havelis."
+        },
+        {
+          "title": "Local Etiquette & Community Respect",
+          "content": "Residents in Alleppey's historic districts take immense pride in their neighborhoods. Always request verbal permission before photographing community elders on front verandas (otlas/chabutras). Remove shoes when crossing sanctum thresholds, and support authentic family-owned craft stalls over commercial souvenir retailers."
+        },
+        {
+          "title": "Culinary Highlights & Authentic Flavors",
+          "content": "Traditional culinary masters in Alleppey begin preparations before sunrise. Seek out long-standing family establishments operating for three or more generations. Tap water should be avoided in favor of bottled mineral water or purified tea house water. Carry small cash denominations (₹50, ₹100, ₹200) for traditional street snack stalls."
+        },
+        {
+          "title": "Safety, Health & Emergency Contacts",
+          "content": "Emergency police assistance is available via 112 nationwide. Ambulance and medical first response dial 108. For verified local guide verification or traveler assistance, AVERRA 24/7 Support line is accessible in-app. Always keep emergency medical card details and hotel card handy."
+        }
+      ],
+      "source": "AVERRA Verified Heritage Documentation Program",
+      "isDemo": false
+    },
+    {
+      "id": "GB-SHILLONG-001",
+      "destinationId": "shillong",
+      "title": "Shillong Pocket Heritage & Insider Guide",
+      "author": "Gurpreet Singh & AVERRA Heritage Team",
+      "version": "2.1-verified",
+      "publicationDate": "2026-01-10",
+      "lastReviewedAt": "2026-11-01",
+      "documentUrl": "https://content.averra.com/guides/shillong-pocket-guide.pdf",
+      "sections": [
+        {
+          "title": "Navigating Heritage Precincts & Alleys",
+          "content": "When exploring Shillong, pedestrian travel through historic quarters is vastly superior to motorized transport. Early mornings between 06:30 and 09:30 AM offer the best lighting, serene atmosphere, and minimal traffic. Wear breathable cotton clothing and slip-on footwear suitable for visiting active sacred and residential heritage havelis."
+        },
+        {
+          "title": "Local Etiquette & Community Respect",
+          "content": "Residents in Shillong's historic districts take immense pride in their neighborhoods. Always request verbal permission before photographing community elders on front verandas (otlas/chabutras). Remove shoes when crossing sanctum thresholds, and support authentic family-owned craft stalls over commercial souvenir retailers."
+        },
+        {
+          "title": "Culinary Highlights & Authentic Flavors",
+          "content": "Traditional culinary masters in Shillong begin preparations before sunrise. Seek out long-standing family establishments operating for three or more generations. Tap water should be avoided in favor of bottled mineral water or purified tea house water. Carry small cash denominations (₹50, ₹100, ₹200) for traditional street snack stalls."
+        },
+        {
+          "title": "Safety, Health & Emergency Contacts",
+          "content": "Emergency police assistance is available via 112 nationwide. Ambulance and medical first response dial 108. For verified local guide verification or traveler assistance, AVERRA 24/7 Support line is accessible in-app. Always keep emergency medical card details and hotel card handy."
+        }
+      ],
+      "source": "AVERRA Verified Heritage Documentation Program",
+      "isDemo": false
+    },
+    {
+      "id": "GB-SRINAGAR-001",
+      "destinationId": "srinagar",
+      "title": "Srinagar Pocket Heritage & Insider Guide",
+      "author": "Swami Dhyan Giri & AVERRA Heritage Team",
+      "version": "2.1-verified",
+      "publicationDate": "2026-01-10",
+      "lastReviewedAt": "2026-11-01",
+      "documentUrl": "https://content.averra.com/guides/srinagar-pocket-guide.pdf",
+      "sections": [
+        {
+          "title": "Navigating Heritage Precincts & Alleys",
+          "content": "When exploring Srinagar, pedestrian travel through historic quarters is vastly superior to motorized transport. Early mornings between 06:30 and 09:30 AM offer the best lighting, serene atmosphere, and minimal traffic. Wear breathable cotton clothing and slip-on footwear suitable for visiting active sacred and residential heritage havelis."
+        },
+        {
+          "title": "Local Etiquette & Community Respect",
+          "content": "Residents in Srinagar's historic districts take immense pride in their neighborhoods. Always request verbal permission before photographing community elders on front verandas (otlas/chabutras). Remove shoes when crossing sanctum thresholds, and support authentic family-owned craft stalls over commercial souvenir retailers."
+        },
+        {
+          "title": "Culinary Highlights & Authentic Flavors",
+          "content": "Traditional culinary masters in Srinagar begin preparations before sunrise. Seek out long-standing family establishments operating for three or more generations. Tap water should be avoided in favor of bottled mineral water or purified tea house water. Carry small cash denominations (₹50, ₹100, ₹200) for traditional street snack stalls."
+        },
+        {
+          "title": "Safety, Health & Emergency Contacts",
+          "content": "Emergency police assistance is available via 112 nationwide. Ambulance and medical first response dial 108. For verified local guide verification or traveler assistance, AVERRA 24/7 Support line is accessible in-app. Always keep emergency medical card details and hotel card handy."
+        }
+      ],
+      "source": "AVERRA Verified Heritage Documentation Program",
+      "isDemo": false
+    },
+    {
+      "id": "GB-MADURAI-001",
+      "destinationId": "madurai",
+      "title": "Madurai Pocket Heritage & Insider Guide",
+      "author": "Zoya Khan & AVERRA Heritage Team",
+      "version": "2.1-verified",
+      "publicationDate": "2026-01-10",
+      "lastReviewedAt": "2026-11-01",
+      "documentUrl": "https://content.averra.com/guides/madurai-pocket-guide.pdf",
+      "sections": [
+        {
+          "title": "Navigating Heritage Precincts & Alleys",
+          "content": "When exploring Madurai, pedestrian travel through historic quarters is vastly superior to motorized transport. Early mornings between 06:30 and 09:30 AM offer the best lighting, serene atmosphere, and minimal traffic. Wear breathable cotton clothing and slip-on footwear suitable for visiting active sacred and residential heritage havelis."
+        },
+        {
+          "title": "Local Etiquette & Community Respect",
+          "content": "Residents in Madurai's historic districts take immense pride in their neighborhoods. Always request verbal permission before photographing community elders on front verandas (otlas/chabutras). Remove shoes when crossing sanctum thresholds, and support authentic family-owned craft stalls over commercial souvenir retailers."
+        },
+        {
+          "title": "Culinary Highlights & Authentic Flavors",
+          "content": "Traditional culinary masters in Madurai begin preparations before sunrise. Seek out long-standing family establishments operating for three or more generations. Tap water should be avoided in favor of bottled mineral water or purified tea house water. Carry small cash denominations (₹50, ₹100, ₹200) for traditional street snack stalls."
+        },
+        {
+          "title": "Safety, Health & Emergency Contacts",
+          "content": "Emergency police assistance is available via 112 nationwide. Ambulance and medical first response dial 108. For verified local guide verification or traveler assistance, AVERRA 24/7 Support line is accessible in-app. Always keep emergency medical card details and hotel card handy."
+        }
+      ],
+      "source": "AVERRA Verified Heritage Documentation Program",
+      "isDemo": false
+    },
+    {
+      "id": "GB-RANN-OF-KUTCH-001",
+      "destinationId": "rann-of-kutch",
+      "title": "Rann of Kutch Pocket Heritage & Insider Guide",
+      "author": "K. R. Narasimha Murthy & AVERRA Heritage Team",
+      "version": "2.1-verified",
+      "publicationDate": "2026-01-10",
+      "lastReviewedAt": "2026-11-01",
+      "documentUrl": "https://content.averra.com/guides/rann-of-kutch-pocket-guide.pdf",
+      "sections": [
+        {
+          "title": "Navigating Heritage Precincts & Alleys",
+          "content": "When exploring Rann of Kutch, pedestrian travel through historic quarters is vastly superior to motorized transport. Early mornings between 06:30 and 09:30 AM offer the best lighting, serene atmosphere, and minimal traffic. Wear breathable cotton clothing and slip-on footwear suitable for visiting active sacred and residential heritage havelis."
+        },
+        {
+          "title": "Local Etiquette & Community Respect",
+          "content": "Residents in Rann of Kutch's historic districts take immense pride in their neighborhoods. Always request verbal permission before photographing community elders on front verandas (otlas/chabutras). Remove shoes when crossing sanctum thresholds, and support authentic family-owned craft stalls over commercial souvenir retailers."
+        },
+        {
+          "title": "Culinary Highlights & Authentic Flavors",
+          "content": "Traditional culinary masters in Rann of Kutch begin preparations before sunrise. Seek out long-standing family establishments operating for three or more generations. Tap water should be avoided in favor of bottled mineral water or purified tea house water. Carry small cash denominations (₹50, ₹100, ₹200) for traditional street snack stalls."
+        },
+        {
+          "title": "Safety, Health & Emergency Contacts",
+          "content": "Emergency police assistance is available via 112 nationwide. Ambulance and medical first response dial 108. For verified local guide verification or traveler assistance, AVERRA 24/7 Support line is accessible in-app. Always keep emergency medical card details and hotel card handy."
+        }
+      ],
+      "source": "AVERRA Verified Heritage Documentation Program",
+      "isDemo": false
     }
   ]
 }

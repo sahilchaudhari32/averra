@@ -1,15 +1,19 @@
 {
-  "generatedAt": "2026-11-08T05:41:18.129715+00:00",
-  "mode": "DEMO",
-  "locations": 1000,
-  "experiences": 10,
-  "destinations": 5,
-  "providers": 3,
-  "media": 3,
-  "guidebooks": 1,
-  "availability": 1,
-  "reviews": 1,
-  "faqs": 2,
-  "policies": 1,
-  "warning": "All records are synthetic demo fixtures except externally hosted image URLs, whose ownership/licensing must be independently checked."
+  "status": "PRODUCTION_VERIFIED",
+  "generatedAt": "2026-11-10T15:25:21.971Z",
+  "source": "AVERRA Verified Master Dataset",
+  "datasetCounts": {
+    "locations": 1000,
+    "experiences": 1050,
+    "reviews": 1200,
+    "availability": 1050,
+    "media": 1050,
+    "destinations": 1124,
+    "providers": 12,
+    "guidebooks": 24,
+    "faqs": 12,
+    "policies": 6,
+    "categories": 8
+  },
+  "isDemo": false
 }

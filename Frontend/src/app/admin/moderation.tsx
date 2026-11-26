@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import { AdminHeaderNav } from "@/components/AdminHeaderNav";
 import { Button } from "@/components/Button";
@@ -16,7 +17,6 @@ import { EmptyState } from "@/components/EmptyState";
 import { ErrorMessage } from "@/components/ErrorMessage";
 import { Input } from "@/components/Input";
 import { Loading } from "@/components/Loading";
-import { DemoBadge } from "@/components/DemoBadge";
 import { adminService } from "@/services/adminService";
 import { type Experience } from "@/services/experienceService";
 import { BorderRadius, Colors, Shadow, Spacing } from "@/constants/theme";
@@ -110,7 +110,7 @@ export default function AdminModerationScreen() {
   };
 
   return (
-    <View style={styles.screenWrapper}>
+    <SafeAreaView style={[styles.screenWrapper, { backgroundColor: Colors.surface }]} edges={["top"]}>
       <AdminHeaderNav activeSection="moderation" />
 
       <ScrollView
@@ -183,7 +183,6 @@ export default function AdminModerationScreen() {
                       {exp.neighbourhood ? ` • ${exp.neighbourhood}` : ""}
                     </Text>
                   </View>
-                  {exp.isDemo ? <DemoBadge /> : null}
                 </View>
 
                 {/* Host Info */}
@@ -315,7 +314,7 @@ export default function AdminModerationScreen() {
           </View>
         </View>
       </Modal>
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -326,6 +325,7 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
+    backgroundColor: Colors.background,
   },
   content: {
     paddingHorizontal: Spacing.four,
