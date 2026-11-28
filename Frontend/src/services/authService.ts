@@ -1,7 +1,7 @@
 import api from "@/services/api";
 import { tokenStorage } from "@/utils/tokenStorage";
 
-export type UserRole = "tourist" | "insider" | "admin";
+export type UserRole = "tourist" | "admin";
 
 export interface User {
   userId: string;
@@ -58,28 +58,6 @@ export interface RegisterTouristData {
   favouriteTravelCategories?: string[];
 }
 
-export interface RegisterLocalInsiderData {
-  name: string;
-  email: string;
-  username?: string;
-  password: string;
-  country: string;
-  city: string;
-  localInsiderType: string;
-  profileImage?: string;
-  bio?: string;
-  businessName?: string;
-  languages?: string[];
-  areasServed?: string[];
-  experienceCategories?: string[];
-  publicContactInformation?: {
-    phone?: string;
-    whatsapp?: string;
-    email?: string;
-  };
-  consentToPublishContact?: boolean;
-}
-
 export interface LoginData {
   email: string;
   password: string;
@@ -111,16 +89,6 @@ export interface UpdateProfileData {
 export const authService = {
   async registerTourist(data: RegisterTouristData): Promise<AuthResponse> {
     const response = await api.post("/auth/register/tourist", data);
-    const { accessToken, refreshToken } = response.data.data;
-    if (accessToken) {
-      await tokenStorage.setToken(accessToken);
-      await tokenStorage.setRefreshToken(refreshToken);
-    }
-    return response.data.data;
-  },
-
-  async registerLocalInsider(data: RegisterLocalInsiderData): Promise<AuthResponse> {
-    const response = await api.post("/auth/register/local", data);
     const { accessToken, refreshToken } = response.data.data;
     if (accessToken) {
       await tokenStorage.setToken(accessToken);

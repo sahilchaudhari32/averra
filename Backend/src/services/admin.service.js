@@ -1,7 +1,7 @@
 import User from "../models/user.model.js";
 import Experience from "../models/experience.model.js";
 import Report from "../models/report.model.js";
-import Booking from "../models/booking.model.js";
+import Post from "../models/post.model.js";
 import Notification from "../models/notification.model.js";
 
 export const adminService = {
@@ -9,37 +9,28 @@ export const adminService = {
     const [
       totalUsers,
       totalTourists,
-      totalInsiders,
       totalExperiences,
       pendingModeration,
       approvedExperiences,
-      totalBookings,
-      pendingBookings,
-      acceptedBookings,
+      totalPosts,
       openReports,
     ] = await Promise.all([
       User.countDocuments(),
       User.countDocuments({ role: "tourist" }),
-      User.countDocuments({ role: "insider" }),
       Experience.countDocuments(),
       Experience.countDocuments({ status: "pending" }),
       Experience.countDocuments({ status: "approved" }),
-      Booking.countDocuments(),
-      Booking.countDocuments({ status: "pending" }),
-      Booking.countDocuments({ status: "accepted" }),
+      Post.countDocuments(),
       Report.countDocuments({ status: "open" }),
     ]);
 
     return {
       totalUsers,
       totalTourists,
-      totalInsiders,
       totalExperiences,
       pendingModeration,
       approvedExperiences,
-      totalBookings,
-      pendingBookings,
-      acceptedBookings,
+      totalPosts,
       openReports,
     };
   },

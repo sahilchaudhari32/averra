@@ -93,11 +93,6 @@ export default function ExperienceDetailScreen() {
     }
   };
 
-  const handleBook = () => {
-    if (!experience) return;
-    (router as any).push(`/book/${experience._id}`);
-  };
-
   const handleViewProvider = () => {
     if (!experience?.hostId) return;
     const hostId = typeof experience.hostId === "object" ? experience.hostId._id : experience.hostId;
@@ -119,8 +114,8 @@ export default function ExperienceDetailScreen() {
   const photographer = firstMedia?.photographer;
 
   const hostObj: any = typeof experience.hostId === "object" ? experience.hostId : null;
-  const hostName = hostObj?.name || (experience as any).host?.name || "Local Heritage Insider";
-  const hostBio = hostObj?.bio || (experience as any).host?.bio || "A verified local cultural insider dedicated to preserving authentic Indian heritage.";
+  const hostName = hostObj?.name || (experience as any).host?.name || "Local Host";
+  const hostBio = hostObj?.bio || (experience as any).host?.bio || "A verified local traveler dedicated to preserving authentic Indian heritage.";
 
   return (
     <View style={styles.screenWrapper}>
@@ -298,7 +293,7 @@ export default function ExperienceDetailScreen() {
                 {hostObj?.verificationStatus === "verified" ? (
                   <View style={styles.verifiedRow}>
                     <Ionicons name="checkmark-circle" size={14} color={Colors.success} />
-                    <Text style={styles.verifiedText}>Verified AVERRA Insider</Text>
+                    <Text style={styles.verifiedText}>Verified AVERRA Host</Text>
                   </View>
                 ) : null}
               </View>
@@ -323,7 +318,7 @@ export default function ExperienceDetailScreen() {
                 <Ionicons name="chatbubbles-outline" size={28} color={Colors.textSecondary} />
                 <Text style={styles.emptyReviewsTitle}>No reviews yet</Text>
                 <Text style={styles.emptyReviewsSubtitle}>
-                  Reviews are only written by verified tourists after completing a booking.
+                  Reviews are only written by verified travelers.
                 </Text>
               </View>
             ) : (
@@ -352,7 +347,7 @@ export default function ExperienceDetailScreen() {
         </View>
       </ScrollView>
 
-      {/* Fixed Bottom Booking Bar */}
+      {/* Fixed Bottom Host Bar */}
       <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom, Spacing.three) }]}>
         <View style={styles.bottomPriceCol}>
           <Text style={styles.bottomPriceLabel}>Price</Text>
@@ -364,8 +359,8 @@ export default function ExperienceDetailScreen() {
           </Text>
         </View>
 
-        <TouchableOpacity style={styles.bookButton} onPress={handleBook}>
-          <Text style={styles.bookButtonText}>Book Experience</Text>
+        <TouchableOpacity style={styles.bookButton} onPress={handleViewProvider}>
+          <Text style={styles.bookButtonText}>View Host</Text>
           <Ionicons name="arrow-forward" size={16} color="#FFFFFF" />
         </TouchableOpacity>
       </View>

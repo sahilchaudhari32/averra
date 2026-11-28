@@ -2,21 +2,14 @@ import Feather from "@expo/vector-icons/Feather";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { AppButton, AppInput, Avatar, HeaderBar, Toast } from "@/components/ui";
-import { Colors, Spacing, Typography } from "@/constants/theme";
+import { Colors } from "@/constants/theme";
 import { useAuth } from "@/context/AuthContext";
 import { postService } from "@/services/postService";
+import { editProfileStyles as styles } from "@/styles/editProfile.styles";
 
 export default function EditProfileScreen() {
   const router = useRouter();
@@ -91,10 +84,7 @@ export default function EditProfileScreen() {
   return (
     <SafeAreaView style={styles.screen} edges={["top", "bottom"]}>
       <HeaderBar title="Edit Profile" onBack={() => router.back()} />
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-        style={styles.flex}
-      >
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.flex}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <View style={styles.avatarSection}>
             <Avatar imageUrl={avatarUrl} name={name || "Explorer"} size={92} />
@@ -105,96 +95,23 @@ export default function EditProfileScreen() {
               style={styles.changePhotoBtn}
             >
               <Feather name="camera" size={16} color={Colors.forestGreen} />
-              <Text style={styles.changePhotoText}>
-                {uploadingAvatar ? "Uploading..." : "Change photo"}
-              </Text>
+              <Text style={styles.changePhotoText}>{uploadingAvatar ? "Uploading..." : "Change photo"}</Text>
             </Pressable>
           </View>
 
-          <AppInput
-            label="Full name"
-            value={name}
-            onChangeText={setName}
-            error={error && !name.trim() ? error : undefined}
-          />
-          <AppInput
-            label="Username"
-            value={username}
-            onChangeText={setUsername}
-            autoCapitalize="none"
-          />
-          <AppInput
-            label="Home city"
-            value={homeCity}
-            onChangeText={setHomeCity}
-            placeholder="e.g. Udaipur"
-          />
-          <AppInput
-            label="Phone"
-            value={phone}
-            onChangeText={setPhone}
-            keyboardType="phone-pad"
-          />
-          <AppInput
-            label="Bio"
-            value={bio}
-            onChangeText={setBio}
-            multiline
-            placeholder="Tell fellow travellers about your style..."
-          />
+          <AppInput label="Full name" value={name} onChangeText={setName} error={error && !name.trim() ? error : undefined} />
+          <AppInput label="Username" value={username} onChangeText={setUsername} autoCapitalize="none" />
+          <AppInput label="Home city" value={homeCity} onChangeText={setHomeCity} placeholder="e.g. Udaipur" />
+          <AppInput label="Phone" value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
+          <AppInput label="Bio" value={bio} onChangeText={setBio} multiline placeholder="Tell fellow travellers about your style..." />
 
           {error && name.trim() ? <Text style={styles.errorText}>{error}</Text> : null}
 
-          <AppButton
-            label="Save Changes"
-            loading={saving}
-            disabled={uploadingAvatar}
-            onPress={handleSave}
-          />
+          <AppButton label="Save Changes" loading={saving} disabled={uploadingAvatar} onPress={handleSave} />
         </ScrollView>
       </KeyboardAvoidingView>
 
-      <Toast
-        visible={toast.visible}
-        message={toast.message}
-        variant={toast.type}
-        onDismiss={() => setToast((prev) => ({ ...prev, visible: false }))}
-      />
+      <Toast visible={toast.visible} message={toast.message} variant={toast.type} onDismiss={() => setToast((prev) => ({ ...prev, visible: false }))} />
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: Colors.background,
-  },
-  flex: {
-    flex: 1,
-  },
-  content: {
-    padding: Spacing.three,
-    gap: Spacing.three,
-    paddingBottom: Spacing.six,
-  },
-  avatarSection: {
-    alignItems: "center",
-    gap: Spacing.two,
-    paddingVertical: Spacing.two,
-  },
-  changePhotoBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    minHeight: 44,
-    paddingHorizontal: Spacing.three,
-  },
-  changePhotoText: {
-    ...Typography.label,
-    color: Colors.forestGreen,
-  },
-  errorText: {
-    ...Typography.caption,
-    color: Colors.error,
-  },
-});

@@ -169,7 +169,7 @@ export default function AdminModerationScreen() {
         ) : (
           experiences.map((exp) => {
             const host: any = exp.hostId;
-            const hostName = host?.name || (exp as any).host?.name || "Local Insider";
+            const hostName = host?.name || (exp as any).host?.name || "Tourist Host";
             const isPending = exp.status === "pending";
             const isApproved = exp.status === "approved";
 
@@ -285,7 +285,7 @@ export default function AdminModerationScreen() {
           <View style={styles.modalBox}>
             <Text style={styles.modalTitle}>Reject Experience Submission</Text>
             <Text style={styles.modalSubtitle}>
-              Provide specific feedback so the local insider knows what needs correction.
+              Provide specific feedback so the host knows what needs correction.
             </Text>
 
             <Input

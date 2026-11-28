@@ -15,11 +15,11 @@ const router = Router();
 router.get("/", experiencesListValidators, validate, experienceController.list);
 router.get("/:id", experienceIdValidator, validate, experienceController.getById);
 
-// Insider routes
+// Host routes
 router.post(
   "/",
   authenticate,
-  authorize("insider", "admin"),
+  authorize("tourist", "admin"),
   createExperienceValidators,
   validate,
   experienceController.create
@@ -28,7 +28,7 @@ router.post(
 router.get(
   "/hosts/me/experiences",
   authenticate,
-  authorize("insider", "admin"),
+  authorize("tourist", "admin"),
   experienceController.getHostExperiences
 );
 
@@ -36,7 +36,7 @@ router.get(
 router.patch(
   "/:id",
   authenticate,
-  authorize("insider", "admin"),
+  authorize("tourist", "admin"),
   experienceIdValidator,
   updateExperienceValidators,
   validate,

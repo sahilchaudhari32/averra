@@ -2,8 +2,6 @@ import Review from "../models/review.model.js";
 import PostReview from "../models/postReview.model.js";
 import Post from "../models/post.model.js";
 import Experience from "../models/experience.model.js";
-import Booking from "../models/booking.model.js";
-
 export const reviewController = {
   async getExperienceReviews(req, res, next) {
     try {
@@ -27,19 +25,6 @@ export const reviewController = {
     try {
       const { experienceId, rating, reviewText } = req.body;
       const touristId = req.user.userId;
-
-      const hasBooking = await Booking.findOne({
-        touristId,
-        experienceId,
-        status: { $in: ["accepted", "completed"] },
-      });
-
-      if (!hasBooking) {
-        return res.status(403).json({
-          success: false,
-          message: "Only tourists with a verified booking can submit a review.",
-        });
-      }
 
       const review = await Review.create({
         experienceId,

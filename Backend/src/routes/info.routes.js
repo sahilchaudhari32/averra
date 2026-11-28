@@ -6,19 +6,19 @@ const faqs = [
   {
     id: "FAQ-001",
     question: "What is AVERRA?",
-    answer: "AVERRA connects travellers with authentic local insiders, unique cultural walks, traditional craft studios, and verified destination guidebooks beyond ordinary tourist spots.",
+    answer: "AVERRA connects travellers with authentic local explorers, unique cultural walks, traditional craft studios, and verified destination guidebooks beyond ordinary tourist spots.",
     category: "General",
   },
   {
     id: "FAQ-002",
-    question: "How do I request a booking?",
-    answer: "Browse available experiences in your chosen destination, select your preferred date and party size, and submit a booking request directly to the local insider.",
-    category: "Booking",
+    question: "How do I connect with local hosts?",
+    answer: "Browse curated journeys and hidden gems in your chosen destination, and reach out directly to verified local hosts through their profile.",
+    category: "Community",
   },
   {
     id: "FAQ-003",
-    question: "How are local insiders and guides verified?",
-    answer: "Local insiders are verified by our moderation team, confirming their identity, local expertise, language proficiency, and safety standards.",
+    question: "How are hosts and guides verified?",
+    answer: "Hosts and guides are verified by our moderation team, confirming their identity, local expertise, language proficiency, and safety standards.",
     category: "Safety",
   },
   {
@@ -32,9 +32,9 @@ const faqs = [
 const policies = [
   {
     id: "POLICY-001",
-    type: "booking",
-    title: "Booking & Cancellation Policy",
-    content: "Booking requests are confirmed by the local insider. Travellers can cancel pending requests at any time without fees.",
+    type: "community",
+    title: "Community Guidelines & Safety",
+    content: "Members are expected to engage respectfully. Local recommendations are curated and monitored for authenticity.",
   },
   {
     id: "POLICY-002",

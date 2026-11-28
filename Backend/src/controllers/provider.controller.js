@@ -21,7 +21,7 @@ export const providerController = {
         username: user.username || "",
         role: user.role,
         displayName: user.name,
-        providerType: user.role === "insider" ? user.providerType || "guide" : "explorer",
+        providerType: user.providerType || "explorer",
         bio: user.bio || "",
         avatarUrl: user.avatarUrl || "",
         languages: user.languages || [],
@@ -38,12 +38,10 @@ export const providerController = {
       };
 
       const [experiences, posts] = await Promise.all([
-        user.role === "insider"
-          ? Experience.find({
-              hostId: user._id,
-              status: "approved",
-            }).select("title images media price currency city durationMinutes isDemo")
-          : Promise.resolve([]),
+        Experience.find({
+          hostId: user._id,
+          status: "approved",
+        }).select("title images media price currency city durationMinutes isDemo"),
         Post.find({
           authorId: user._id,
           status: "published",

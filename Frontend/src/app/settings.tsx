@@ -1,4 +1,6 @@
 import Feather from "@expo/vector-icons/Feather";
+import * as LocalAuthentication from "expo-local-authentication";
+import * as Notifications from "expo-notifications";
 import { useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
 import {
@@ -134,6 +136,55 @@ export default function SettingsScreen() {
     ]);
   };
 
+  const handleBiometricVerify = async () => {
+    try {
+      const hasHardware = await LocalAuthentication.hasHardwareAsync();
+      const isEnrolled = await LocalAuthentication.isEnrolledAsync();
+      if (!hasHardware || !isEnrolled) {
+        setToast({
+          visible: true,
+          message: "Biometric or device lock is not configured on this device.",
+          type: "info",
+        });
+        return;
+      }
+      const res = await LocalAuthentication.authenticateAsync({
+        promptMessage: "Verify your identity for AVERRA",
+        fallbackLabel: "Use passcode",
+      });
+      setToast({
+        visible: true,
+        message: res.success ? "Identity verified successfully" : "Verification cancelled",
+        type: res.success ? "success" : "info",
+      });
+    } catch {
+      setToast({ visible: true, message: "Biometric verification unavailable.", type: "error" });
+    }
+  };
+
+  const handleToggleNotifications = async (enabled: boolean) => {
+    setPushNotifications(enabled);
+    if (!enabled) return;
+    try {
+      const { status } = await Notifications.requestPermissionsAsync();
+      if (status !== "granted") {
+        setPushNotifications(false);
+        setToast({ visible: true, message: "Notification permission denied.", type: "info" });
+        return;
+      }
+      await Notifications.scheduleNotificationAsync({
+        content: {
+          title: "AVERRA Travel Alerts Enabled",
+          body: "You'll receive notifications for messages, journeys, and nearby gems.",
+        },
+        trigger: null,
+      });
+      setToast({ visible: true, message: "Notifications enabled", type: "success" });
+    } catch {
+      setToast({ visible: true, message: "Could not enable notifications.", type: "error" });
+    }
+  };
+
   return (
     <SafeAreaView style={styles.screen} edges={["top", "bottom"]}>
       <HeaderBar title="Settings" onBack={() => router.back()} />
@@ -165,6 +216,17 @@ export default function SettingsScreen() {
             <Feather name="chevron-right" size={18} color={Colors.textMuted} />
           </Pressable>
 
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Verify biometric lock"
+            onPress={handleBiometricVerify}
+            style={styles.row}
+          >
+            <Feather name="shield" size={18} color={Colors.forestGreen} />
+            <Text style={styles.rowText}>Verify identity (Biometric)</Text>
+            <Feather name="chevron-right" size={18} color={Colors.textMuted} />
+          </Pressable>
+
           <View style={styles.switchRow}>
             <View style={{ flex: 1 }}>
               <Text style={styles.rowText}>Private account</Text>
@@ -182,6 +244,17 @@ export default function SettingsScreen() {
         {/* Notifications */}
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>Preferences</Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Verify biometric lock"
+            onPress={handleBiometricVerify}
+            style={styles.row}
+          >
+            <Feather name="shield" size={18} color={Colors.forestGreen} />
+            <Text style={styles.rowText}>Verify identity (Biometric)</Text>
+            <Feather name="chevron-right" size={18} color={Colors.textMuted} />
+          </Pressable>
+
           <View style={styles.switchRow}>
             <View style={{ flex: 1 }}>
               <Text style={styles.rowText}>Push notifications</Text>
@@ -189,7 +262,7 @@ export default function SettingsScreen() {
             </View>
             <Switch
               value={pushNotifications}
-              onValueChange={setPushNotifications}
+              onValueChange={handleToggleNotifications}
               trackColor={{ false: Colors.border, true: Colors.sageGreen }}
               thumbColor={pushNotifications ? Colors.forestGreen : Colors.surface}
             />

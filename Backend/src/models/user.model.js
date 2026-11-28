@@ -32,7 +32,7 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ["tourist", "insider", "admin"],
+      enum: ["tourist", "admin"],
       default: "tourist",
     },
     accountStatus: {

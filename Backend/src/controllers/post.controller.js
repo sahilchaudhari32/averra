@@ -1,5 +1,5 @@
 import { postService } from "../services/post.service.js";
-import { likeService } from "../services/comment.service.js";
+import { likeService } from "../services/like.service.js";
 
 export const postController = {
   async createPost(req, res, next) {

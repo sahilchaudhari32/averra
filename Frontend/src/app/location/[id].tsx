@@ -142,7 +142,7 @@ export default function LocationDetailScreen() {
           </View>
         ) : null}
 
-        {/* Pocket Heritage & Insider Guidebook for this individual place */}
+        {/* Pocket Heritage & Traveler Guidebook for this individual place */}
         <GuidebookSection
           destinationId={location.destinationSlug || location.id}
           placeName={location.name}

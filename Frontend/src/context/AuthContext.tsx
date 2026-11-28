@@ -17,7 +17,6 @@ interface AuthContextType {
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<void>;
   registerTourist: (data: any) => Promise<void>;
-  registerLocalInsider: (data: any) => Promise<void>;
   logout: () => Promise<void>;
   logoutAllDevices: () => Promise<void>;
   refreshUser: () => Promise<void>;
@@ -126,13 +125,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(result.user);
   };
 
-  const doRegisterLocalInsider = async (data: any) => {
-    const result = await authService.registerLocalInsider(data);
-    setAccessToken(result.accessToken);
-    setRefreshToken(result.refreshToken);
-    setUser(result.user);
-  };
-
   const doLogout = async () => {
     await authService.logout();
     setAccessToken(null);
@@ -191,7 +183,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isAuthenticated,
         login: doLogin,
         registerTourist: doRegisterTourist,
-        registerLocalInsider: doRegisterLocalInsider,
         logout: doLogout,
         logoutAllDevices: doLogoutAllDevices,
         refreshUser: doRefreshUser,

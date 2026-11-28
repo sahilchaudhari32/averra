@@ -172,6 +172,12 @@ export default function NotificationsScreen() {
                   styles.notificationText,
                   !notification.read && styles.notificationTextBold,
                 ]}>
+                  {notification.logo && (
+                    <Image
+                      source={{ uri: notification.logo }}
+                      style={{ width: 20, height: 20, marginRight: Spacing.two }}
+                    />
+                  )}
                   {notification.content}
                 </Text>
                 <Text style={styles.notificationTime}>

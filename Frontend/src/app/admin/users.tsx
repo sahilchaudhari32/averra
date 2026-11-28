@@ -86,7 +86,7 @@ export default function AdminUsersScreen() {
         <View style={styles.banner}>
           <Text style={styles.title}>User Management</Text>
           <Text style={styles.subtitle}>
-            Manage registered travelers and verified local insiders across Indian cities.
+            Manage registered tourists across Indian cities.
           </Text>
         </View>
 
@@ -106,7 +106,6 @@ export default function AdminUsersScreen() {
         <View style={styles.filterBar}>
           {[
             { id: "all", label: "All Users" },
-            { id: "insider", label: "Local Insiders" },
             { id: "tourist", label: "Tourists" },
           ].map((tab) => (
             <TouchableOpacity
@@ -148,7 +147,7 @@ export default function AdminUsersScreen() {
                 <View style={styles.userHeader}>
                   <View style={styles.avatarWrap}>
                     <Ionicons
-                      name={user.role === "insider" ? "sparkles" : "person"}
+                      name={user.role === "admin" ? "shield-checkmark" : "person"}
                       size={20}
                       color={Colors.primary}
                     />
@@ -172,8 +171,6 @@ export default function AdminUsersScreen() {
                       styles.roleBadge,
                       user.role === "admin"
                         ? styles.adminBadge
-                        : user.role === "insider"
-                        ? styles.insiderBadge
                         : styles.touristBadge,
                     ]}
                   >

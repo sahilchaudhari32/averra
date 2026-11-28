@@ -1,4 +1,7 @@
 import Feather from "@expo/vector-icons/Feather";
+import * as Clipboard from "expo-clipboard";
+import { File, Paths } from "expo-file-system";
+import * as Sharing from "expo-sharing";
 import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
@@ -290,6 +293,39 @@ export default function PostDetailScreen() {
     setGalleryIndex(idx);
   };
 
+  const handleCopyPostInfo = async () => {
+    if (!post) return;
+    const place = [post.locationName, post.destinationName].filter(Boolean).join(", ");
+    const coords = hasCoords ? ` (${lat.toFixed(4)}, ${lon.toFixed(4)})` : "";
+    await Clipboard.setStringAsync(`${post.title}${place ? ` — ${place}` : ""}${coords}`);
+    showToast("Place info copied to clipboard", "success");
+  };
+
+  const handleExportOfflineNote = async () => {
+    if (!post) return;
+    try {
+      const content = [
+        `AVERRA Travel Note`,
+        `Title: ${post.title}`,
+        `Location: ${post.locationName || post.destinationName || "N/A"}`,
+        hasCoords ? `Coordinates: ${lat}, ${lon}` : "",
+        "",
+        post.caption || "",
+      ]
+        .filter(Boolean)
+        .join("\n");
+      const file = new File(Paths.document, `averra-${post._id}.txt`);
+      file.write(content);
+      if (await Sharing.isAvailableAsync()) {
+        await Sharing.shareAsync(file.uri);
+      } else {
+        showToast("Saved offline note to device", "success");
+      }
+    } catch {
+      showToast("Could not export travel note", "error");
+    }
+  };
+
   if (loading) {
     return (
       <SafeAreaView style={styles.screen} edges={["top"]}>
@@ -470,6 +506,24 @@ export default function PostDetailScreen() {
               <Feather name="bookmark" size={18} color={Colors.forestGreen} />
               <Text style={styles.stripActionText}>Save</Text>
             </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Copy place info"
+              onPress={handleCopyPostInfo}
+              style={styles.stripAction}
+            >
+              <Feather name="copy" size={18} color={Colors.forestGreen} />
+              <Text style={styles.stripActionText}>Copy</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Export offline note"
+              onPress={handleExportOfflineNote}
+              style={styles.stripAction}
+            >
+              <Feather name="download" size={18} color={Colors.forestGreen} />
+              <Text style={styles.stripActionText}>Export</Text>
+            </Pressable>
           </View>
 
           {/* Description */}
@@ -527,7 +581,7 @@ export default function PostDetailScreen() {
             </View>
           ) : null}
 
-          {/* Pocket Insider Guidebook */}
+          {/* Pocket Traveler Guidebook */}
           <GuidebookSection
             destinationId={
               typeof post.destinationId === "object"

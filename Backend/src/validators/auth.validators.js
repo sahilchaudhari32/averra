@@ -1,23 +1,5 @@
 import { body } from "express-validator";
 
-// Valid local insider types: canonical enums and supported legacy/UI aliases
-export const CANONICAL_INSIDER_TYPES = [
-  "guide",
-  "seller",
-  "experience_provider",
-  "local_explorer",
-  "photographer",
-  "host",
-];
-
-export const ALL_INSIDER_TYPES = [
-  ...CANONICAL_INSIDER_TYPES,
-  "individual_guide",
-  "artisan_craftsperson",
-  "culinary_host",
-  "local_historian",
-];
-
 export const registerValidators = [
   body("name")
     .trim()
@@ -53,14 +35,10 @@ export const registerValidators = [
     .withMessage("Password must contain at least one number"),
   body("role")
     .optional()
-    .isIn(["tourist", "insider"])
-    .withMessage("Role must be either 'tourist' or 'insider'"),
+    .isIn(["tourist"])
+    .withMessage("Role must be 'tourist'"),
   body("country").optional({ values: "falsy" }).trim(),
   body("city").optional({ values: "falsy" }).trim(),
-  body("localInsiderType")
-    .optional({ values: "falsy" })
-    .isIn(ALL_INSIDER_TYPES)
-    .withMessage(`Invalid local insider type. Must be one of: ${CANONICAL_INSIDER_TYPES.join(", ")}`),
   body("termsAndPrivacy")
     .optional()
     .isBoolean()

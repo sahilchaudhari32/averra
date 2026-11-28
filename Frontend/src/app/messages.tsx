@@ -5,12 +5,13 @@ import {
   ScrollView,
   StyleSheet,
   TouchableOpacity,
-  FlatList,
   ActivityIndicator,
   TextInput,
   Image,
+  Alert,
+  Share,
 } from "react-native";
-import { useRouter } from "expo-router";
+import * as Contacts from "expo-contacts";
 import { Ionicons } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -18,9 +19,7 @@ import { useAuth } from "@/context/AuthContext";
 import { TouristBottomNav } from "@/components/TouristBottomNav";
 import { conversationService } from "@/services/conversationService";
 import { Colors, Spacing, BorderRadius, Shadow } from "@/constants/theme";
-
 export default function MessagesScreen() {
-  const router = useRouter();
   const { user } = useAuth();
 
   const [conversations, setConversations] = useState<any[]>([]);
@@ -54,7 +53,38 @@ export default function MessagesScreen() {
   });
 
   const startNewConversation = () => {
-    (router as any).push("/messages/new");
+    Alert.alert("Coming Soon", "Starting new conversations will be available in the next update.");
+  };
+
+  const handleInviteFromContacts = async () => {
+    try {
+      const { status } = await Contacts.requestPermissionsAsync();
+      if (status !== "granted") {
+        Alert.alert("Permission required", "Allow Contacts access to invite travel buddies.");
+        return;
+      }
+      const { data } = await Contacts.getContactsAsync({
+        fields: [Contacts.Fields.Name, Contacts.Fields.PhoneNumbers],
+        pageSize: 10,
+      });
+      if (!data.length) {
+        Alert.alert("No contacts found", "No contacts are available on this device.");
+        return;
+      }
+      const previewNames = data
+        .slice(0, 3)
+        .map((c) => c.name)
+        .filter(Boolean)
+        .join(", ");
+      await Share.share({
+        message: `Join me on AVERRA to discover hidden gems and local experiences!`,
+      });
+      if (__DEV__ && previewNames) {
+        console.log("Contacts preview:", previewNames);
+      }
+    } catch {
+      Alert.alert("Contacts unavailable", "Could not access device contacts.");
+    }
   };
 
   if (loading) {
@@ -69,12 +99,21 @@ export default function MessagesScreen() {
     <SafeAreaView style={[styles.container, { backgroundColor: Colors.surface }]} edges={["top"]}>
       <View style={styles.header}>
         <Text style={styles.screenTitle}>Messages</Text>
-        <TouchableOpacity
-          style={styles.newButton}
-          onPress={startNewConversation}
-        >
-          <Ionicons name="person-add-outline" size={24} color={Colors.primary} />
-        </TouchableOpacity>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+          <TouchableOpacity
+            style={styles.newButton}
+            onPress={handleInviteFromContacts}
+            accessibilityLabel="Invite from Contacts"
+          >
+            <Ionicons name="people-outline" size={22} color={Colors.primary} />
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.newButton}
+            onPress={startNewConversation}
+          >
+            <Ionicons name="person-add-outline" size={24} color={Colors.primary} />
+          </TouchableOpacity>
+        </View>
       </View>
 
       <ScrollView style={{ flex: 1, backgroundColor: Colors.background }} contentContainerStyle={styles.contentContainer}>
@@ -95,7 +134,7 @@ export default function MessagesScreen() {
             <Ionicons name="chatbubbles-outline" size={64} color={Colors.textSecondary} />
             <Text style={styles.emptyTitle}>No conversations yet</Text>
             <Text style={styles.emptySub}>
-              Start a conversation with other travellers and local insiders.
+              Start a conversation with other travellers and local hosts.
             </Text>
           </View>
         ) : (
@@ -103,7 +142,7 @@ export default function MessagesScreen() {
             <TouchableOpacity
               key={conv._id}
               style={styles.conversationItem}
-              onPress={() => (router as any).push(`/messages/${conv._id}`)}
+              onPress={() => Alert.alert("Coming Soon", "Chat view will be available in the next update.")}
             >
               <View style={styles.convAvatar}>
                 {conv.avatar ? (

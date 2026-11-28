@@ -50,7 +50,7 @@ export default function AdminDashboardScreen() {
         <View style={styles.titleBanner}>
           <Text style={styles.title}>System Overview</Text>
           <Text style={styles.subtitle}>
-            Live database metrics for verified users, experiences, bookings, and reports.
+            Live database metrics for verified users, experiences, community posts, and reports.
           </Text>
         </View>
 
@@ -92,7 +92,7 @@ export default function AdminDashboardScreen() {
                 <Text style={styles.metricNum}>{stats.totalUsers}</Text>
                 <Text style={styles.metricLabel}>Total Users</Text>
                 <Text style={styles.metricSub}>
-                  {stats.totalTourists} Tourists • {stats.totalInsiders} Insiders
+                  {stats.totalTourists} Tourists
                 </Text>
               </View>
 
@@ -109,13 +109,11 @@ export default function AdminDashboardScreen() {
 
               <View style={styles.metricCard}>
                 <View style={[styles.metricIconWrap, { backgroundColor: Colors.warningLight }]}>
-                  <Ionicons name="calendar" size={20} color={Colors.warning} />
+                  <Ionicons name="images" size={20} color={Colors.warning} />
                 </View>
-                <Text style={styles.metricNum}>{stats.totalBookings}</Text>
-                <Text style={styles.metricLabel}>Bookings</Text>
-                <Text style={styles.metricSub}>
-                  {stats.acceptedBookings} Confirmed • {stats.pendingBookings} Pending
-                </Text>
+                <Text style={styles.metricNum}>{stats.totalPosts ?? 0}</Text>
+                <Text style={styles.metricLabel}>Community Posts</Text>
+                <Text style={styles.metricSub}>Published journeys & gems</Text>
               </View>
 
               <View style={styles.metricCard}>
@@ -155,7 +153,7 @@ export default function AdminDashboardScreen() {
                   <Ionicons name="people-outline" size={20} color={Colors.primary} />
                 </View>
                 <View style={styles.shortcutTextCol}>
-                  <Text style={styles.shortcutTitle}>User & Insider Management</Text>
+                  <Text style={styles.shortcutTitle}>User Management</Text>
                   <Text style={styles.shortcutDesc}>
                     View registered users, inspect identity verification, suspend or reactivate
                   </Text>

@@ -7,9 +7,8 @@ import { authController } from "../controllers/auth.controller.js";
 
 const router = Router();
 
-// Public registration endpoints
+// Public registration endpoint
 router.post("/register/tourist", registerValidators, validate, authController.registerTourist);
-router.post("/register/local", registerValidators, validate, authController.registerLocalInsider);
 
 // Public login
 router.post("/login", loginValidators, validate, authController.login);

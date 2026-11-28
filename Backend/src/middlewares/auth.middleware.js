@@ -76,7 +76,7 @@ export const authenticate = async (req, res, next) => {
 
 /**
  * Role-based authorization middleware. Accepts a single role or an array of allowed roles.
- * Usage: authorize("admin"), authorize(["insider", "admin"])
+ * Usage: authorize("admin"), authorize(["tourist", "admin"])
  */
 export const authorize = (...roles) => {
   const allowed = roles.flat();

@@ -53,8 +53,6 @@ function SplashScreen() {
         (router as any).replace("/login");
       } else if (user?.role === "admin") {
         (router as any).replace("/admin/dashboard");
-      } else if (user?.role === "insider") {
-        (router as any).replace("/host/dashboard");
       } else {
         (router as any).replace("/discover");
       }

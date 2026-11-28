@@ -5,13 +5,10 @@ import { User } from "./authService";
 export interface DashboardStats {
   totalUsers: number;
   totalTourists: number;
-  totalInsiders: number;
   totalExperiences: number;
   pendingModeration: number;
   approvedExperiences: number;
-  totalBookings: number;
-  pendingBookings: number;
-  acceptedBookings: number;
+  totalPosts: number;
   openReports: number;
 }
 

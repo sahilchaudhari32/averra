@@ -122,11 +122,7 @@ export default function ProviderProfileScreen() {
             <Text style={styles.username}>@{provider.username}</Text>
           ) : null}
           <View style={styles.badgesRow}>
-            {provider.role === "insider" ? (
-              <AppChip label="Local Insider" />
-            ) : (
-              <AppChip label="Explorer" />
-            )}
+            <AppChip label={provider.role === "admin" ? "Admin" : "Tourist"} />
             {provider.homeCity ? <AppChip label={provider.homeCity} /> : null}
           </View>
           {provider.bio ? <Text style={styles.bio}>{provider.bio}</Text> : null}

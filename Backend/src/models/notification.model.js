@@ -28,7 +28,6 @@ const notificationSchema = new mongoose.Schema(
         "location_rejected",
         "report",
         "security",
-        "booking",
         "moderation",
         "account",
         "system",
