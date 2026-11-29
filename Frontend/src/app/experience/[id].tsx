@@ -33,14 +33,6 @@ export default function ExperienceDetailScreen() {
   const [savingFav, setSavingFav] = useState(false);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    if (experienceId) {
-      loadExperience();
-      checkSavedStatus();
-      loadReviews();
-    }
-  }, [experienceId]);
-
   const loadExperience = async () => {
     try {
       setLoading(true);
@@ -74,6 +66,14 @@ export default function ExperienceDetailScreen() {
       // ignore
     }
   };
+
+  useEffect(() => {
+    if (experienceId) {
+      loadExperience();
+      checkSavedStatus();
+      loadReviews();
+    }
+  }, [experienceId]);
 
   const handleToggleSave = async () => {
     if (savingFav) return;

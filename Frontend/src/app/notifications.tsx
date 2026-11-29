@@ -43,10 +43,6 @@ export default function NotificationsScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
-  useEffect(() => {
-    loadNotifications();
-  }, []);
-
   const loadNotifications = async () => {
     setLoading(true);
     try {
@@ -62,6 +58,10 @@ export default function NotificationsScreen() {
       setRefreshing(false);
     }
   };
+
+  useEffect(() => {
+    loadNotifications();
+  }, []);
 
   const onRefresh = async () => {
     setRefreshing(true);

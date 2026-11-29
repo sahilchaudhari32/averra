@@ -8,6 +8,7 @@ module.exports = defineConfig([
     ignores: ["dist/*"],
     rules: {
       "react-hooks/set-state-in-effect": "warn",
+      "react-hooks/immutability": "warn",
       "react/no-unescaped-entities": "warn",
     },
   },

@@ -53,10 +53,6 @@ export default function CollectionsScreen() {
     type: "info",
   });
 
-  useEffect(() => {
-    loadCollections();
-  }, []);
-
   const loadCollections = async () => {
     setLoading(true);
     setError("");
@@ -69,6 +65,10 @@ export default function CollectionsScreen() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    loadCollections();
+  }, []);
 
   const handleCreate = async () => {
     if (!newName.trim()) {

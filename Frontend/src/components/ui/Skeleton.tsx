@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useState } from "react";
 import { Animated, StyleSheet, type DimensionValue, type StyleProp, type ViewStyle } from "react-native";
 
 import { BorderRadius, Colors } from "@/constants/theme";
@@ -16,7 +16,7 @@ export function Skeleton({
   borderRadius = BorderRadius.medium,
   style,
 }: SkeletonProps) {
-  const opacity = useRef(new Animated.Value(0.45)).current;
+  const [opacity] = useState(() => new Animated.Value(0.45));
 
   useEffect(() => {
     const loop = Animated.loop(

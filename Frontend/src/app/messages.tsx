@@ -26,10 +26,6 @@ export default function MessagesScreen() {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
 
-  useEffect(() => {
-    loadConversations();
-  }, []);
-
   const loadConversations = async () => {
     setLoading(true);
     try {
@@ -44,6 +40,10 @@ export default function MessagesScreen() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    loadConversations();
+  }, []);
 
   const filteredConversations = conversations.filter((conv) => {
     if (!searchQuery.trim()) return true;
