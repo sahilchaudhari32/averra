@@ -9,7 +9,9 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AuthProvider } from "@/context/AuthContext";
 import { Colors, Spacing, Typography } from "@/constants/theme";
 
-SplashScreen.preventAutoHideAsync();
+SplashScreen.preventAutoHideAsync().catch(() => {
+  // Ignore splash prevent errors
+});
 
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   if (__DEV__) {
@@ -56,15 +58,20 @@ export default function RootLayout() {
       })
       .catch(() => {});
 
-    const subscription = Network.addNetworkStateListener((state) => {
-      if (mounted) {
-        setIsOffline(state.isConnected === false);
-      }
-    });
+    let subscription: { remove: () => void } | undefined;
+    try {
+      subscription = Network.addNetworkStateListener((state) => {
+        if (mounted) {
+          setIsOffline(state.isConnected === false);
+        }
+      });
+    } catch {
+      // Ignore network listener errors
+    }
 
     return () => {
       mounted = false;
-      subscription.remove();
+      subscription?.remove();
     };
   }, []);
 

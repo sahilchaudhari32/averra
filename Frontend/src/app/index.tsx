@@ -8,17 +8,12 @@ import Animated, {
   FadeInUp,
   useAnimatedStyle,
   useSharedValue,
-  withSequence,
   withTiming,
 } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useAuth } from "@/context/AuthContext";
 import { Colors, Typography } from "@/constants/theme";
-
-const AnimText = Animated.createAnimatedComponent(
-  require("react-native").Text
-);
 
 export default function SplashRoot() {
   return <SplashScreen />;
@@ -40,9 +35,7 @@ function SplashScreen() {
   useEffect(() => {
     // Animate logo in
     logoOpacity.value = withTiming(1, { duration: 500, easing: Easing.out(Easing.quad) });
-    logoScale.value = withSequence(
-      withTiming(1, { duration: 500, easing: Easing.out(Easing.back(1.2)) }),
-    );
+    logoScale.value = withTiming(1, { duration: 500, easing: Easing.out(Easing.back(1.2)) });
   }, [logoOpacity, logoScale]);
 
   useEffect(() => {
